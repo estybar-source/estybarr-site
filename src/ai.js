@@ -1,6 +1,7 @@
 // אסתי בר מתכונים: כפתורי ה־AI באתר (הנתיב /api/ai).
 // הדף שולח לכאן שאלה על מתכון, השרת בונה את ההנחיות בעצמו מתוך recipes.json,
 // שואל את Claude ומחזיר תשובה. המפתח נשמר ב־Cloudflare כסוד בשם ANTHROPIC_API_KEY.
+import { getRecipes as getSiteRecipes } from './site.js';
 
 const ALLOWED = ['https://estybarr.com', 'https://www.estybarr.com'];
 const MODEL = 'claude-opus-5-5';
@@ -10,7 +11,6 @@ const MAX_Q = 600;      // אורך שאלה מרבי (תווים)
 const MAX_TURNS = 24;   // הודעות מרביות בהתייעצות
 
 const hits = new Map(); // הגבלה פשוטה בזיכרון. כל שרת של Cloudflare סופר לבד, אז זו הגנה בסיסית בלבד.
-let recipes = null, recipesAt = 0;
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), {
   status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -32,12 +32,8 @@ const limited = ip => {
   return false;
 };
 
-const getRecipes = async (origin, env) => {
-  if (recipes && Date.now() - recipesAt < 10 * 60e3) return recipes;
-  const r = await env.ASSETS.fetch(new Request(origin + '/recipes.json'));
-  if (!r.ok) throw new Error('recipes ' + r.status);
-  recipes = await r.json(); recipesAt = Date.now(); return recipes;
-};
+// המתכונים כולל עריכות ומתכונים חדשים מלוח הניהול (src/site.js)
+const getRecipes = (origin, env) => getSiteRecipes(env, origin);
 
 const outA = r => Array.isArray(r.outro) ? r.outro : (r.outro ? [r.outro] : []);
 const recTxt = r => {

@@ -1,0 +1,822 @@
+// Site backend for estybarr.com: visitor sign-in by email code, favorites/likes sync,
+// comments with moderation, anonymous view counts, coupons, and Esty's admin dashboard API.
+// Everything lives in one D1 database bound as env.DB. If env.DB is missing, every
+// route here answers "not active" and the static site keeps working as before.
+//
+// Usage from the Worker's main script:
+//   import { handleSite } from './site.js';
+//   const res = await handleSite(request, env, ctx); if (res) return res;
+//
+// Secrets / vars (set in the Cloudflare dashboard, never in this public repo):
+//   ADMIN_EMAIL     her email (comma list allowed) - who may open /admin
+//   RESEND_API_KEY  optional: send codes through Resend instead of Cloudflare Email
+//   MAIL_FROM       optional: sender address, default no-reply@estybarr.com
+// Bindings: DB (D1), optional EMAIL (Cloudflare Email Service send_email), ASSETS.
+
+const J = (data, status = 200, headers = {}) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers },
+  });
+const err = (code, status = 400) => J({ ok: false, error: code }, status);
+
+const ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
+const EMAIL_RE = /^[^\s@<>"',;]{1,64}@[^\s@<>"',;]{1,190}\.[A-Za-z]{2,24}$/;
+const KOSHER = ['', 'חלבי', 'בשרי', 'פרווה'];
+const SESSION_DAYS = 90;
+const COOKIE = '__Host-eb';
+const BOT_RE = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|curl|wget|python|headless/i;
+
+const enc = new TextEncoder();
+async function sha(s) {
+  const b = await crypto.subtle.digest('SHA-256', enc.encode(s));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+function rand(n = 32) {
+  const a = crypto.getRandomValues(new Uint8Array(n));
+  return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function code6() {
+  const a = crypto.getRandomValues(new Uint32Array(1))[0];
+  return String(a % 1000000).padStart(6, '0');
+}
+function safeEq(a, b) {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+const now = () => new Date().toISOString();
+function ilDay(d = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(d); // YYYY-MM-DD
+}
+function daysAgo(n) {
+  return ilDay(new Date(Date.now() - n * 86400000));
+}
+const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
+
+// ---------- schema ----------
+let schemaReady = null;
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL UNIQUE, name TEXT, created_at TEXT NOT NULL, last_login TEXT)`,
+  `CREATE TABLE IF NOT EXISTS codes (email TEXT PRIMARY KEY, salt TEXT NOT NULL, hash TEXT NOT NULL, expires INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at TEXT NOT NULL, expires INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS favs (user_id INTEGER NOT NULL, recipe_id TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (user_id, recipe_id))`,
+  `CREATE TABLE IF NOT EXISTS likes (user_id INTEGER NOT NULL, recipe_id TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (user_id, recipe_id))`,
+  `CREATE TABLE IF NOT EXISTS comments (id INTEGER PRIMARY KEY AUTOINCREMENT, recipe_id TEXT NOT NULL, user_id INTEGER NOT NULL, name TEXT, body TEXT NOT NULL, reply TEXT, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL, parent_id INTEGER, photo TEXT)`,
+  `CREATE INDEX IF NOT EXISTS comments_recipe ON comments (recipe_id, status)`,
+  `CREATE TABLE IF NOT EXISTS hits (day TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, kind, key))`,
+  `CREATE TABLE IF NOT EXISTS recipe_edits (id TEXT PRIMARY KEY, data TEXT, hidden INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS recipe_history (hid INTEGER PRIMARY KEY AUTOINCREMENT, recipe_id TEXT NOT NULL, data TEXT, hidden INTEGER NOT NULL DEFAULT 0, note TEXT, at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS images (id TEXT PRIMARY KEY, mime TEXT NOT NULL, data BLOB, created_at TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'cover', user_id INTEGER, r2 INTEGER NOT NULL DEFAULT 0)`,
+  `CREATE INDEX IF NOT EXISTS comments_photo ON comments (photo)`,
+  `CREATE TABLE IF NOT EXISTS coupons (id INTEGER PRIMARY KEY AUTOINCREMENT, store TEXT NOT NULL, code TEXT NOT NULL, text TEXT, url TEXT, sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)`,
+  `CREATE TABLE IF NOT EXISTS rl (k TEXT PRIMARY KEY, win INTEGER NOT NULL, n INTEGER NOT NULL)`,
+];
+function ready(env) {
+  if (!schemaReady) {
+    schemaReady = env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s))).catch((e) => {
+      schemaReady = null;
+      throw e;
+    });
+  }
+  return schemaReady;
+}
+
+// fixed-window rate limit: true if allowed
+async function limit(env, key, max, windowSec) {
+  const win = Math.floor(Date.now() / 1000 / windowSec);
+  const row = await env.DB.prepare(
+    `INSERT INTO rl (k, win, n) VALUES (?1, ?2, 1)
+     ON CONFLICT(k) DO UPDATE SET n = CASE WHEN win = ?2 THEN n + 1 ELSE 1 END, win = ?2
+     RETURNING n`
+  ).bind(key, win).first();
+  return row.n <= max;
+}
+
+async function getSetting(env, k, d = null) {
+  const r = await env.DB.prepare('SELECT v FROM settings WHERE k = ?').bind(k).first();
+  return r ? JSON.parse(r.v) : d;
+}
+async function setSetting(env, k, v) {
+  await env.DB.prepare('INSERT INTO settings (k, v) VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET v = ?2').bind(k, JSON.stringify(v)).run();
+}
+
+// ---------- recipes (repo file + edits from the dashboard) ----------
+let editsCache = null; // { at, rows }
+async function loadEdits(env) {
+  if (editsCache && Date.now() - editsCache.at < 30000) return editsCache.rows;
+  const { results } = await env.DB.prepare('SELECT id, data, hidden FROM recipe_edits').all();
+  editsCache = { at: Date.now(), rows: results };
+  return results;
+}
+async function baseRecipes(env, origin) {
+  const r = await env.ASSETS.fetch(new Request(origin + '/recipes.json'));
+  if (!r.ok) throw new Error('recipes.json ' + r.status);
+  return r.json();
+}
+// all=true keeps hidden recipes and marks them (for the dashboard)
+export async function getRecipes(env, origin, { all = false } = {}) {
+  const base = await baseRecipes(env, origin);
+  if (!env.DB) return base;
+  await ready(env);
+  const edits = await loadEdits(env);
+  const byId = new Map(edits.map((e) => [e.id, e]));
+  const out = [];
+  for (const r of base) {
+    const e = byId.get(r.id);
+    let x = r;
+    if (e) {
+      byId.delete(r.id);
+      if (e.data) x = { ...r, ...JSON.parse(e.data), id: r.id };
+      if (e.hidden) {
+        if (!all) continue;
+        x = { ...x, hidden: true };
+      }
+      if (all) x = { ...x, edited: !!e.data };
+    }
+    out.push(x);
+  }
+  for (const e of byId.values()) {
+    if (!e.data) continue;
+    let x = { ...JSON.parse(e.data), id: e.id };
+    if (e.hidden) {
+      if (!all) continue;
+      x.hidden = true;
+    }
+    if (all) {
+      x.edited = true;
+      x.isNew = true;
+    }
+    out.push(x);
+  }
+  return out;
+}
+
+const strArr = (a, maxItems, maxLen) =>
+  (Array.isArray(a) ? a : []).slice(0, maxItems).map((s) => clean(s, maxLen)).filter(Boolean);
+// One sample question and answer under a recipe. q, a and ok are edited in the dashboard;
+// by says who answers ('esty' shows her name). Other small fields are kept as they are.
+function cleanQA(x) {
+  x = x && typeof x === 'object' ? x : {};
+  const out = {};
+  for (const [k, v] of Object.entries(x).slice(0, 12)) {
+    if (!/^[a-z_]{1,20}$/i.test(k)) continue;
+    if (typeof v === 'string') out[k] = clean(v, 200);
+    else if (typeof v === 'boolean' || (typeof v === 'number' && isFinite(v))) out[k] = v;
+  }
+  out.q = clean(x.q, 300);
+  out.a = clean(x.a, 1500);
+  out.ok = !!x.ok;
+  if (x.by !== undefined) out.by = x.by === 'esty' ? 'esty' : clean(x.by, 20) || 'system';
+  return out;
+}
+function cleanRecipe(r, id) {
+  if (!r || typeof r !== 'object') throw new Error('bad_recipe');
+  const title = clean(r.title, 120);
+  if (!title) throw new Error('missing_title');
+  const kosher = KOSHER.includes(r.kosher) ? r.kosher : '';
+  const groups = (Array.isArray(r.groups) ? r.groups : []).slice(0, 12).map((g) => ({
+    name: clean(g && g.name, 80) || 'מצרכים',
+    items: strArr(g && g.items, 80, 400),
+  })).filter((g) => g.items.length);
+  const steps = (Array.isArray(r.steps) ? r.steps : []).slice(0, 80).map((s) =>
+    s && typeof s === 'object' ? { h: clean(s.h, 120) } : clean(s, 1500)
+  ).filter((s) => (typeof s === 'object' ? s.h : s));
+  const meta = (Array.isArray(r.meta) ? r.meta : []).slice(0, 6).filter((m) => Array.isArray(m) && m.length === 3)
+    .map((m) => [/^[a-z]{2,12}$/.test(m[0]) ? m[0] : 'clock', clean(m[1], 40), clean(m[2], 40)]);
+  const url = (u, re) => { const s = clean(u, 400); return s && re.test(s) ? s : ''; };
+  const img = clean(r.img, 200);
+  return {
+    id,
+    title,
+    date: /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : ilDay(),
+    cat: clean(r.cat, 40) || 'קינוחים',
+    tags: strArr(r.tags, 12, 40),
+    kosher,
+    img: /^(img\/[A-Za-z0-9_.-]+|\/media\/[A-Za-z0-9_-]+\.(jpg|png|webp))$/.test(img) ? img : '',
+    imgPos: clean(r.imgPos, 30),
+    intro: clean(r.intro, 600),
+    meta,
+    yield: clean(r.yield, 120),
+    sponsor: clean(r.sponsor, 200),
+    groups,
+    steps,
+    outro: strArr(Array.isArray(r.outro) ? r.outro : r.outro ? [r.outro] : [], 10, 600),
+    video: '',
+    embed: url(r.embed, /^https:\/\/iframe\.mediadelivery\.net\/embed\/\d+\/[0-9a-f-]{36}(\?.*)?$/),
+    code: clean(r.code, 40),
+    post: url(r.post, /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9_./?=&-]+$/),
+    qa: (Array.isArray(r.qa) ? r.qa : []).slice(0, 30).map(cleanQA).filter((x) => x.q && x.a),
+  };
+}
+
+// ---------- sessions ----------
+function getCookie(req, name) {
+  const c = req.headers.get('cookie') || '';
+  for (const part of c.split(/;\s*/)) {
+    const i = part.indexOf('=');
+    if (i > 0 && part.slice(0, i) === name) return part.slice(i + 1);
+  }
+  return null;
+}
+async function currentUser(req, env) {
+  const t = getCookie(req, COOKIE);
+  if (!t || t.length > 100) return null;
+  const row = await env.DB.prepare(
+    'SELECT u.id, u.email, u.name FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires > ?'
+  ).bind(await sha(t), Date.now()).first();
+  if (!row) return null;
+  return { ...row, admin: isAdmin(env, row.email) };
+}
+function isAdmin(env, email) {
+  const list = String(env.ADMIN_EMAIL || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
+  return list.includes(String(email).toLowerCase());
+}
+const sessionCookie = (token, maxAge) =>
+  `${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+
+// ---------- email ----------
+function mailFrom(env) {
+  return env.MAIL_FROM || 'no-reply@estybarr.com';
+}
+function canSend(env) {
+  return !!(env.RESEND_API_KEY || (env.EMAIL && env.EMAIL.send));
+}
+async function sendCode(env, to, code) {
+  const subject = `הקוד שלך לאתר אסתי בר מתכונים: ${code}`;
+  const text = `הקוד לכניסה לאתר אסתי בר מתכונים הוא ${code}\n\nהקוד תקף ל־10 דקות. אם לא ביקשת להיכנס, אפשר להתעלם מהמייל הזה.`;
+  const html = `<div dir="rtl" style="font-family:Arial,sans-serif;font-size:16px;color:#3b2418"><p>הקוד לכניסה לאתר אסתי בר מתכונים:</p><p style="font-size:30px;font-weight:bold;letter-spacing:6px">${code}</p><p>הקוד תקף ל־10 דקות. אם לא ביקשת להיכנס, אפשר להתעלם מהמייל הזה.</p></div>`;
+  if (env.RESEND_API_KEY) {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
+      body: JSON.stringify({ from: `אסתי בר מתכונים <${mailFrom(env)}>`, to: [to], subject, text, html }),
+    });
+    if (!r.ok) throw Object.assign(new Error('resend ' + r.status), { code: 'E_SEND' });
+    return;
+  }
+  try {
+    await env.EMAIL.send({ from: { email: mailFrom(env), name: 'אסתי בר מתכונים' }, to, subject, text, html });
+  } catch (e) {
+    if (e && e.code === 'E_RECIPIENT_PLAN_RESTRICTED') throw Object.assign(new Error('restricted'), { code: 'E_RESTRICTED' });
+    throw Object.assign(new Error('send failed'), { code: 'E_SEND', cause: e });
+  }
+}
+
+// ---------- request helpers ----------
+function sameOrigin(req) {
+  const o = req.headers.get('origin');
+  if (!o) return false;
+  try {
+    return new URL(o).host === new URL(req.url).host;
+  } catch {
+    return false;
+  }
+}
+async function body(req, max = 20000) {
+  const t = await req.text();
+  if (t.length > max) throw new Error('too_big');
+  try {
+    return JSON.parse(t || '{}');
+  } catch {
+    throw new Error('bad_json');
+  }
+}
+const ip = (req) => req.headers.get('cf-connecting-ip') || 'x';
+
+async function bump(env, kind, key, n = 1) {
+  await env.DB.prepare(
+    'INSERT INTO hits (day, kind, key, n) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(day, kind, key) DO UPDATE SET n = n + ?4'
+  ).bind(ilDay(), kind, key, n).run();
+}
+
+// ---------- main entry ----------
+export async function handleSite(request, env, ctx) {
+  const url = new URL(request.url);
+  const p = url.pathname;
+  const isOurs = p === '/recipes.json' || p.startsWith('/api/') || p.startsWith('/media/') || p === '/admin' || p.startsWith('/admin/');
+  if (!isOurs) return null;
+  if (p === '/api/ai' || p.startsWith('/api/ai/')) return null; // AI route lives elsewhere
+
+  if (p === '/admin') return Response.redirect(url.origin + '/admin/', 301);
+  if (p.startsWith('/admin/')) {
+    const r = await env.ASSETS.fetch(new Request(url.origin + '/admin/index.html'));
+    const h = new Headers(r.headers);
+    h.set('x-robots-tag', 'noindex, nofollow');
+    h.set('cache-control', 'no-store');
+    h.set('x-frame-options', 'DENY');
+    return new Response(r.body, { status: r.status, headers: h });
+  }
+
+  if (!env.DB) {
+    if (p === '/recipes.json') return null; // plain file
+    if (p === '/api/config') return J({ ok: true, signin: false, comments: false, coupons: [] });
+    return err('not_active', 503);
+  }
+  await ready(env);
+
+  try {
+    if (p === '/recipes.json') {
+      const list = await getRecipes(env, url.origin);
+      return new Response(JSON.stringify(list), {
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate' },
+      });
+    }
+    if (p.startsWith('/media/')) return media(p, env, request);
+
+    const method = request.method;
+    if (method === 'POST' && !sameOrigin(request)) return err('bad_origin', 403);
+
+    if (p === '/api/config' && method === 'GET') return config(env);
+    if (p === '/api/track' && method === 'POST') return track(request, env, ctx);
+    if (p === '/api/auth/start' && method === 'POST') return authStart(request, env);
+    if (p === '/api/auth/verify' && method === 'POST') return authVerify(request, env);
+    if (p === '/api/auth/logout' && method === 'POST') return authLogout(request, env);
+    if (p === '/api/comments' && method === 'GET') return listComments(url, env);
+
+    const user = await currentUser(request, env);
+    if (p === '/api/me' && method === 'GET') return me(user, env);
+    if (p.startsWith('/api/me/') || (p.startsWith('/api/comments') && method === 'POST')) {
+      if (!user) return err('signin_required', 401);
+      if (p === '/api/me/toggle' && method === 'POST') return toggle(request, env, user);
+      if (p === '/api/me/sync' && method === 'POST') return sync(request, env, user);
+      if (p === '/api/me/name' && method === 'POST') return setName(request, env, user);
+      if (p === '/api/me/delete' && method === 'POST') return deleteMe(env, user);
+      if (p === '/api/comments' && method === 'POST') return postComment(request, env, user, url);
+      if (p === '/api/comments/photo' && method === 'POST') return commentPhoto(request, env, user);
+      return err('not_found', 404);
+    }
+    if (p.startsWith('/api/admin/')) {
+      if (!user) return err('signin_required', 401);
+      if (!user.admin) return err('forbidden', 403);
+      return admin(request, env, url, user);
+    }
+    return err('not_found', 404);
+  } catch (e) {
+    if (e && (e.message === 'bad_json' || e.message === 'too_big' || e.message === 'bad_recipe' || e.message === 'missing_title'))
+      return err(e.message, 400);
+    console.error('site error', p, e && e.stack);
+    return err('server', 500);
+  }
+}
+
+async function config(env) {
+  const [comments, coupons] = await Promise.all([
+    getSetting(env, 'comments_on', false),
+    env.DB.prepare('SELECT store, code, text, url FROM coupons WHERE active = 1 ORDER BY sort, id').all(),
+  ]);
+  return J({ ok: true, signin: canSend(env), comments: !!comments, coupons: coupons.results });
+}
+
+// Pictures: covers Esty uploads, and photos visitors attach to comments.
+// Stored in R2 when the Worker has a PHOTOS bucket binding, otherwise in D1.
+const IMG_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+async function putImage(env, { mime, buf, kind, userId }) {
+  const id = rand(12).replace(/[^A-Za-z0-9]/g, 'x');
+  const useR2 = !!env.PHOTOS;
+  if (useR2) await env.PHOTOS.put('img/' + id, buf, { httpMetadata: { contentType: mime } });
+  await env.DB.prepare('INSERT INTO images (id, mime, data, created_at, kind, user_id, r2) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .bind(id, mime, useR2 ? null : buf, now(), kind, userId || null, useR2 ? 1 : 0).run();
+  return { id, url: `/media/${id}.${IMG_EXT[mime]}` };
+}
+async function dropImages(env, where, ...args) {
+  const { results } = await env.DB.prepare(`SELECT id, r2 FROM images WHERE ${where}`).bind(...args).all();
+  for (const r of results) {
+    if (r.r2 && env.PHOTOS) await env.PHOTOS.delete('img/' + r.id).catch(() => {});
+    await env.DB.prepare('DELETE FROM images WHERE id = ?').bind(r.id).run();
+  }
+}
+const photoId = (url) => { const m = /^\/media\/([A-Za-z0-9_-]{6,40})\.(jpg|png|webp)$/.exec(url || ''); return m ? m[1] : null; };
+
+async function media(p, env, req) {
+  const m = p.match(/^\/media\/([A-Za-z0-9_-]{6,40})\.(jpg|png|webp)$/);
+  if (!m) return new Response('not found', { status: 404 });
+  const row = await env.DB.prepare('SELECT mime, data, kind, r2 FROM images WHERE id = ?').bind(m[1]).first();
+  if (!row) return new Response('not found', { status: 404 });
+  let cache = 'public, max-age=31536000, immutable';
+  if (row.kind === 'comment') {
+    // A visitor's photo shows only once its comment is approved; Esty sees it before that.
+    const c = await env.DB.prepare("SELECT status FROM comments WHERE photo = ? LIMIT 1").bind(p).first();
+    if (!c || c.status !== 'approved') {
+      const u = await currentUser(req, env);
+      if (!u || !u.admin) return new Response('not found', { status: 404 });
+      cache = 'private, no-store';
+    } else cache = 'public, max-age=3600';
+  }
+  let data = row.data;
+  if (row.r2) {
+    if (!env.PHOTOS) return new Response('not found', { status: 404 });
+    const o = await env.PHOTOS.get('img/' + m[1]);
+    if (!o) return new Response('not found', { status: 404 });
+    data = await o.arrayBuffer();
+  }
+  return new Response(new Uint8Array(data), {
+    headers: { 'content-type': row.mime, 'cache-control': cache, 'x-content-type-options': 'nosniff' },
+  });
+}
+
+const TRACK_KINDS = new Set(['visitor', 'page', 'recipe', 'video', 'search', 'fav', 'like', 'share']);
+async function track(req, env, ctx) {
+  if (BOT_RE.test(req.headers.get('user-agent') || '')) return new Response(null, { status: 204 });
+  const b = await body(req, 2000).catch(() => null);
+  const items = Array.isArray(b && b.e) ? b.e.slice(0, 5) : [];
+  if (!(await limit(env, 'trk:' + ip(req), 300, 3600))) return new Response(null, { status: 204 });
+  const ok = [];
+  for (const it of items) {
+    if (!Array.isArray(it) || !TRACK_KINDS.has(it[0])) continue;
+    let key = clean(it[1], 60);
+    if (['recipe', 'video', 'fav', 'like', 'share'].includes(it[0]) && !ID_RE.test(key)) continue;
+    if (it[0] === 'page' && !/^(home|recipes|coupons|me)$/.test(key)) continue;
+    if (it[0] === 'visitor') key = '-';
+    if (it[0] === 'search') key = key.toLowerCase();
+    if (!key) continue;
+    ok.push(bump(env, it[0], key));
+  }
+  const w = Promise.all(ok);
+  if (ctx && ctx.waitUntil) ctx.waitUntil(w);
+  else await w;
+  return new Response(null, { status: 204 });
+}
+
+async function authStart(req, env) {
+  const b = await body(req, 1000);
+  const email = clean(b.email, 254).toLowerCase();
+  if (!EMAIL_RE.test(email)) return err('bad_email');
+  if (!canSend(env)) return err('signin_off', 503);
+  if (!(await limit(env, 'ip:' + ip(req), 10, 3600))) return err('slow_down', 429);
+  if (!(await limit(env, 'em:' + email, 3, 600))) return err('slow_down', 429);
+  const code = code6();
+  const salt = rand(12);
+  await env.DB.prepare(
+    `INSERT INTO codes (email, salt, hash, expires, tries) VALUES (?1, ?2, ?3, ?4, 0)
+     ON CONFLICT(email) DO UPDATE SET salt = ?2, hash = ?3, expires = ?4, tries = 0`
+  ).bind(email, salt, await sha(salt + ':' + code), Date.now() + 10 * 60000).run();
+  try {
+    await sendCode(env, email, code);
+  } catch (e) {
+    await env.DB.prepare('DELETE FROM codes WHERE email = ?').bind(email).run();
+    if (e.code === 'E_RESTRICTED') return err('signin_off', 503);
+    console.error('send', e && e.message, e && e.cause && e.cause.message);
+    return err('send_failed', 502);
+  }
+  return J({ ok: true });
+}
+
+async function authVerify(req, env) {
+  const b = await body(req, 1000);
+  const email = clean(b.email, 254).toLowerCase();
+  const code = clean(b.code, 10).replace(/\D/g, '');
+  if (!EMAIL_RE.test(email) || code.length !== 6) return err('bad_code');
+  if (!(await limit(env, 'vf:' + ip(req), 30, 3600))) return err('slow_down', 429);
+  const row = await env.DB.prepare('SELECT salt, hash, expires, tries FROM codes WHERE email = ?').bind(email).first();
+  if (!row || row.expires < Date.now() || row.tries >= 5) return err('code_expired');
+  if (!safeEq(await sha(row.salt + ':' + code), row.hash)) {
+    await env.DB.prepare('UPDATE codes SET tries = tries + 1 WHERE email = ?').bind(email).run();
+    return err('bad_code');
+  }
+  await env.DB.prepare('DELETE FROM codes WHERE email = ?').bind(email).run();
+  const t = now();
+  const u = await env.DB.prepare(
+    `INSERT INTO users (email, created_at, last_login) VALUES (?1, ?2, ?2)
+     ON CONFLICT(email) DO UPDATE SET last_login = ?2 RETURNING id, name`
+  ).bind(email, t).first();
+  const token = rand(32);
+  await env.DB.prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires) VALUES (?, ?, ?, ?)')
+    .bind(await sha(token), u.id, t, Date.now() + SESSION_DAYS * 86400000).run();
+  // tidy old rows now and then
+  if (Math.random() < 0.05) {
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM sessions WHERE expires < ?').bind(Date.now()),
+      env.DB.prepare('DELETE FROM codes WHERE expires < ?').bind(Date.now()),
+    ]);
+  }
+  return J({ ok: true, email, name: u.name || '', admin: isAdmin(env, email) }, 200, {
+    'set-cookie': sessionCookie(token, SESSION_DAYS * 86400),
+  });
+}
+
+async function authLogout(req, env) {
+  const t = getCookie(req, COOKIE);
+  if (t && t.length <= 100) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha(t)).run();
+  return J({ ok: true }, 200, { 'set-cookie': sessionCookie('', 0) });
+}
+
+async function me(user, env) {
+  if (!user) return J({ ok: true, user: null });
+  const [f, l, c] = await env.DB.batch([
+    env.DB.prepare('SELECT recipe_id FROM favs WHERE user_id = ? ORDER BY created_at').bind(user.id),
+    env.DB.prepare('SELECT recipe_id FROM likes WHERE user_id = ?').bind(user.id),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM comments WHERE user_id = ? AND status != 'deleted'").bind(user.id),
+  ]);
+  return J({
+    ok: true,
+    user: {
+      email: user.email,
+      name: user.name || '',
+      admin: user.admin,
+      favs: f.results.map((x) => x.recipe_id),
+      likes: l.results.map((x) => x.recipe_id),
+      comments: c.results[0].n,
+    },
+  });
+}
+
+async function toggle(req, env, user) {
+  const b = await body(req, 500);
+  const table = b.k === 'fav' ? 'favs' : b.k === 'like' ? 'likes' : null;
+  const id = clean(b.id, 80);
+  if (!table || !ID_RE.test(id)) return err('bad_request');
+  if (b.on) {
+    await env.DB.prepare(`INSERT OR IGNORE INTO ${table} (user_id, recipe_id, created_at) VALUES (?, ?, ?)`).bind(user.id, id, now()).run();
+  } else {
+    await env.DB.prepare(`DELETE FROM ${table} WHERE user_id = ? AND recipe_id = ?`).bind(user.id, id).run();
+  }
+  return J({ ok: true });
+}
+
+async function sync(req, env, user) {
+  const b = await body(req, 20000);
+  const pick = (a) => (Array.isArray(a) ? a : []).slice(0, 500).map((s) => clean(s, 80)).filter((s) => ID_RE.test(s));
+  const t = now();
+  const stmts = [
+    ...pick(b.favs).map((id) => env.DB.prepare('INSERT OR IGNORE INTO favs (user_id, recipe_id, created_at) VALUES (?, ?, ?)').bind(user.id, id, t)),
+    ...pick(b.likes).map((id) => env.DB.prepare('INSERT OR IGNORE INTO likes (user_id, recipe_id, created_at) VALUES (?, ?, ?)').bind(user.id, id, t)),
+  ];
+  if (stmts.length) await env.DB.batch(stmts);
+  return me(user, env);
+}
+
+async function setName(req, env, user) {
+  const b = await body(req, 500);
+  const name = clean(b.name, 40);
+  await env.DB.prepare('UPDATE users SET name = ? WHERE id = ?').bind(name || null, user.id).run();
+  return J({ ok: true, name });
+}
+
+async function deleteMe(env, user) {
+  await dropImages(env, "kind = 'comment' AND user_id = ?", user.id);
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM favs WHERE user_id = ?').bind(user.id),
+    env.DB.prepare('DELETE FROM likes WHERE user_id = ?').bind(user.id),
+    env.DB.prepare('UPDATE comments SET parent_id = NULL WHERE parent_id IN (SELECT id FROM comments WHERE user_id = ?)').bind(user.id),
+    env.DB.prepare('DELETE FROM comments WHERE user_id = ?').bind(user.id),
+    env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
+    env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id),
+  ]);
+  return J({ ok: true }, 200, { 'set-cookie': sessionCookie('', 0) });
+}
+
+async function listComments(url, env) {
+  const id = url.searchParams.get('r') || '';
+  if (!ID_RE.test(id)) return err('bad_request');
+  const { results } = await env.DB.prepare(
+    "SELECT id, parent_id, name, body, reply, photo, created_at FROM comments WHERE recipe_id = ? AND status = 'approved' ORDER BY id ASC LIMIT 300"
+  ).bind(id).all();
+  const ok = new Set(results.map((c) => c.id));
+  return J({
+    ok: true,
+    comments: results.map((c) => ({
+      ...c,
+      // a reply whose comment was removed shows as a comment of its own
+      parent_id: c.parent_id && ok.has(c.parent_id) ? c.parent_id : null,
+      name: c.name || 'גולשת',
+      created_at: c.created_at.slice(0, 10),
+    })),
+  });
+}
+
+async function commentPhoto(req, env, user) {
+  if (!(await getSetting(env, 'comments_on', false))) return err('comments_off', 403);
+  const mime = (req.headers.get('content-type') || '').split(';')[0].trim();
+  if (!IMG_EXT[mime]) return err('bad_type');
+  const buf = await req.arrayBuffer();
+  if (buf.byteLength < 100 || buf.byteLength > 900000) return err('bad_size');
+  if (!(await limit(env, 'ph:' + user.id, 10, 3600))) return err('slow_down', 429);
+  const { url } = await putImage(env, { mime, buf, kind: 'comment', userId: user.id });
+  return J({ ok: true, photo: url });
+}
+
+async function postComment(req, env, user) {
+  if (!(await getSetting(env, 'comments_on', false))) return err('comments_off', 403);
+  const b = await body(req, 5000);
+  const id = clean(b.r, 80);
+  const text = clean(b.body, 1000);
+  const name = clean(b.name, 40) || user.name || '';
+  if (!ID_RE.test(id) || (text.length < 2 && !b.photo)) return err('bad_request');
+  // replies hang under a top-level comment that is already showing on the same recipe
+  let parent = null;
+  if (b.parent) {
+    const pr = await env.DB.prepare("SELECT id, parent_id, recipe_id, status FROM comments WHERE id = ?").bind(parseInt(b.parent, 10) || 0).first();
+    if (!pr || pr.recipe_id !== id || pr.status !== 'approved') return err('bad_parent');
+    parent = pr.parent_id || pr.id;
+  }
+  let photo = null;
+  if (b.photo) {
+    const pid = photoId(b.photo);
+    const img = pid && (await env.DB.prepare("SELECT user_id, kind FROM images WHERE id = ?").bind(pid).first());
+    if (!img || img.kind !== 'comment' || img.user_id !== user.id) return err('bad_photo');
+    const used = await env.DB.prepare('SELECT 1 FROM comments WHERE photo = ? LIMIT 1').bind(b.photo).first();
+    if (used) return err('bad_photo');
+    photo = b.photo;
+  }
+  if (!(await limit(env, 'cm:' + user.id, 8, 3600))) return err('slow_down', 429);
+  if (name && name !== user.name) await env.DB.prepare('UPDATE users SET name = ? WHERE id = ?').bind(name, user.id).run();
+  await env.DB.prepare('INSERT INTO comments (recipe_id, user_id, name, body, status, created_at, parent_id, photo) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(id, user.id, name || null, text, 'pending', now(), parent, photo).run();
+  return J({ ok: true, status: 'pending' });
+}
+
+// ---------- admin ----------
+async function admin(req, env, url, user) {
+  const p = url.pathname.slice('/api/admin/'.length);
+  const m = req.method;
+  if (p === 'stats' && m === 'GET') return stats(env, url);
+  if (p === 'recipes' && m === 'GET') return J({ ok: true, recipes: await getRecipes(env, url.origin, { all: true }) });
+  if (p === 'recipe' && m === 'POST') return saveRecipe(req, env, url);
+  if (p === 'recipe/hide' && m === 'POST') return hideRecipe(req, env, url);
+  if (p === 'recipe/revert' && m === 'POST') return revertRecipe(req, env, url);
+  if (p === 'history' && m === 'GET') return history(env, url);
+  if (p === 'history/restore' && m === 'POST') return restore(req, env, url);
+  if (p === 'image' && m === 'POST') return uploadImage(req, env);
+  if (p === 'coupons' && m === 'GET') return J({ ok: true, coupons: (await env.DB.prepare('SELECT * FROM coupons ORDER BY sort, id').all()).results });
+  if (p === 'coupon' && m === 'POST') return saveCoupon(req, env);
+  if (p === 'coupon/delete' && m === 'POST') return deleteCoupon(req, env);
+  if (p === 'comments' && m === 'GET') return adminComments(env, url);
+  if (p === 'comment' && m === 'POST') return moderate(req, env);
+  if (p === 'settings' && m === 'GET') return J({ ok: true, comments_on: !!(await getSetting(env, 'comments_on', false)), signin: canSend(env) });
+  if (p === 'settings' && m === 'POST') {
+    const b = await body(req, 500);
+    if (typeof b.comments_on === 'boolean') await setSetting(env, 'comments_on', b.comments_on);
+    return J({ ok: true });
+  }
+  return err('not_found', 404);
+}
+
+async function stats(env, url) {
+  const days = Math.min(Math.max(parseInt(url.searchParams.get('days') || '30', 10) || 30, 1), 365);
+  const from = daysAgo(days - 1);
+  const q = (s, ...a) => env.DB.prepare(s).bind(...a);
+  const res = await env.DB.batch([
+    q(`SELECT day, kind, SUM(n) AS n FROM hits WHERE day >= ? AND kind IN ('visitor','page','recipe','video') GROUP BY day, kind ORDER BY day`, from),
+    q(`SELECT key, SUM(n) AS n FROM hits WHERE day >= ? AND kind = 'recipe' GROUP BY key ORDER BY n DESC LIMIT 15`, from),
+    q(`SELECT key, SUM(n) AS n FROM hits WHERE day >= ? AND kind = 'video' GROUP BY key ORDER BY n DESC LIMIT 10`, from),
+    q(`SELECT key, SUM(n) AS n FROM hits WHERE day >= ? AND kind = 'search' GROUP BY key ORDER BY n DESC LIMIT 15`, from),
+    q(`SELECT key, SUM(n) AS n FROM hits WHERE day >= ? AND kind = 'fav' GROUP BY key ORDER BY n DESC LIMIT 10`, from),
+    q(`SELECT kind, SUM(n) AS n FROM hits WHERE day >= ? GROUP BY kind`, from),
+    q(`SELECT COUNT(*) AS n FROM users`),
+    q(`SELECT COUNT(*) AS n FROM users WHERE created_at >= ?`, from),
+    q(`SELECT COUNT(*) AS n FROM comments WHERE status = 'pending'`),
+  ]);
+  const totals = Object.fromEntries(res[5].results.map((r) => [r.kind, r.n]));
+  return J({
+    ok: true,
+    days,
+    from,
+    daily: res[0].results,
+    topRecipes: res[1].results,
+    topVideos: res[2].results,
+    topSearches: res[3].results,
+    topFavs: res[4].results,
+    totals,
+    users: res[6].results[0].n,
+    newUsers: res[7].results[0].n,
+    pendingComments: res[8].results[0].n,
+  });
+}
+
+async function snapshot(env, id, note) {
+  const cur = await env.DB.prepare('SELECT data, hidden FROM recipe_edits WHERE id = ?').bind(id).first();
+  await env.DB.prepare('INSERT INTO recipe_history (recipe_id, data, hidden, note, at) VALUES (?, ?, ?, ?, ?)')
+    .bind(id, cur ? cur.data : null, cur ? cur.hidden : 0, note, now()).run();
+}
+
+async function saveRecipe(req, env, url) {
+  const b = await body(req, 200000);
+  let id = clean(b.recipe && b.recipe.id, 80);
+  if (!id) id = 'new-' + ilDay().replace(/-/g, '') + '-' + rand(4).replace(/[^A-Za-z0-9]/g, 'x').toLowerCase();
+  if (!ID_RE.test(id)) return err('bad_id');
+  const r = cleanRecipe(b.recipe, id);
+  const base = (await baseRecipes(env, url.origin)).find((x) => x.id === id);
+  let patch = r;
+  if (base) {
+    patch = {};
+    for (const [k, v] of Object.entries(r)) if (JSON.stringify(v) !== JSON.stringify(base[k] === undefined ? (Array.isArray(v) ? [] : typeof v === 'string' ? '' : v) : base[k])) patch[k] = v;
+  }
+  await snapshot(env, id, 'לפני עריכה');
+  await env.DB.prepare(
+    `INSERT INTO recipe_edits (id, data, hidden, updated_at) VALUES (?1, ?2, 0, ?3)
+     ON CONFLICT(id) DO UPDATE SET data = ?2, updated_at = ?3`
+  ).bind(id, JSON.stringify(patch), now()).run();
+  editsCache = null;
+  return J({ ok: true, id, recipe: base ? { ...base, ...patch } : r });
+}
+
+async function hideRecipe(req, env) {
+  const b = await body(req, 500);
+  const id = clean(b.id, 80);
+  if (!ID_RE.test(id)) return err('bad_id');
+  await snapshot(env, id, b.hidden ? 'לפני הסתרה' : 'לפני החזרה לאתר');
+  await env.DB.prepare(
+    `INSERT INTO recipe_edits (id, data, hidden, updated_at) VALUES (?1, NULL, ?2, ?3)
+     ON CONFLICT(id) DO UPDATE SET hidden = ?2, updated_at = ?3`
+  ).bind(id, b.hidden ? 1 : 0, now()).run();
+  editsCache = null;
+  return J({ ok: true });
+}
+
+async function revertRecipe(req, env) {
+  const b = await body(req, 500);
+  const id = clean(b.id, 80);
+  if (!ID_RE.test(id)) return err('bad_id');
+  await snapshot(env, id, 'לפני חזרה למקור');
+  await env.DB.prepare('DELETE FROM recipe_edits WHERE id = ?').bind(id).run();
+  editsCache = null;
+  return J({ ok: true });
+}
+
+async function history(env, url) {
+  const id = url.searchParams.get('id') || '';
+  if (!ID_RE.test(id)) return err('bad_id');
+  const { results } = await env.DB.prepare(
+    'SELECT hid, note, at, hidden, data IS NULL AS original FROM recipe_history WHERE recipe_id = ? ORDER BY hid DESC LIMIT 30'
+  ).bind(id).all();
+  return J({ ok: true, history: results });
+}
+
+async function restore(req, env) {
+  const b = await body(req, 500);
+  const h = await env.DB.prepare('SELECT recipe_id, data, hidden FROM recipe_history WHERE hid = ?').bind(parseInt(b.hid, 10) || 0).first();
+  if (!h) return err('not_found', 404);
+  await snapshot(env, h.recipe_id, 'לפני שחזור');
+  if (h.data === null && !h.hidden) await env.DB.prepare('DELETE FROM recipe_edits WHERE id = ?').bind(h.recipe_id).run();
+  else
+    await env.DB.prepare(
+      `INSERT INTO recipe_edits (id, data, hidden, updated_at) VALUES (?1, ?2, ?3, ?4)
+       ON CONFLICT(id) DO UPDATE SET data = ?2, hidden = ?3, updated_at = ?4`
+    ).bind(h.recipe_id, h.data, h.hidden, now()).run();
+  editsCache = null;
+  return J({ ok: true, id: h.recipe_id });
+}
+
+async function uploadImage(req, env) {
+  const type = (req.headers.get('content-type') || '').split(';')[0].trim();
+  if (!IMG_EXT[type]) return err('bad_type');
+  const buf = await req.arrayBuffer();
+  if (buf.byteLength < 100 || buf.byteLength > 1500000) return err('bad_size');
+  const { url } = await putImage(env, { mime: type, buf, kind: 'cover' });
+  return J({ ok: true, url });
+}
+
+async function saveCoupon(req, env) {
+  const b = await body(req, 3000);
+  const store = clean(b.store, 60);
+  const code = clean(b.code, 40);
+  if (!store || !code) return err('missing_fields');
+  let link = clean(b.url, 400);
+  if (link && !/^https:\/\/[^\s<>"]+$/.test(link)) return err('bad_url');
+  const text = clean(b.text, 300);
+  const sort = parseInt(b.sort, 10) || 0;
+  const active = b.active === false ? 0 : 1;
+  if (b.id) {
+    await env.DB.prepare('UPDATE coupons SET store=?, code=?, text=?, url=?, sort=?, active=?, updated_at=? WHERE id=?')
+      .bind(store, code, text, link || null, sort, active, now(), parseInt(b.id, 10)).run();
+  } else {
+    await env.DB.prepare('INSERT INTO coupons (store, code, text, url, sort, active, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind(store, code, text, link || null, sort, active, now()).run();
+  }
+  return J({ ok: true });
+}
+async function deleteCoupon(req, env) {
+  const b = await body(req, 300);
+  await env.DB.prepare('DELETE FROM coupons WHERE id = ?').bind(parseInt(b.id, 10) || 0).run();
+  return J({ ok: true });
+}
+
+async function adminComments(env, url) {
+  const st = ['pending', 'approved', 'deleted'].includes(url.searchParams.get('status')) ? url.searchParams.get('status') : 'pending';
+  const { results } = await env.DB.prepare(
+    `SELECT c.id, c.recipe_id, c.parent_id, c.name, c.body, c.reply, c.photo, c.status, c.created_at, u.email,
+            p.name AS parent_name, p.body AS parent_body
+     FROM comments c LEFT JOIN users u ON u.id = c.user_id LEFT JOIN comments p ON p.id = c.parent_id
+     WHERE c.status = ? ORDER BY c.id DESC LIMIT 200`
+  ).bind(st).all();
+  return J({ ok: true, comments: results.map((c) => ({ ...c, parent_body: c.parent_body ? c.parent_body.slice(0, 120) : null })) });
+}
+async function moderate(req, env) {
+  const b = await body(req, 3000);
+  const id = parseInt(b.id, 10) || 0;
+  if (b.status && !['pending', 'approved', 'deleted'].includes(b.status)) return err('bad_status');
+  if (b.status) await env.DB.prepare('UPDATE comments SET status = ? WHERE id = ?').bind(b.status, id).run();
+  if (typeof b.reply === 'string') await env.DB.prepare('UPDATE comments SET reply = ? WHERE id = ?').bind(clean(b.reply, 1500) || null, id).run();
+  if (b.removePhoto) {
+    const c = await env.DB.prepare('SELECT photo FROM comments WHERE id = ?').bind(id).first();
+    const pid = c && photoId(c.photo);
+    if (pid) {
+      await env.DB.prepare('UPDATE comments SET photo = NULL WHERE id = ?').bind(id).run();
+      await dropImages(env, "id = ? AND kind = 'comment'", pid);
+    }
+  }
+  return J({ ok: true });
+}

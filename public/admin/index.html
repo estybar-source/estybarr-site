@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>לוח ניהול · אסתי בר מתכונים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8EEE7;--card:#fff;--soft:#FBF5F0;--line:#E3BEAA;--acc:#C47A57;--deep:#3F2228;--ink:#2C1A17;--tag:#EEDBCD;--ok:#2f7a4f;--bad:#9b2c2c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Heebo,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;padding:12px 16px calc(8px);display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1}
+header a{color:#F2C9AE;font-size:14px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--soft);border-bottom:1px solid var(--line);position:sticky;top:48px;z-index:4}
+nav button{all:unset;cursor:pointer;padding:7px 14px;border-radius:999px;background:var(--tag);font-weight:700;font-size:14px;white-space:nowrap}
+nav button[aria-pressed=true]{background:var(--acc);color:#fff}
+main{max-width:860px;margin:0 auto;padding:14px 14px 80px}
+h2{font-size:19px;margin:18px 0 8px;color:var(--deep)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.kpi b{display:block;font-size:26px;color:var(--deep)}.kpi span{font-size:13px;opacity:.75}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:6px}
+.bars div{flex:1;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.bars div:hover::after{content:attr(data-t);position:absolute;bottom:100%;right:50%;transform:translateX(50%);background:var(--deep);color:#fff;font-size:12px;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.axis{display:flex;justify-content:space-between;font-size:12px;opacity:.6}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--tag)}
+.list li:last-child{border:0}
+.list .n{font-weight:800;color:var(--deep);min-width:36px;text-align:left}
+.list .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--acc);color:#fff;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px}
+.btn.sec{background:var(--tag);color:var(--deep)}.btn.bad{background:var(--bad)}.btn.ok{background:var(--ok)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:15px Heebo,sans-serif;width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+label.f{display:block;margin:10px 0 4px;font-weight:700;font-size:14px;color:var(--deep)}
+.hint{font-size:12.5px;opacity:.7;margin:2px 0 0}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--tag);margin-inline-start:4px}
+.badge.h{background:#ddd}.badge.e{background:#f6d9a8}.badge.nw{background:#cfe8d5}
+.rec{display:flex;gap:10px;align-items:center;padding:8px;border-radius:14px;cursor:pointer}
+.rec:hover{background:var(--soft)}
+.rec img{width:52px;height:52px;object-fit:cover;border-radius:10px;background:var(--tag);flex:none}
+.rec .t{flex:1;min-width:0}.rec small{opacity:.65}
+.cover{width:140px;height:140px;object-fit:cover;border-radius:14px;background:var(--tag)}
+.cm{border-bottom:1px solid var(--tag);padding:10px 0}.cm:last-child{border:0}
+.cm p{margin:4px 0 8px;white-space:pre-wrap}
+.toast{position:fixed;bottom:20px;right:50%;transform:translateX(50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+.empty{opacity:.65}
+.sw{all:unset;cursor:pointer;width:50px;height:30px;border-radius:999px;background:#ccc;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw[aria-checked=true]{background:var(--ok)}.sw[aria-checked=true]::after{right:23px}
+.login{max-width:420px;margin:40px auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>לוח ניהול</h1><a href="/" target="_blank" rel="noopener">לאתר</a><a href="#" id="out" hidden>יציאה</a></header>
+<nav id="tabs" hidden>
+ <button type="button" data-tab="stats" aria-pressed="true">סקירה</button>
+ <button type="button" data-tab="recipes">מתכונים</button>
+ <button type="button" data-tab="coupons">קופונים</button>
+ <button type="button" data-tab="comments">תגובות <span id="pc"></span></button>
+ <button type="button" data-tab="settings">הגדרות</button>
+</nav>
+<main id="main"><p class="empty">טוען…</p></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600);};
+const api=async(u,d,opt={})=>{const r=await fetch(u,d===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'content-type':opt.type||'application/json'},body:opt.type?d:JSON.stringify(d)});let j={};try{j=await r.json();}catch(e){}j.status=r.status;return j;};
+const main=$('#main');
+let RECIPES=[],TAB='stats',ME=null,EMAIL='';
+const KOS=['','חלבי','בשרי','פרווה'];
+const title=id=>{const r=RECIPES.find(x=>x.id===id);return r?r.title:id;};
+
+// ---------- login ----------
+function login(msg,step){
+ main.innerHTML=`<div class="login card"><h2>כניסה ללוח הניהול</h2>
+ ${step==='code'?`<p>שלחנו קוד ל־<b dir="ltr">${esc(EMAIL)}</b>.</p><form id="lf"><input inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="123456" dir="ltr" style="text-align:center;letter-spacing:8px;font-size:22px"><p></p><button class="btn">כניסה</button> <button type="button" class="btn sec" id="lb">מייל אחר</button></form>`
+ :`<p>כותבים את המייל של המנהלת ומקבלים קוד של 6 ספרות.</p><form id="lf"><input type="email" required autocomplete="email" placeholder="name@example.com" dir="ltr" value="${esc(EMAIL)}"><p></p><button class="btn">שליחת קוד</button></form>`}
+ ${msg?`<p style="color:var(--bad);font-weight:700">${esc(msg)}</p>`:''}</div>`;
+ $('#lf input').focus();
+ const lb=$('#lb');if(lb)lb.onclick=()=>login('','email');
+ $('#lf').onsubmit=async e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();e.target.querySelector('button').disabled=true;
+  if(step!=='code'){EMAIL=v.toLowerCase();const r=await api('/api/auth/start',{email:EMAIL});
+   if(r.ok)login('','code');else login({signin_off:'שליחת קודים עוד לא מוגדרת ב־Cloudflare.',slow_down:'יותר מדי ניסיונות. כדאי לחכות כמה דקות.',bad_email:'המייל לא נראה תקין.',not_active:'מסד הנתונים עוד לא פעיל.'}[r.error]||'לא הצלחתי לשלוח קוד.','email');}
+  else{const r=await api('/api/auth/verify',{email:EMAIL,code:v});if(!r.ok){login(r.error==='code_expired'?'הקוד לא בתוקף. אפשר לבקש חדש.':'הקוד לא נכון.','code');return;}start();}};
+}
+$('#out').onclick=async e=>{e.preventDefault();await api('/api/auth/logout',{});location.reload();};
+
+async function start(){
+ const m=await api('/api/me');
+ if(m.status===503){main.innerHTML='<div class="card"><h2>הלוח עוד לא פעיל</h2><p>מסד הנתונים עוד לא נוצר בחשבון Cloudflare.</p></div>';return;}
+ if(!m.user){login();return;}
+ ME=m.user;$('#out').hidden=false;
+ if(!ME.admin){main.innerHTML=`<div class="card"><h2>אין הרשאה</h2><p>החשבון <b dir="ltr">${esc(ME.email)}</b> לא מוגדר כמנהלת.</p></div>`;return;}
+ $('#tabs').hidden=false;
+ const r=await api('/api/admin/recipes');RECIPES=r.recipes||[];
+ go(location.hash.slice(1).split(':')[0]||'stats');
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){location.hash=b.dataset.tab;}};
+addEventListener('hashchange',()=>{if(ME&&ME.admin)go(location.hash.slice(1).split(':')[0]||'stats');});
+function go(t){TAB=t;$$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===t)));scrollTo(0,0);
+ ({stats,recipes,coupons,comments,settings,edit}[t]||stats)();}
+
+// ---------- overview ----------
+async function stats(days){
+ days=days||+(localStorage.getItem('adm_days')||30);
+ main.innerHTML='<p class="empty">טוען נתונים…</p>';
+ const s=await api('/api/admin/stats?days='+days);if(!s.ok){main.innerHTML='<p>לא הצלחתי לטעון נתונים.</p>';return;}
+ $('#pc').textContent=s.pendingComments?`(${s.pendingComments})`:'';
+ const byDay={};s.daily.forEach(d=>{(byDay[d.day]=byDay[d.day]||{})[d.kind]=d.n;});
+ const dayList=[];for(let i=days-1;i>=0;i--){const d=new Date(Date.now()-i*864e5);dayList.push(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(d));}
+ const vis=dayList.map(d=>(byDay[d]||{}).visitor||0),max=Math.max(1,...vis);
+ const T=s.totals||{};const fmt=n=>(n||0).toLocaleString('he-IL');
+ const li=(arr,lab)=>arr.length?`<ol class="list">${arr.map(x=>`<li><span class="n">${fmt(x.n)}</span><span class="t">${esc(lab(x.key))}</span></li>`).join('')}</ol>`:'<p class="empty">עוד אין נתונים.</p>';
+ main.innerHTML=`<div class="row" style="justify-content:space-between"><h2>מה קורה באתר</h2><select id="days" style="width:auto">${[7,30,90,365].map(d=>`<option value="${d}" ${d===days?'selected':''}>${d===365?'שנה':d+' ימים'}</option>`).join('')}</select></div>
+ <div class="kpis"><div class="kpi"><b>${fmt(T.visitor)}</b><span>ביקורים (גולשת אחת ביום)</span></div><div class="kpi"><b>${fmt(T.recipe)}</b><span>צפיות במתכונים</span></div><div class="kpi"><b>${fmt(T.video)}</b><span>הפעלות סרטון</span></div><div class="kpi"><b>${fmt((T.fav||0))}</b><span>שמירות למועדפים</span></div><div class="kpi"><b>${fmt(T.like)}</b><span>לייקים</span></div><div class="kpi"><b>${fmt(s.newUsers)}</b><span>נרשמו בתקופה (${fmt(s.users)} בסך הכול)</span></div></div>
+ <div class="card" style="margin-top:12px"><b>ביקורים בכל יום</b><div class="bars">${vis.map((v,i)=>`<div style="height:${Math.round(v/max*100)}%" data-t="${dayList[i].slice(5)}: ${v}"></div>`).join('')}</div><div class="axis"><span>${dayList[0].slice(5)}</span><span>היום</span></div></div>
+ <h2>המתכונים הנצפים ביותר</h2><div class="card">${li(s.topRecipes,title)}</div>
+ <h2>הסרטונים שהופעלו הכי הרבה</h2><div class="card">${li(s.topVideos,title)}</div>
+ <h2>הכי נשמרו למועדפים</h2><div class="card">${li(s.topFavs,title)}</div>
+ <h2>מה חיפשו באתר</h2><div class="card">${li(s.topSearches,x=>x)}</div>
+ <p class="hint">הספירה בלי עוגיות ובלי לזהות גולשות. רובוטים של מנועי חיפוש לא נספרים.</p>`;
+ $('#days').onchange=e=>{localStorage.setItem('adm_days',e.target.value);stats(+e.target.value);};
+}
+
+// ---------- recipes ----------
+function recipes(){
+ const q=(sessionStorage.getItem('adm_q')||'');
+ main.innerHTML=`<div class="row" style="justify-content:space-between"><h2>מתכונים (${RECIPES.length})</h2><button class="btn" id="nw" type="button">מתכון חדש</button></div>
+ <input id="q" type="search" placeholder="חיפוש לפי שם" value="${esc(q)}"><div class="card" style="margin-top:10px" id="rl"></div>`;
+ const draw=()=>{const v=$('#q').value.trim();sessionStorage.setItem('adm_q',v);
+  const l=RECIPES.filter(r=>!v||r.title.includes(v)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  $('#rl').innerHTML=l.map(r=>`<div class="rec" data-id="${esc(r.id)}">${r.img?`<img src="/${esc(r.img.replace(/^\//,''))}" alt="" loading="lazy">`:'<img alt="">'}<div class="t"><b>${esc(r.title)}</b>${r.hidden?'<span class="badge h">מוסתר</span>':''}${r.isNew?'<span class="badge nw">חדש</span>':r.edited?'<span class="badge e">נערך</span>':''}<br><small>${esc(r.cat)} · ${esc(r.kosher||'בלי תגית')} · ${esc(r.date||'')}</small></div></div>`).join('')||'<p class="empty">לא נמצא.</p>';};
+ draw();$('#q').oninput=draw;
+ $('#rl').onclick=e=>{const d=e.target.closest('.rec');if(d)location.hash='edit:'+d.dataset.id;};
+ $('#nw').onclick=()=>{location.hash='edit:';};
+}
+const toLines=a=>(a||[]).join('\n');
+function groupsText(g){if(!g||!g.length)return'';if(g.length===1&&g[0].name==='מצרכים')return toLines(g[0].items);return g.map(x=>'## '+x.name+'\n'+toLines(x.items)).join('\n\n');}
+function parseGroups(t){const out=[];let cur=null;t.split('\n').map(s=>s.trim()).forEach(s=>{if(!s)return;if(s.startsWith('##')){cur={name:s.replace(/^#+\s*/,'')||'מצרכים',items:[]};out.push(cur);return;}if(!cur){cur={name:'מצרכים',items:[]};out.push(cur);}cur.items.push(s);});return out.filter(g=>g.items.length);}
+function stepsText(st){return(st||[]).map(s=>typeof s==='object'?'## '+s.h:s).join('\n');}
+function parseSteps(t){return t.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>s.startsWith('##')?{h:s.replace(/^#+\s*/,'')}:s);}
+function edit(){
+ const id=decodeURIComponent(location.hash.split(':')[1]||'');
+ const r=id?RECIPES.find(x=>x.id===id):{title:'',cat:'קינוחים',kosher:'',tags:[],intro:'',groups:[],steps:[],outro:[],meta:[],qa:[],date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date())};
+ if(!r){main.innerHTML='<p>המתכון לא נמצא.</p>';return;}
+ const cats=[...new Set(RECIPES.map(x=>x.cat))];
+ main.innerHTML=`<p><a href="#recipes">חזרה לרשימה</a></p><h2>${id?'עריכת מתכון':'מתכון חדש'}</h2>
+ <form id="ef" class="card">
+ <div class="row" style="align-items:flex-start"><img class="cover" id="cv" src="${r.img?'/'+esc(r.img.replace(/^\//,'')):''}" alt=""><div style="flex:1;min-width:180px"><label class="f">תמונת שער</label><input type="file" accept="image/*" id="cf"><p class="hint">התמונה מוקטנת אוטומטית לפני ההעלאה.</p></div></div>
+ <label class="f">שם המתכון</label><input name="title" required maxlength="120" value="${esc(r.title)}">
+ <div class="row"><div style="flex:1;min-width:140px"><label class="f">קטגוריה</label><input name="cat" list="cats" value="${esc(r.cat)}"><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+ <div style="flex:1;min-width:120px"><label class="f">כשרות</label><select name="kosher">${KOS.map(k=>`<option value="${k}" ${k===(r.kosher||'')?'selected':''}>${k||'בלי תגית'}</option>`).join('')}</select></div>
+ <div style="flex:1;min-width:140px"><label class="f">תאריך</label><input name="date" type="date" value="${esc(r.date||'')}"></div></div>
+ <label class="f">תגיות</label><input name="tags" value="${esc((r.tags||[]).join(', '))}"><p class="hint">מופרדות בפסיק, למשל: בלי אפייה, מהיר</p>
+ <label class="f">פתיח</label><textarea name="intro" rows="2">${esc(r.intro)}</textarea>
+ <label class="f">כמות</label><input name="yield" value="${esc(r.yield||'')}">
+ <label class="f">מצרכים</label><textarea name="groups" rows="8">${esc(groupsText(r.groups))}</textarea><p class="hint">מצרך בכל שורה. כדי לחלק לחלקים, שורה שמתחילה ב־## היא כותרת, למשל: ## לקרם</p>
+ <label class="f">אופן ההכנה</label><textarea name="steps" rows="8">${esc(stepsText(r.steps))}</textarea><p class="hint">שלב בכל שורה. שורה שמתחילה ב־## היא כותרת.</p>
+ <label class="f">סיום וטיפים</label><textarea name="outro" rows="2">${esc(toLines(Array.isArray(r.outro)?r.outro:r.outro?[r.outro]:[]))}</textarea>
+ <label class="f">שיתוף פעולה (אם יש)</label><input name="sponsor" value="${esc(r.sponsor||'')}">
+ <label class="f">קישור לסרטון ב־Bunny</label><input name="embed" dir="ltr" placeholder="https://iframe.mediadelivery.net/embed/845844/..." value="${esc(r.embed||'')}">
+ <label class="f">קישור לפוסט באינסטגרם</label><input name="post" dir="ltr" placeholder="https://www.instagram.com/reel/..." value="${esc(r.post||'')}">
+ <h3 style="margin:22px 0 4px">שאלות ותשובות מתחת למתכון</h3><p class="hint">אלה מופיעות באתר כמו תגובות. אפשר לערוך, להסתיר, ולבחור אם התשובה מופיעה בשמך.</p>
+ <div id="qa"></div>
+ <div class="row"><button type="button" class="btn sec" id="qaAdd">שאלה חדשה</button><button type="button" class="btn sec" id="qaMine">כל התשובות בשמי</button></div>
+ <div class="row" style="margin-top:16px"><button class="btn" id="sv">שמירה ופרסום</button>
+ ${id?`<a class="btn sec" href="/#r-${esc(id)}" target="_blank" rel="noopener">לצפייה באתר</a><button type="button" class="btn sec" id="hd">${r.hidden?'החזרה לאתר':'הסתרה מהאתר'}</button>${r.edited&&!r.isNew?'<button type="button" class="btn sec" id="rv">חזרה לגרסה המקורית</button>':''}`:''}</div>
+ </form>
+ ${id?'<h2>גרסאות קודמות</h2><div class="card" id="hs"><p class="empty">טוען…</p></div>':''}`;
+ let img=r.img||'';
+ let QA=(r.qa||[]).map(x=>({...x}));
+ const qaRow=(x,i)=>`<div class="card qa" data-i="${i}" style="margin:8px 0;padding:10px"><label class="f">שאלה</label><textarea rows="2" data-k="q">${esc(x.q||'')}</textarea><label class="f">תשובה</label><textarea rows="3" data-k="a">${esc(x.a||'')}</textarea>
+  <div class="row" style="margin-top:6px"><select data-k="by"><option value="system" ${x.by!=='esty'?'selected':''}>תשובת מערכת</option><option value="esty" ${x.by==='esty'?'selected':''}>בשם אסתי בר</option></select>
+  <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-k="ok" ${x.ok!==false?'checked':''}> מוצג באתר</label><button type="button" class="btn bad" data-qdel>מחיקה</button></div></div>`;
+ const qaRead=()=>{document.querySelectorAll('#qa .qa').forEach(d=>{const x=QA[+d.dataset.i];d.querySelectorAll('[data-k]').forEach(el=>{x[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;});});};
+ const qaDraw=()=>{$('#qa').innerHTML=QA.map(qaRow).join('')||'<p class="empty">אין שאלות למתכון הזה.</p>';};
+ qaDraw();
+ $('#qaAdd').onclick=()=>{qaRead();QA.push({q:'',a:'',ok:true,by:'esty'});qaDraw();const t=document.querySelectorAll('#qa textarea[data-k=q]');t[t.length-1].focus();};
+ $('#qaMine').onclick=()=>{qaRead();QA.forEach(x=>x.by='esty');qaDraw();toast('כל התשובות יופיעו בשמך אחרי שמירה');};
+ $('#qa').onclick=e=>{if(!e.target.closest('[data-qdel]'))return;qaRead();QA.splice(+e.target.closest('.qa').dataset.i,1);qaDraw();};
+ $('#cf').onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('מעלה תמונה…');try{const b=await shrink(f);const u=await api('/api/admin/image',b,{type:'image/jpeg'});if(!u.ok)throw 0;img=u.url;$('#cv').src=u.url;toast('התמונה עלתה. צריך עוד ללחוץ על שמירה.');}catch(err){toast('לא הצלחתי להעלות את התמונה');}};
+ $('#ef').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);$('#sv').disabled=true;
+  const rec={...r,id:id||'',title:f.get('title'),cat:f.get('cat'),kosher:f.get('kosher'),date:f.get('date'),tags:f.get('tags').split(/[,،]/).map(s=>s.trim()).filter(Boolean),intro:f.get('intro'),yield:f.get('yield'),groups:parseGroups(f.get('groups')),steps:parseSteps(f.get('steps')),outro:f.get('outro').split('\n').map(s=>s.trim()).filter(Boolean),sponsor:f.get('sponsor'),embed:f.get('embed').trim(),post:f.get('post').trim(),img,qa:(qaRead(),QA.filter(x=>String(x.q).trim()&&String(x.a).trim()))};
+  delete rec.edited;delete rec.isNew;delete rec.hidden;
+  const res=await api('/api/admin/recipe',{recipe:rec});$('#sv').disabled=false;
+  if(!res.ok){toast(res.error==='missing_title'?'חסר שם למתכון':'השמירה לא הצליחה');return;}
+  toast('נשמר ופורסם באתר');await reload();location.hash='edit:'+res.id;if(id===res.id)edit();};
+ if(!id)return;
+ $('#hd').onclick=async()=>{const r2=await api('/api/admin/recipe/hide',{id,hidden:!r.hidden});if(r2.ok){toast(r.hidden?'המתכון חזר לאתר':'המתכון הוסתר מהאתר');await reload();edit();}};
+ const rv=$('#rv');if(rv)rv.onclick=async()=>{if(!confirm('לחזור לגרסה המקורית של המתכון? הגרסה הנוכחית תישמר בגרסאות קודמות.'))return;const r2=await api('/api/admin/recipe/revert',{id});if(r2.ok){toast('חזר לגרסה המקורית');await reload();edit();}};
+ api('/api/admin/history?id='+encodeURIComponent(id)).then(h=>{const box=$('#hs');if(!box)return;const l=h.history||[];
+  box.innerHTML=l.length?l.map(x=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--tag)"><span>${esc(x.note||'')} · ${new Date(x.at).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem'})}${x.original&&!x.hidden?' · גרסה מקורית':''}${x.hidden?' · מוסתר':''}</span><button type="button" class="btn sec" data-h="${x.hid}">שחזור</button></div>`).join(''):'<p class="empty">עוד אין גרסאות קודמות.</p>';
+  box.onclick=async e=>{const b=e.target.closest('[data-h]');if(!b||!confirm('לשחזר את הגרסה הזאת?'))return;const r2=await api('/api/admin/history/restore',{hid:+b.dataset.h});if(r2.ok){toast('שוחזר');await reload();edit();}};});
+}
+async function reload(){const r=await api('/api/admin/recipes');RECIPES=r.recipes||RECIPES;}
+function shrink(file){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const W=900,s=Math.min(1,W/i.width);const c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.85);URL.revokeObjectURL(i.src);};i.onerror=rej;i.src=URL.createObjectURL(file);});}
+
+// ---------- coupons ----------
+async function coupons(){
+ const r=await api('/api/admin/coupons');const l=r.coupons||[];
+ const form=c=>`<form class="card cf" data-id="${c.id||''}"><div class="row"><div style="flex:1;min-width:140px"><label class="f">חנות או מותג</label><input name="store" required value="${esc(c.store||'')}"></div><div style="flex:1;min-width:120px"><label class="f">קוד</label><input name="code" required dir="ltr" value="${esc(c.code||'')}"></div></div>
+ <label class="f">הסבר קצר</label><input name="text" value="${esc(c.text||'')}"><label class="f">קישור לחנות</label><input name="url" dir="ltr" placeholder="https://" value="${esc(c.url||'')}">
+ <div class="row" style="margin-top:10px"><label class="row" style="gap:6px"><input type="checkbox" name="active" style="width:auto" ${c.active===0?'':'checked'}>מוצג באתר</label><span style="flex:1"></span><button class="btn">שמירה</button>${c.id?'<button type="button" class="btn bad" data-del>מחיקה</button>':''}</div></form>`;
+ main.innerHTML=`<h2>קופונים</h2>${l.length?'':'<p class="hint">כל עוד אין כאן קופונים, האתר מציג את קופוני הדוגמה.</p>'}${l.map(form).join('')}<h2>קופון חדש</h2>${form({})}`;
+ main.onsubmit=async e=>{const f=e.target.closest('.cf');if(!f)return;e.preventDefault();const d=new FormData(f);
+  const x=await api('/api/admin/coupon',{id:f.dataset.id?+f.dataset.id:undefined,store:d.get('store'),code:d.get('code'),text:d.get('text'),url:d.get('url'),active:!!d.get('active')});
+  toast(x.ok?'הקופון נשמר':x.error==='bad_url'?'הקישור צריך להתחיל ב־https://':'השמירה לא הצליחה');if(x.ok)coupons();};
+ main.onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!confirm('למחוק את הקופון?'))return;await api('/api/admin/coupon/delete',{id:+b.closest('.cf').dataset.id});toast('נמחק');coupons();};
+}
+
+// ---------- comments ----------
+async function comments(st){
+ st=st||'pending';
+ const r=await api('/api/admin/comments?status='+st);const l=r.comments||[];
+ main.onsubmit=null;
+ main.innerHTML=`<h2>תגובות</h2><div class="row">${[['pending','ממתינות'],['approved','מאושרות'],['deleted','נמחקו']].map(([k,t])=>`<button type="button" class="btn ${k===st?'':'sec'}" data-st="${k}">${t}</button>`).join('')}</div>
+ <div class="card" style="margin-top:10px">${l.map(c=>`<div class="cm" data-id="${c.id}"><b>${esc(c.name||'גולשת')}</b> <small dir="ltr">${esc(c.email||'')}</small> · <small>${esc(title(c.recipe_id))} · ${new Date(c.created_at).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem'})}</small>${c.parent_id?`<p class="hint">תשובה ל־${esc(c.parent_name||'גולשת')}: "${esc(c.parent_body||'')}"</p>`:''}<p>${esc(c.body)}</p>${c.photo?`<p><img src="${esc(c.photo)}" alt="תמונה מהתגובה" style="max-width:220px;max-height:220px;border-radius:12px;display:block"><button type="button" class="btn sec" data-a="nophoto" style="margin-top:6px">הסרת התמונה בלבד</button></p>`:''}
+ <textarea rows="2" placeholder="תשובה שלך (מופיעה מתחת לתגובה)">${esc(c.reply||'')}</textarea>
+ <div class="row" style="margin-top:6px">${st!=='approved'?'<button type="button" class="btn ok" data-a="approved">אישור</button>':''}${st!=='deleted'?'<button type="button" class="btn bad" data-a="deleted">מחיקה</button>':''}${st==='deleted'?'<button type="button" class="btn sec" data-a="pending">החזרה להמתנה</button>':''}<button type="button" class="btn sec" data-a="reply">שמירת תשובה</button></div></div>`).join('')||'<p class="empty">אין תגובות כאן.</p>'}</div>`;
+ main.onclick=async e=>{const s=e.target.closest('[data-st]');if(s){comments(s.dataset.st);return;}
+  const a=e.target.closest('[data-a]');if(!a)return;const cm=a.closest('.cm');const reply=cm.querySelector('textarea').value;
+  if(a.dataset.a==='nophoto'&&!confirm('להסיר את התמונה מהתגובה? אי אפשר להחזיר אותה.'))return;
+  const body=a.dataset.a==='reply'?{id:+cm.dataset.id,reply}:a.dataset.a==='nophoto'?{id:+cm.dataset.id,removePhoto:true}:{id:+cm.dataset.id,status:a.dataset.a,reply};
+  const x=await api('/api/admin/comment',body);toast(x.ok?'נשמר':'לא נשמר');if(x.ok&&a.dataset.a!=='reply')comments(st);};
+}
+
+// ---------- settings ----------
+async function settings(){
+ main.onclick=null;main.onsubmit=null;
+ const s=await api('/api/admin/settings');
+ main.innerHTML=`<h2>הגדרות</h2>
+ <div class="card"><div class="row" style="justify-content:space-between"><div><b>תגובות של גולשות באתר</b><p class="hint">תגובה חדשה מופיעה רק אחרי שאת מאשרת אותה.</p></div><button class="sw" id="cmsw" role="switch" aria-checked="${!!s.comments_on}" aria-label="תגובות באתר"></button></div></div>
+ <div class="card"><b>כניסה עם מייל</b><p>${s.signin?'שליחת קודים מוגדרת.':'שליחת קודים עוד לא מוגדרת, אז גולשות עוד לא יכולות להתחבר.'}</p></div>
+ <div class="card"><b>מחוברת בתור</b> <span dir="ltr">${esc(ME.email)}</span><p class="hint"><a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></p></div>`;
+ $('#cmsw').onclick=async e=>{const on=e.currentTarget.getAttribute('aria-checked')!=='true';const x=await api('/api/admin/settings',{comments_on:on});if(x.ok){e.currentTarget.setAttribute('aria-checked',String(on));toast(on?'התגובות פתוחות באתר':'התגובות סגורות');}};
+}
+const _go=go;go=t=>{main.onclick=null;main.onsubmit=null;_go(t);};
+start();
+</script>
+</body>
+</html>

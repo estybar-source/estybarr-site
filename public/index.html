@@ -432,7 +432,9 @@ $('#backB').addEventListener('click',()=>{history.length>1?history.back():locati
 addEventListener('hashchange',()=>{if($('#ai').open)aiClose();route();scrollTo(0,0);});
 document.addEventListener('visibilitychange',async()=>{if(lock&&document.visibilityState==='visible'){try{lock=await navigator.wakeLock.request('screen');}catch(e){}}});
 fetch('recipes.json').then(r=>r.json()).then(d=>{R=d;route();}).catch(()=>{$('#view').innerHTML='<p class="pad">לא הצלחתי לטעון את המתכונים. כדאי לרענן את הדף.</p>';});
+window.EB={get R(){return R;},route,ls,toast,esc,$,$$,COUPONS};
 }
 </script>
+<script src="account.js"></script>
 </body>
 </html>
