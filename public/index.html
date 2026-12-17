@@ -386,7 +386,7 @@ document.addEventListener('change',e=>{if(e.target.id!=='cmF')return;const f=e.t
 document.addEventListener('input',e=>{if(e.target.id==='rq'){q=e.target.value;const l=R.filter(match).sort((a,b)=>b.date.localeCompare(a.date));$('#rg').innerHTML=l.map(card).join('')||'<p class="empty">לא מצאתי מתכון כזה. אפשר לנסות מילה אחרת.</p>';$('#rg').previousElementSibling.textContent=l.length+' מתכונים';}});
 let AI=null,AIm='ask',AIr=null,AIh=[],AIc=null,AIbusy=false;
 const aiShow=()=>{const b=$$('.aib'),s=$('#ask');if(AI&&b.length){b.forEach(x=>x.hidden=false);if(s)s.hidden=false;}};
-try{if(window.claude&&typeof window.claude.use==='function'){window.claude.use('sample').then(x=>{AI=x||null;aiShow();}).catch(()=>{});}}catch(e){}
+fetch('/api/ai',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok===true){AI=async(p,o)=>{const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p),signal:o&&o.signal});if(r.status===429){const e=new Error('rl');e.code='rate_limited';throw e;}if(r.status===503||r.status===404){const e=new Error('ng');e.code='not_granted';throw e;}if(!r.ok)throw new Error('http '+r.status);return await r.json();};aiShow();}}).catch(()=>{});
 const recTxt=r=>{let t=`שם המתכון: ${r.title}\nכשרות: ${r.kosher||'לא סומן'}\nקטגוריה: ${r.cat}\n${r.intro}\n\n`+r.groups.map(g=>g.name+':\n'+g.items.map(i=>'- '+i).join('\n')).join('\n\n')+'\n\nאופן ההכנה:\n'+(()=>{let n=0;return r.steps.map(x=>typeof x==='object'?(n=0,'\n'+x.h+':'):(++n)+'. '+x).join('\n');})();
  if(r.yield)t+='\nכמות: '+r.yield;outA(r).forEach(o=>t+='\n'+o);const q=(r.qa||[]).filter(x=>x.ok);if(q.length)t+='\n\nתשובות שאסתי כבר כתבה לשאלות נפוצות:\n'+q.map(x=>'ש: '+x.q+'\nת: '+x.a).join('\n');return t;};
 const RULES=(m,k)=>`תפקידך לעזור לגולשים באתר המתכונים "אסתי בר מתכונים" בשאלות על מתכון אחד, שמופיע למטה.
@@ -414,14 +414,13 @@ const aiClose=()=>{try{AIc?.abort();}catch(e){}AIc=null;AIbusy=false;$('#aiB').d
 const aiSend=async()=>{const q=$('#aiQ').value.trim();if(!q||AIbusy||!AI||!AIr)return;
  if(AIm==='chat'&&AIh.length>=24){aiMsg('a err','ההתייעצות הזאת כבר ארוכה. אפשר לסגור ולפתוח התייעצות חדשה.');return;}
  $('#aiQ').value='';$('#aiG').textContent='';aiMsg('u',q);
- const head=RULES(AIm,AIr.kosher)+recTxt(AIr);
- let input;if(AIm==='ask'){input=head+'\n\nהשאלה של הגולש:\n'+q;}
- else{AIh.push({role:'user',content:q});input=AIh.map((x,i)=>i===0?{role:'user',content:head+'\n\nההודעה הראשונה של הגולש:\n'+x.content}:x);}
+ let msgs;if(AIm==='ask'){msgs=[{role:'user',content:q}];}
+ else{AIh.push({role:'user',content:q});msgs=AIh.slice();}
  const out=aiMsg('a','רק רגע…');AIbusy=true;$('#aiB').disabled=true;AIc=new AbortController();
- try{const res=await AI(input,{signal:AIc.signal,modelTier:AIm==='ask'?'quick':'default',cache:AIm==='ask',onText:({text})=>{out.textContent=aiClean(text)||'רק רגע…';$('#aiL').scrollTop=1e6;}});
+ try{const res=await AI({mode:AIm,id:AIr.id,messages:msgs},{signal:AIc.signal});
   const t=aiClean(res&&res.text);out.textContent=t||'לא התקבלה תשובה. אפשר לנסות שוב.';if(AIm==='chat'){if(t)AIh.push({role:'assistant',content:t});else AIh.pop();}}
  catch(e){if(AIm==='chat')AIh.pop();if(e&&e.name==='AbortError')return;out.parentElement.classList.add('err');
-  out.textContent=e&&e.code==='rate_limited'?'יש עכשיו הרבה שאלות. אפשר לנסות שוב בעוד דקה.':e&&e.code==='not_granted'?'השאלות ל־AI לא זמינות כאן.':'לא הצלחתי לקבל תשובה. אפשר לנסות שוב.';
+  out.textContent=e&&e.code==='rate_limited'?'יש עכשיו הרבה שאלות. אפשר לנסות שוב בעוד דקה.':e&&e.code==='not_granted'?'השאלות ל־AI עוד לא זמינות. אפשר לנסות שוב מאוחר יותר.':'לא הצלחתי לקבל תשובה. אפשר לנסות שוב.';
   if(e&&e.code==='not_granted'){AI=null;$$('.aib').forEach(b=>b.hidden=true);}}
  finally{AIbusy=false;$('#aiB').disabled=false;AIc=null;}};
 $('#aiX').addEventListener('click',aiClose);
