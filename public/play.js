@@ -190,7 +190,7 @@
     const d = dlg('meD', `<div class="aih"><h3>${L[2]} ${esc(L[1])}</h3><button class="circ" type="button" data-x aria-label="סגירה">×</button></div>
       <div class="stats"><div><b>${P.pts}</b><span>נקודות</span></div><div><b>${P.streak || 1}</b><span>ימים ברצף</span></div><div><b>${P.best || 1}</b><span>הרצף הכי ארוך</span></div></div>
       <h4 class="gh">התגים שלי</h4><div class="bdg">${Object.entries(BADGES).map(([id, b]) => `<div class="${P.badges.includes(id) ? 'on' : ''}"><span>${b[0]}</span><small>${esc(b[1])}</small></div>`).join('')}</div>
-      <h4 class="gh">איך צוברים נקודות</h4><ul class="how"><li>כניסה כל יום, ובונוס על רצף</li><li>פתרון החידה היומית</li><li>שמירת מתכון למועדפים</li><li>סימון כל השלבים במתכון</li><li>שיתוף מתכון או תוצאה</li><li>שאלה ל־AI על מתכון</li></ul>
+      <h4 class="gh">איך צוברים נקודות</h4><ul class="how"><li>כניסה כל יום, ובונוס על רצף</li><li>פתרון החידה היומית</li><li>שמירת מתכון למועדפים</li><li>סימון כל השלבים במתכון</li><li>שיתוף מתכון או תוצאה</li><li>שאלה ל־AI על מתכון</li><li>חשיפת טיפ היום</li></ul>
       <div class="set"><div class="row"><span>צלילים</span><button class="sw lt" type="button" role="switch" aria-checked="${P.sound}" aria-label="צלילים" id="sndT"></button></div></div>
       <p class="hint">הנקודות נשמרות בטלפון הזה.</p>`);
     d.querySelector('[data-x]').addEventListener('click', () => d.close());
@@ -213,6 +213,7 @@
       }
     }
   });
+  document.addEventListener('eb:tip', () => award('tip', 2, $('#tipBtn')));
   document.addEventListener('submit', (e) => {
     if (e.target.id !== 'aiF') return;
     if (!$('#aiQ').value.trim()) return;

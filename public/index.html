@@ -240,10 +240,10 @@ dialog.aid[open]{display:flex}
 .shb .rc{color:#fff}.shb .rc .th{box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .shb .cnd{position:absolute;top:12px;inset-inline-end:16px;font-size:26px;opacity:.9}
 .day{display:grid;gap:12px;margin-bottom:26px}
-.tip{display:flex;gap:12px;align-items:flex-start;background:#FFF8EE;border:1px solid #EBC98A;border-radius:24px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.tip{width:100%;font:inherit;text-align:start;cursor:pointer;display:flex;gap:12px;align-items:center;background:#FFF8EE;border:1px solid #EBC98A;border-radius:24px;padding:14px 16px;text-decoration:none;color:var(--ink)}
 .tip .bulb{width:40px;height:40px;border-radius:50%;background:#F6E1B6;display:grid;place-items:center;flex:none;font-size:20px}
 .tip small{display:block;font-size:12.5px;font-weight:700;color:#9A6A12;margin-bottom:2px}
-.tip p{margin:0;font-size:15.5px;line-height:1.5}
+.tip .tt{display:block;font-size:16px;margin:1px 0 4px}.tip .tgo{display:inline-block;background:var(--acc);color:#fff;font-weight:700;font-size:14.5px;border-radius:999px;padding:8px 14px;box-shadow:0 3px 0 #9E5C3E}.tip .bulb{animation:tglow 2.4s ease-in-out infinite}@keyframes tglow{50%{box-shadow:0 0 0 8px rgba(231,169,58,.18)}}.tipd .tdt{margin:10px 0 4px;font-size:19px}.tipd .tdp{font-size:17px;line-height:1.65;margin:8px 0}.tipd .tdn{font-size:13.5px;color:#9A6A12;margin:10px 0 0}.tipd .tdn b{font-variant-numeric:tabular-nums}@media (prefers-reduced-motion:reduce){.tip .bulb{animation:none}}
 .tip em{display:block;font-style:normal;font-size:13px;color:#9A6A12;font-weight:600;margin-top:6px}.tip em b{font-variant-numeric:tabular-nums;font-weight:800;color:var(--acc)}
 .wk{display:grid;grid-template-columns:118px 1fr;background:var(--soft);border:1px solid var(--line);border-radius:24px;overflow:hidden;text-decoration:none;color:var(--ink);position:relative}
 .wk .pi{background:linear-gradient(150deg,var(--tag),var(--card));display:grid;place-items:center;color:var(--acc);position:relative;min-height:130px}
@@ -432,7 +432,7 @@ fetch('tips/tips.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
 const tipStart=()=>TIPS&&/^\d{4}-\d{2}-\d{2}$/.test(TIPS.start||'')?TIPS.start:'';
 const tipNow=()=>{if(!TIPS)return null;const L=TIPS.tips.filter(x=>x&&x.t);if(!L.length)return null;const st=tipStart();if(!st)return L[0];const d=Math.floor((Date.parse(ilISO()+'T00:00:00Z')-Date.parse(st+'T00:00:00Z'))/864e5);return L[((d%L.length)+L.length)%L.length];};
 const toMid=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const g=k=>+p.find(x=>x.type===k).value;let s=86400-(g('hour')*3600+g('minute')*60+g('second'));const z=n=>String(n).padStart(2,'0');return z(Math.floor(s/3600))+':'+z(Math.floor(s%3600/60))+':'+z(s%60);};
-setInterval(()=>{const c=document.getElementById('tipCd');if(!c)return;const v=toMid();c.textContent=v;if(v==='00:00:01')setTimeout(()=>{if((location.hash.slice(1)||'home')==='home')route();},1500);},1000);
+setInterval(()=>{const v=toMid();document.querySelectorAll('#tipCd,.tdc').forEach(c=>c.textContent=v);if(!document.getElementById('tipCd'))return;if(v==='00:00:01')setTimeout(()=>{if((location.hash.slice(1)||'home')==='home')route();},1500);},1000);
 const weekPick=()=>{const l=RECS.length?RECS:RECS_DEMO;return l.find(x=>x.week)||l[Math.floor((ilDay().n+3)/7)%l.length];};
 fetch('/api/recommendations').then(r=>r.ok?r.json():null).then(d=>{const L=d&&Array.isArray(d.recs)?d.recs.filter(x=>x&&x.title).map(x=>({store:x.store,title:x.title,text:x.note||'',price:x.price||'',url:x.url,img:x.image||''})):[];if(L.length){RECS=L;if((location.hash.slice(1)||'home')==='home')route();}}).catch(()=>{});
 const safeU=u=>/^https:\/\//.test(u||'')?u:'';
@@ -458,7 +458,7 @@ home(){const s=[...R].sort((a,b)=>b.date.localeCompare(a.date));const f=s[0];
  ${(()=>{const t=tipNow(),w=weekPick();
   const wu=w&&safeU(w.url),st=w&&STORE[w.store]||'';
   const wi=w?`<span class="pi">${w.img?`<img src="${esc(w.img)}" alt="" loading="lazy">`:IC.heart}${w.demo?'<span class="demo">דוגמה</span>':''}</span><span class="bd"><small>מוצר השבוע${st?' · '+st:''}</small><b>${esc(w.title)}</b>${w.text?`<p>${esc(w.text)}</p>`:''}<span class="mini">${st?'לקנייה ב'+st:'לפרטים'}</span></span>`:'';
-  return `<div class="day">${t?`<div class="tip"><span class="bulb" aria-hidden="true">💡</span><span><small>טיפ היום${TIPS&&TIPS.approved!==true?' (טיוטה, ממתין לאישור)':''}</small><p>${esc(t.t)}</p>${tipStart()?`<em>הטיפ הבא בעוד <b id="tipCd" dir="ltr">${toMid()}</b></em>`:''}</span></div>`:''}${w?(wu?`<a class="wk" href="${esc(wu)}" target="_blank" rel="noopener sponsored">${wi}</a>`:`<div class="wk">${wi}</div>`):''}</div>`;})()}
+  return `<div class="day">${t?`<button type="button" class="tip" id="tipBtn"><span class="bulb" aria-hidden="true">💡</span><span><small>טיפ היום${TIPS&&TIPS.approved!==true?' (טיוטה)':''}</small>${t.title?`<b class="tt">${esc(t.title)}</b>`:''}<span class="tgo">לחצי לחשוף את הטיפ היומי</span>${tipStart()?`<em>הטיפ הבא בעוד <b id="tipCd" dir="ltr">${toMid()}</b></em>`:''}</span></button>`:''}${w?(wu?`<a class="wk" href="${esc(wu)}" target="_blank" rel="noopener sponsored">${wi}</a>`:`<div class="wk">${wi}</div>`):''}</div>`;})()}
  <div id="playCard"></div>
  <section class="sec"><h2>לפי קטגוריה</h2><div class="rail" role="group" aria-label="קטגוריות">${cs.map(x=>`<button type="button" class="ct" data-cat="${esc(x.c)}"><span class="im">${x.r?`<img src="${esc(x.r.img)}" alt="" loading="lazy">`:''}</span>${esc(x.c)}</button>`).join('')}</div></section>
  ${f?`<a class="feat" href="#r-${esc(f.id)}">${IMG(f,'',0)}<div class="ov"><span class="new">הכי חדש</span><b>${esc(f.title)}</b><span class="s">${esc(f.intro)}</span>${tm?`<div class="tm">${tm}</div>`:''}</div></a>`:''}
@@ -534,7 +534,8 @@ const vInit=()=>{$$('.vid video[data-v]').forEach(v=>{const u=v.dataset.v,t=v.ge
  v.addEventListener('error',fail);
  if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=hls;}else{step=1;v.src=base+'play_720p.mp4';}});};
 document.addEventListener('click',async e=>{
- const kg=e.target.closest('[data-kgo]');if(kg){kf=kg.dataset.kgo;cf='הכול';q='';location.hash='recipes';return;}
+ const tb=e.target.closest('#tipBtn');if(tb){const t=tipNow();if(!t)return;let d=document.getElementById('tipD');if(!d){d=document.createElement('dialog');d.id='tipD';d.className='pdlg tipd';document.body.append(d);d.addEventListener('click',x=>{if(x.target===d||x.target.closest('[data-x]'))d.close();});}d.innerHTML=`<div class="aih"><h3>💡 טיפ היום</h3><button class="circ" type="button" data-x aria-label="סגירה">×</button></div>${t.title?`<h4 class="tdt">${esc(t.title)}</h4>`:''}<p class="tdp">${esc(t.t)}</p>${tipStart()?`<p class="tdn">הטיפ הבא בעוד <b dir="ltr" class="tdc">${toMid()}</b></p>`:''}`;d.showModal?d.showModal():d.setAttribute('open','');document.dispatchEvent(new CustomEvent('eb:tip'));return;}
+const kg=e.target.closest('[data-kgo]');if(kg){kf=kg.dataset.kgo;cf='הכול';q='';location.hash='recipes';return;}
  const c=e.target.closest('.chip');
  if(c){if(c.dataset.k!==undefined){kf=c.dataset.k;}else{cf=c.dataset.cat;if(!location.hash.startsWith('#recipes')){location.hash='recipes';return;}}route();return;}
  const tg=e.target.closest('.lk.tg');if(tg){const box=tg.closest('.cm').querySelector('.cmr');const on=tg.getAttribute('aria-expanded')!=='true';tg.setAttribute('aria-expanded',String(on));box.hidden=!on;tg.textContent=on?'הסתרת התשובה':'התשובה של אסתי';return;}
