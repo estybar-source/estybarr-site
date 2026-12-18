@@ -36,7 +36,7 @@ const limited = ip => {
 const getRecipes = (origin, env) => getSiteRecipes(env, origin);
 
 const outA = r => Array.isArray(r.outro) ? r.outro : (r.outro ? [r.outro] : []);
-const recTxt = r => {
+export const recTxt = r => {
   let t = `שם המתכון: ${r.title}\nכשרות: ${r.kosher || 'לא סומן'}\nקטגוריה: ${r.cat}\n${r.intro}\n\n` +
     r.groups.map(g => g.name + ':\n' + g.items.map(i => '- ' + i).join('\n')).join('\n\n') +
     '\n\nאופן ההכנה:\n' + (() => { let n = 0; return r.steps.map(x => typeof x === 'object' ? (n = 0, '\n' + x.h + ':') : (++n) + '. ' + x).join('\n'); })();
