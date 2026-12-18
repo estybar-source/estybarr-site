@@ -1,7 +1,7 @@
 // אסתי בר מתכונים: השרת של האתר.
 // כל נתיב שמופיע ב־routes מטופל כאן, וכל השאר מוגש מהתיקייה public.
 import { handleAi } from './ai.js';
-import { handleSite } from './site.js';
+import { handleSite, notifyPending } from './site.js';
 
 const routes = {
   '/api/ai': handleAi,
@@ -20,5 +20,9 @@ export default {
         status: 404, headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     return env.ASSETS.fetch(req);
+  },
+  // every hour: one summary email to Esty if new comments wait for approval
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(notifyPending(env).catch((e) => console.log('notify failed', e && e.message)));
   },
 };

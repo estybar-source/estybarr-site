@@ -247,6 +247,18 @@ function mailFrom(env) {
 function canSend(env) {
   return !!(env.RESEND_API_KEY || (env.EMAIL && env.EMAIL.send));
 }
+async function sendMail(env, to, subject, text, html) {
+  if (env.RESEND_API_KEY) {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
+      body: JSON.stringify({ from: `אסתי בר מתכונים <${mailFrom(env)}>`, to: [to], subject, text, html }),
+    });
+    if (!r.ok) throw Object.assign(new Error('resend ' + r.status), { code: 'E_SEND' });
+    return;
+  }
+  await env.EMAIL.send({ from: { email: mailFrom(env), name: 'אסתי בר מתכונים' }, to, subject, text, html });
+}
 async function sendCode(env, to, code) {
   const subject = `הקוד שלך לאתר אסתי בר מתכונים: ${code}`;
   const text = `הקוד לכניסה לאתר אסתי בר מתכונים הוא ${code}\n\nהקוד תקף ל־10 דקות. אם לא ביקשת להיכנס, אפשר להתעלם מהמייל הזה.`;
@@ -1067,4 +1079,38 @@ async function publicRecs(env) {
   return new Response(JSON.stringify({ ok: true, recs: results.map((r) => ({ id: r.id, title: r.title, url: r.link || r.url, image: r.image, note: r.note, price: r.price, store: r.store })) }), {
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60' },
   });
+}
+
+// ---------- one summary email to Esty when comments wait for approval ----------
+// Runs every hour (cron in wrangler.jsonc). Sends only when something new waits since the
+// last email, at most once every 3 hours, and only between 08:00 and 22:00 Israel time.
+const NOTIFY_GAP_MS = 3 * 3600e3;
+const hesc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export async function notifyPending(env, origin = 'https://estybarr.com', { anyHour = false } = {}) {
+  if (!env.DB || !canSend(env)) return { sent: false, why: 'no_mail' };
+  const to = String(env.ADMIN_EMAIL || '').split(',').map((x) => x.trim()).filter(Boolean)[0];
+  if (!to) return { sent: false, why: 'no_admin' };
+  const hour = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', hourCycle: 'h23' }).format(new Date());
+  if (!anyHour && (hour < 8 || hour >= 22)) return { sent: false, why: 'quiet_hours' };
+  await ready(env);
+  const last = (await getSetting(env, 'notify_last', null)) || { at: 0, maxId: 0 };
+  if (Date.now() - last.at < NOTIFY_GAP_MS) return { sent: false, why: 'too_soon' };
+  const { results } = await env.DB.prepare("SELECT id, recipe_id, name, body, photo FROM comments WHERE status = 'pending' ORDER BY id DESC").all();
+  const fresh = results.filter((c) => c.id > (last.maxId || 0));
+  if (!fresh.length) return { sent: false, why: 'nothing_new' };
+  let titles = {};
+  try { for (const r of await getRecipes(env, origin, { all: true })) titles[r.id] = r.title; } catch {}
+  const n = results.length;
+  const subject = n === 1 ? 'תגובה אחת מחכה לאישור שלך' : `${n} תגובות מחכות לאישור שלך`;
+  const link = origin + '/admin/#comments';
+  const items = results.slice(0, 5).map((c) => ({ who: c.name || 'גולשת', rec: titles[c.recipe_id] || '', text: String(c.body || '').slice(0, 120) + (String(c.body || '').length > 120 ? '…' : ''), photo: !!c.photo }));
+  const more = n > 5 ? `ועוד ${n - 5}.` : '';
+  const text = `${subject}.\n\n` + items.map((i) => `${i.who}${i.rec ? ' על ' + i.rec : ''}: ${i.text}${i.photo ? ' (עם תמונה)' : ''}`).join('\n') + (more ? '\n' + more : '') +
+    `\n\n${env.ANTHROPIC_API_KEY ? 'לכל תגובה מחכה בלוח תשובה מוכנה. ' : ''}לאישור: ${link}`;
+  const html = `<div dir="rtl" style="font-family:Arial,sans-serif;font-size:16px;color:#3b2418"><p><b>${hesc(subject)}</b></p>` +
+    items.map((i) => `<p>${hesc(i.who)}${i.rec ? ' על <b>' + hesc(i.rec) + '</b>' : ''}: ${hesc(i.text)}${i.photo ? ' (עם תמונה)' : ''}</p>`).join('') + (more ? `<p>${more}</p>` : '') +
+    (env.ANTHROPIC_API_KEY ? '<p>לכל תגובה מחכה בלוח תשובה מוכנה.</p>' : '') + `<p><a href="${hesc(link)}" style="background:#c47a55;color:#fff;padding:10px 18px;border-radius:20px;text-decoration:none">לאישור התגובות</a></p></div>`;
+  await sendMail(env, to, subject, text, html);
+  await setSetting(env, 'notify_last', { at: Date.now(), maxId: Math.max(...results.map((c) => c.id)) });
+  return { sent: true, count: n };
 }
