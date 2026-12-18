@@ -8,5 +8,6 @@
     "run_worker_first": ["/api/*", "/recipes.json", "/media/*", "/admin", "/admin/*"]
   },
   "d1_databases": [{ "binding": "DB" }],
+  "triggers": { "crons": ["7 * * * *"] },
   "observability": { "enabled": true }
 }
