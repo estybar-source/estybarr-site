@@ -422,7 +422,7 @@ const RECS_DEMO=[
  {store:'aliexpress',title:'שם המוצר',text:'משפט אחד: למה העוקבות מבקשות אותו.',demo:1}];
 const STORE={aliexpress:'עלי אקספרס',shein:'שיין'};
 let HOME={tips:[],shabbat:[]};
-fetch('home.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.tips)){HOME=d;if((location.hash.slice(1)||'home')==='home')route();}}).catch(()=>{});
+fetch('home.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.shabbat)){HOME=d;if((location.hash.slice(1)||'home')==='home')route();}}).catch(()=>{});
 const ilDay=()=>{const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(new Date());const g=t=>(f.find(x=>x.type===t)||{}).value;return{wd:g('weekday'),n:Math.floor(Date.UTC(+g('year'),+g('month')-1,+g('day'))/864e5)};};
 const isThu=()=>/[?&]day=thu\b/.test(location.search)||ilDay().wd==='Thu';
 let TIPS=null;const draftOK=/[?&]tips=draft\b/.test(location.search);
