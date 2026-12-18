@@ -139,7 +139,7 @@
     const r = puzzle(); if (!r) return '<p>אין חידה היום.</p>';
     const s = G(), wrong = s.g.filter((x) => x !== r.id).length;
     const its = items(r), show = s.done ? its.length : Math.min(its.length, 1 + wrong);
-    const blur = s.done ? 0 : [22, 16, 11, 7, 4][Math.min(wrong, 4)];
+    const blur = s.done ? 0 : [26, 15, 9, 5, 2][Math.min(wrong, 4)];
     const tries = s.g.map((id) => { const x = EB.R.find((y) => y.id === id); return `<li class="${id === r.id ? 'ok' : 'no'}">${id === r.id ? '✓' : '✕'} ${esc(x ? x.title : id)}</li>`; }).join('');
     const end = s.done ? `<div class="gend ${s.win ? 'w' : 'l'}"><b>${s.win ? '🎉 נכון! זה ' + esc(r.title) : 'הפעם זה היה ' + esc(r.title)}</b><span>${s.win ? 'פתרת ב־' + s.g.length + ' מתוך ' + MAXG : 'מחר יש חידה חדשה'}</span>
         <div class="grow"><a class="mini" href="#r-${esc(r.id)}" id="gGo">למתכון</a><button type="button" class="mini ghost" id="gShare">שיתוף התוצאה</button></div></div>` :
@@ -156,7 +156,7 @@
     d.querySelector('#gShare')?.addEventListener('click', shareGame);
     const f = d.querySelector('#gF'); if (!f) return;
     f.addEventListener('submit', (e) => {
-      e.preventDefault();
+      e.preventDefault(); e.stopPropagation();
       const r = puzzle(), v = norm(d.querySelector('#gQ').value); if (!v) return;
       const pick = EB.R.find((x) => norm(x.title) === v) || EB.R.find((x) => norm(x.title).includes(v) && v.length > 3);
       if (!pick) { toast('בחרי מתכון מהרשימה'); return; }
