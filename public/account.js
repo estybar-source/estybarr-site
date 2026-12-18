@@ -281,7 +281,7 @@
       getj('/api/comments?r=' + encodeURIComponent(id)).then((d) => {
         if (!d || !d.comments || !d.comments.length || curId() !== id) return;
         let list = box.querySelector('.cms.live');
-        if (!list) { list = document.createElement('div'); list.className = 'cms live'; box.querySelector('#cmp').after(list); }
+        if (!list) { list = document.createElement('div'); list.className = 'cms live'; box.querySelector('#cmp').before(list); }
         drawComments(list, d.comments);
       });
     }

@@ -187,6 +187,8 @@ dialog input{width:100%;font:16px Heebo,sans-serif;padding:12px 14px;border-radi
 .lk.tg[aria-expanded="true"]::after{transform:rotate(-135deg)}
 .cmr{margin:8px 0 0;margin-inline-start:16px;padding-inline-start:20px;border-inline-start:2px solid var(--line);display:grid;gap:10px}
 .cmr[hidden]{display:none}
+.aiq[hidden]{display:none}.lk .ic{width:15px;height:15px;flex:none}
+.cms+.cmp{margin-top:16px}
 .cont{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px;opacity:.75;padding:2px 0}
 .cont:focus-visible{outline:3px solid var(--deep);outline-offset:2px;border-radius:8px}
 #ask{padding-top:22px;border-top:1px solid var(--line);margin-bottom:24px}
@@ -329,8 +331,8 @@ recipe(r){const tk=ls.get('eb_tick_'+r.id,{i:[],s:[]});const n=r.groups.reduce((
 <section id="ask" hidden><h2>לשאול את ה־AI</h2>
  <div class="aib" hidden><button class="aibt pri" type="button" data-ai="ask"><b>${IC.spark}שאלה מהירה ל־AI</b><span>שאלה אחת על המתכון, ותשובה קצרה ישר לעניין</span></button><button class="aibt" type="button" data-ai="chat"><b>${IC.chat}התייעצות עם AI</b><span>שיחה חופשית: מתאימים את המתכון למה שיש לכם בבית</span></button></div><p class="aiw aib" hidden>את התשובות של ה־AI כותבת תוכנה, לא אסתי.</p></section>
  <section id="comments"><h2>תגובות ושאלות</h2>
- <form class="cmp" id="cmp"><p>יש לכם שאלה, או שהכנתם ורוצים לספר איך יצא?</p><textarea id="cmT" rows="3" maxlength="1000" placeholder="כותבים כאן שאלה או חוות דעת…" aria-label="שאלה או חוות דעת"></textarea><div class="cmimg" id="cmI" hidden></div><div class="cmrow"><label class="mini ghost">${IC.cam}הוספת תמונה<input type="file" accept="image/*" id="cmF" hidden></label><span class="sp"></span><button class="mini" type="submit">${IC.send}פרסום</button></div><p class="soonc">כדי לפרסם מתחברים עם המייל. האפשרות הזאת תיפתח בקרוב.</p></form>
- ${(r.qa||[]).some(x=>x.ok)?`<div class="cms">${r.qa.filter(x=>x.ok).map(x=>`<article class="cm"><div class="cmq"><span class="av3" aria-hidden="true">?</span><div class="cmc"><div class="cmbub"><b>שאלה נפוצה</b><p>${esc(x.q)}</p></div><div class="cma"><button type="button" class="lk" data-sign>השב</button><button type="button" class="lk tg" aria-expanded="false">התשובה של אסתי</button></div></div></div><div class="cmr" hidden><div class="cmq"><span class="av3 e" aria-hidden="true">א</span><div class="cmc"><div class="cmbub e"><b>אסתי בר<span class="badge">יוצרת המתכון</span></b><p>${esc(x.a)}</p></div><div class="cma"><button type="button" class="lk" data-sign>השב</button></div></div></div><button type="button" class="cont" data-sign><span class="av3 me" aria-hidden="true">${IC.me}</span>להמשיך את השרשור…</button></div></article>`).join('')}</div>`:''}</section>
+ ${(r.qa||[]).some(x=>x.ok)?`<div class="cms">${r.qa.filter(x=>x.ok).map(x=>`<article class="cm"><div class="cmq"><span class="av3" aria-hidden="true">?</span><div class="cmc"><div class="cmbub"><b>שאלת מערכת</b><p>${esc(x.q)}</p></div><div class="cma"><button type="button" class="lk" data-sign>השב</button><button type="button" class="lk aiq" data-aq="${esc(x.q)}" hidden>${IC.spark}לשאול את ה־AI</button></div></div></div><div class="cmr"><div class="cmq">${x.by==='system'?`<span class="av3" aria-hidden="true">✓</span><div class="cmc"><div class="cmbub"><b>תשובת מערכת</b>`:`<span class="av3 e" aria-hidden="true">א</span><div class="cmc"><div class="cmbub e"><b>אסתי בר<span class="badge">יוצרת המתכון</span></b>`}<p>${esc(x.a)}</p></div><div class="cma"><button type="button" class="lk" data-sign>השב</button></div></div></div></div></article>`).join('')}</div>`:''}
+ <form class="cmp" id="cmp"><p>יש לכם שאלה, או שהכנתם ורוצים לספר איך יצא?</p><textarea id="cmT" rows="3" maxlength="1000" placeholder="כותבים כאן שאלה או חוות דעת…" aria-label="שאלה או חוות דעת"></textarea><div class="cmimg" id="cmI" hidden></div><div class="cmrow"><label class="mini ghost">${IC.cam}הוספת תמונה<input type="file" accept="image/*" id="cmF" hidden></label><span class="sp"></span><button class="mini" type="submit">${IC.send}פרסום</button></div><p class="soonc">כדי לפרסם מתחברים עם המייל. האפשרות הזאת תיפתח בקרוב.</p></form></section>
  <div class="band"><h2>הקופונים שלי <a href="#coupons" style="color:#F2C9AE">לכולם</a></h2>${cpHTML(COUPONS.slice(0,1))}</div></main>`;}
 };
 const route=()=>{const h=location.hash.slice(1)||'home';const v=$('#view');let r=null,t=h;
@@ -370,6 +372,7 @@ document.addEventListener('click',async e=>{
  if(c){if(c.dataset.k!==undefined){kf=c.dataset.k;}else{cf=c.dataset.cat;if(!location.hash.startsWith('#recipes')){location.hash='recipes';return;}}route();return;}
  const tg=e.target.closest('.lk.tg');if(tg){const box=tg.closest('.cm').querySelector('.cmr');const on=tg.getAttribute('aria-expanded')!=='true';tg.setAttribute('aria-expanded',String(on));box.hidden=!on;tg.textContent=on?'הסתרת התשובה':'התשובה של אסתי';return;}
  if(e.target.id==='cmX'){const i=$('#cmI');i.hidden=true;i.textContent='';const f=$('#cmF');if(f)f.value='';return;}
+ const aq=e.target.closest('[data-aq]');if(aq){const r=R.find(x=>'r-'+x.id===location.hash.slice(1));if(r&&AI){aiOpen('ask',r);$('#aiQ').value=aq.dataset.aq;}return;}
  const ab=e.target.closest('[data-ai]');if(ab){const r=R.find(x=>'r-'+x.id===location.hash.slice(1));if(r&&AI)aiOpen(ab.dataset.ai,r);return;}
  if(e.target.closest('[data-sign]')){const d=$('#sheet');d.showModal?d.showModal():toast('הכניסה עם מייל עוד לא פעילה');return;}
  const cp=e.target.closest('.cpy');if(cp){try{await navigator.clipboard.writeText(cp.dataset.c);toast('הקוד הועתק');}catch(err){toast('הקוד: '+cp.dataset.c);}return;}
@@ -385,7 +388,7 @@ document.addEventListener('change',e=>{if(e.target.id!=='cmF')return;const f=e.t
  const x=document.createElement('button');x.type='button';x.id='cmX';x.textContent='הסרה';if(im)box.append(im);box.append(nm,x);box.hidden=false;});
 document.addEventListener('input',e=>{if(e.target.id==='rq'){q=e.target.value;const l=R.filter(match).sort((a,b)=>b.date.localeCompare(a.date));$('#rg').innerHTML=l.map(card).join('')||'<p class="empty">לא מצאתי מתכון כזה. אפשר לנסות מילה אחרת.</p>';$('#rg').previousElementSibling.textContent=l.length+' מתכונים';}});
 let AI=null,AIm='ask',AIr=null,AIh=[],AIc=null,AIbusy=false;
-const aiShow=()=>{const b=$$('.aib'),s=$('#ask');if(AI&&b.length){b.forEach(x=>x.hidden=false);if(s)s.hidden=false;}};
+const aiShow=()=>{const b=$$('.aib,.aiq'),s=$('#ask');if(AI&&b.length){b.forEach(x=>x.hidden=false);if(s)s.hidden=false;}};
 fetch('/api/ai',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok===true){AI=async(p,o)=>{const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p),signal:o&&o.signal});if(r.status===429){const e=new Error('rl');e.code='rate_limited';throw e;}if(r.status===503||r.status===404){const e=new Error('ng');e.code='not_granted';throw e;}if(!r.ok)throw new Error('http '+r.status);return await r.json();};aiShow();}}).catch(()=>{});
 const recTxt=r=>{let t=`שם המתכון: ${r.title}\nכשרות: ${r.kosher||'לא סומן'}\nקטגוריה: ${r.cat}\n${r.intro}\n\n`+r.groups.map(g=>g.name+':\n'+g.items.map(i=>'- '+i).join('\n')).join('\n\n')+'\n\nאופן ההכנה:\n'+(()=>{let n=0;return r.steps.map(x=>typeof x==='object'?(n=0,'\n'+x.h+':'):(++n)+'. '+x).join('\n');})();
  if(r.yield)t+='\nכמות: '+r.yield;outA(r).forEach(o=>t+='\n'+o);const q=(r.qa||[]).filter(x=>x.ok);if(q.length)t+='\n\nתשובות שאסתי כבר כתבה לשאלות נפוצות:\n'+q.map(x=>'ש: '+x.q+'\nת: '+x.a).join('\n');return t;};
@@ -408,7 +411,7 @@ const aiOpen=(m,r)=>{AIm=m;AIr=r;AIh=[];$('#aiL').textContent='';
  $('#aiT').textContent=m==='ask'?'שאלה מהירה ל־AI':'התייעצות עם AI';
  $('#aiS').textContent=m==='ask'?'שאלה אחת על "'+r.title+'", ותשובה קצרה לפי המתכון.':'מספרים מה יש לכם במטבח, למי מבשלים ומה מתלבטים, ומתייעצים על "'+r.title+'".';
  $('#aiQ').placeholder=m==='ask'?'למשל: אפשר להכין בלי מיקסר?':'למשל: אין לי שוקולד לבן, מה עושים?';
- const g=$('#aiG');g.textContent='';SUG[m].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.addEventListener('click',()=>{$('#aiQ').value=x;$('#aiQ').focus();});g.append(b);});
+ const g=$('#aiG');g.textContent='';const own=m==='ask'?(r.qa||[]).filter(x=>x.ok).map(x=>x.q).slice(0,3):[];(own.length?own:SUG[m]).forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.addEventListener('click',()=>{$('#aiQ').value=x;$('#aiQ').focus();});g.append(b);});
  const d=$('#ai');d.showModal?d.showModal():d.setAttribute('open','');setTimeout(()=>$('#aiQ').focus(),50);};
 const aiClose=()=>{try{AIc?.abort();}catch(e){}AIc=null;AIbusy=false;$('#aiB').disabled=false;const d=$('#ai');d.close?d.close():d.removeAttribute('open');};
 const aiSend=async()=>{const q=$('#aiQ').value.trim();if(!q||AIbusy||!AI||!AIr)return;
@@ -421,7 +424,7 @@ const aiSend=async()=>{const q=$('#aiQ').value.trim();if(!q||AIbusy||!AI||!AIr)r
   const t=aiClean(res&&res.text);out.textContent=t||'לא התקבלה תשובה. אפשר לנסות שוב.';if(AIm==='chat'){if(t)AIh.push({role:'assistant',content:t});else AIh.pop();}}
  catch(e){if(AIm==='chat')AIh.pop();if(e&&e.name==='AbortError')return;out.parentElement.classList.add('err');
   out.textContent=e&&e.code==='rate_limited'?'יש עכשיו הרבה שאלות. אפשר לנסות שוב בעוד דקה.':e&&e.code==='not_granted'?'השאלות ל־AI עוד לא זמינות. אפשר לנסות שוב מאוחר יותר.':'לא הצלחתי לקבל תשובה. אפשר לנסות שוב.';
-  if(e&&e.code==='not_granted'){AI=null;$$('.aib').forEach(b=>b.hidden=true);}}
+  if(e&&e.code==='not_granted'){AI=null;$$('.aib,.aiq').forEach(b=>b.hidden=true);}}
  finally{AIbusy=false;$('#aiB').disabled=false;AIc=null;}};
 $('#aiX').addEventListener('click',aiClose);
 $('#ai').addEventListener('cancel',e=>{e.preventDefault();aiClose();});
