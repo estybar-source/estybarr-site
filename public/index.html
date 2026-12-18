@@ -317,6 +317,7 @@ dialog.aid[open]{display:flex}
 .ig b{display:block;font-size:16px}
 .ig span{font-size:13.5px;opacity:.75}
 .ig .mini{margin-inline-start:auto}
+.rec .pr{font-weight:800;color:var(--ink);margin:2px 0 0}
 /* ===== play ===== */
 .hdr-r{display:flex;gap:8px;align-items:center}
 .ptsb{display:flex;align-items:center;gap:4px;height:40px;padding:0 12px;border-radius:999px;border:1px solid #EBC98A;background:#FFF8EE;color:var(--ink);font:inherit;font-weight:800;font-size:15px;cursor:pointer;font-variant-numeric:tabular-nums}
@@ -413,7 +414,7 @@ const COUPONS=[
 const cpHTML=(list)=>`<div class="cps">${list.map(c=>`<div class="cp"><div class="top"><b>${esc(c.s)}</b><span class="k cat">דוגמה</span></div><p>${esc(c.t)}</p><div class="code"><span>${esc(c.c)}</span><button class="mini cpy" type="button" data-c="${esc(c.c)}">${IC.copy}העתקה</button></div></div>`).join('')}</div>`;
 
 const rc=r=>`<a class="rc" href="#r-${esc(r.id)}"><span class="th">${IMG(r,'',1)}${kb(r.kosher)}</span><b>${esc(r.title)}</b></a>`;
-// ההמלצות של אסתי: נטענות מ־recommendations.json (store: aliexpress|shein, title, text, url, img). כל עוד הקובץ ריק מוצגות דוגמאות מסומנות.
+// ההמלצות של אסתי: נטענות מלוח הניהול (/api/recommendations). כל עוד אין המלצות מוצגות דוגמאות מסומנות.
 let RECS=[];
 const RECS_DEMO=[
  {store:'aliexpress',title:'שם המוצר',text:'משפט אחד: למה העוקבות מבקשות אותו.',demo:1},
@@ -432,9 +433,9 @@ const tipNow=()=>{if(!TIPS)return null;const L=TIPS.tips.filter(x=>x&&x.t);if(!L
 const toMid=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const g=k=>+p.find(x=>x.type===k).value;let s=86400-(g('hour')*3600+g('minute')*60+g('second'));const z=n=>String(n).padStart(2,'0');return z(Math.floor(s/3600))+':'+z(Math.floor(s%3600/60))+':'+z(s%60);};
 setInterval(()=>{const c=document.getElementById('tipCd');if(!c)return;const v=toMid();c.textContent=v;if(v==='00:00:01')setTimeout(()=>{if((location.hash.slice(1)||'home')==='home')route();},1500);},1000);
 const weekPick=()=>{const l=RECS.length?RECS:RECS_DEMO;return l.find(x=>x.week)||l[Math.floor((ilDay().n+3)/7)%l.length];};
-fetch('recommendations.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(d=>{if(Array.isArray(d)&&d.length){RECS=d.filter(x=>x&&x.title);if((location.hash.slice(1)||'home')==='home')route();}}).catch(()=>{});
+fetch('/api/recommendations').then(r=>r.ok?r.json():null).then(d=>{const L=d&&Array.isArray(d.recs)?d.recs.filter(x=>x&&x.title).map(x=>({store:x.store,title:x.title,text:x.note||'',price:x.price||'',url:x.url,img:x.image||''})):[];if(L.length){RECS=L;if((location.hash.slice(1)||'home')==='home')route();}}).catch(()=>{});
 const safeU=u=>/^https:\/\//.test(u||'')?u:'';
-const recH=x=>{const u=safeU(x.url),st=STORE[x.store]||'';const inner=`<div class="pi">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:IC.heart}${st?`<span class="st st-${esc(x.store)}">${st}</span>`:''}${x.demo?'<span class="demo">דוגמה</span>':''}</div><div class="bd"><b>${esc(x.title)}</b>${x.text?`<p>${esc(x.text)}</p>`:''}<span class="mini go">${st?'לקנייה ב'+st:'לפרטים'}</span></div>`;return u?`<a class="rec" href="${esc(u)}" target="_blank" rel="noopener sponsored">${inner}</a>`:`<div class="rec">${inner}</div>`;};
+const recH=x=>{const u=safeU(x.url),st=STORE[x.store]||'';const inner=`<div class="pi">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:IC.heart}${st?`<span class="st st-${esc(x.store)}">${st}</span>`:''}${x.demo?'<span class="demo">דוגמה</span>':''}</div><div class="bd"><b>${esc(x.title)}</b>${x.text?`<p>${esc(x.text)}</p>`:''}${x.price?`<p class="pr">${esc(x.price)}</p>`:''}<span class="mini go">${st?'לקנייה ב'+st:'לפרטים'}</span></div>`;return u?`<a class="rec" href="${esc(u)}" target="_blank" rel="noopener sponsored">${inner}</a>`:`<div class="rec">${inner}</div>`;};
 const tkH=c=>`<div class="cp tk"><div class="top"><b>${esc(c.s)}</b>${c.demo?'<span class="k cat">דוגמה</span>':''}</div>${c.t?`<p>${esc(c.t)}</p>`:''}<div class="code"><span>${esc(c.c)}</span><button class="mini cpy" type="button" data-c="${esc(c.c)}">${IC.copy}העתקה</button></div>${safeU(c.u)?`<a class="lnk" href="${esc(safeU(c.u))}" target="_blank" rel="noopener sponsored">לאתר החנות ←</a>`:''}</div>`;
 const V={
 home(){const s=[...R].sort((a,b)=>b.date.localeCompare(a.date));const f=s[0];
