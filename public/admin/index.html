@@ -218,19 +218,32 @@ async function coupons(){
 }
 
 // ---------- comments ----------
+function aiNote(c,st){if(st!=='pending'||c.reply)return '';
+ const t=c.ai_status==='ok'?'טיוטה מהבינה המלאכותית. אפשר לערוך לפני האישור.':c.ai_status==='working'?'הבינה המלאכותית כותבת תשובה…':c.ai_status==='skip'?'הבינה המלאכותית לא הציעה תשובה. נראה שהתגובה לא קשורה למתכון.':c.ai_status==='error'?'הבינה המלאכותית לא הצליחה לכתוב תשובה. אפשר לנסות שוב.':'';
+ return t?`<p class="hint ainote">${t}</p>`:'';}
 async function comments(st){
  st=st||'pending';
  const r=await api('/api/admin/comments?status='+st);const l=r.comments||[];
  main.onsubmit=null;
  main.innerHTML=`<h2>תגובות</h2><div class="row">${[['pending','ממתינות'],['approved','מאושרות'],['deleted','נמחקו']].map(([k,t])=>`<button type="button" class="btn ${k===st?'':'sec'}" data-st="${k}">${t}</button>`).join('')}</div>
  <div class="card" style="margin-top:10px">${l.map(c=>`<div class="cm" data-id="${c.id}"><b>${esc(c.name||'גולשת')}</b> <small dir="ltr">${esc(c.email||'')}</small> · <small>${esc(title(c.recipe_id))} · ${new Date(c.created_at).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem'})}</small>${c.parent_id?`<p class="hint">תשובה ל־${esc(c.parent_name||'גולשת')}: "${esc(c.parent_body||'')}"</p>`:''}<p>${esc(c.body)}</p>${c.photo?`<p><img src="${esc(c.photo)}" alt="תמונה מהתגובה" style="max-width:220px;max-height:220px;border-radius:12px;display:block"><button type="button" class="btn sec" data-a="nophoto" style="margin-top:6px">הסרת התמונה בלבד</button></p>`:''}
- <textarea rows="2" placeholder="תשובה שלך (מופיעה מתחת לתגובה)">${esc(c.reply||'')}</textarea>
- <div class="row" style="margin-top:6px">${st!=='approved'?'<button type="button" class="btn ok" data-a="approved">אישור</button>':''}${st!=='deleted'?'<button type="button" class="btn bad" data-a="deleted">מחיקה</button>':''}${st==='deleted'?'<button type="button" class="btn sec" data-a="pending">החזרה להמתנה</button>':''}<button type="button" class="btn sec" data-a="reply">שמירת תשובה</button></div></div>`).join('')||'<p class="empty">אין תגובות כאן.</p>'}</div>`;
+ ${aiNote(c,st)}<textarea rows="3" placeholder="תשובה שלך (מופיעה מתחת לתגובה)">${esc(c.reply||(st==='pending'&&c.ai_status==='ok'?c.ai_draft:'')||'')}</textarea>
+ <div class="row" style="margin-top:6px">${st!=='approved'?`<button type="button" class="btn ok" data-a="approved">${c.reply||(c.ai_status==='ok'&&st==='pending')?'אישור התגובה והתשובה':'אישור'}</button>`:''}${st!=='deleted'?'<button type="button" class="btn bad" data-a="deleted">מחיקה</button>':''}${st==='deleted'?'<button type="button" class="btn sec" data-a="pending">החזרה להמתנה</button>':''}<button type="button" class="btn sec" data-a="reply">שמירת תשובה</button>${r.ai?'<button type="button" class="btn sec" data-a="redraft">תשובה חדשה מהבינה המלאכותית</button>':''}</div></div>`).join('')||'<p class="empty">אין תגובות כאן.</p>'}</div>`;
  main.onclick=async e=>{const s=e.target.closest('[data-st]');if(s){comments(s.dataset.st);return;}
   const a=e.target.closest('[data-a]');if(!a)return;const cm=a.closest('.cm');const reply=cm.querySelector('textarea').value;
+  if(a.dataset.a==='redraft'){a.disabled=true;a.textContent='כותבת…';let x=await api('/api/admin/comment/draft',{id:+cm.dataset.id});for(let i=0;i<4&&x.status==='working';i++){await new Promise(z=>setTimeout(z,5000));x=await api('/api/admin/comment/draft',{id:+cm.dataset.id});}a.disabled=false;a.textContent='תשובה חדשה מהבינה המלאכותית';
+   if(x.status==='ok'){cm.querySelector('textarea').value=x.text;const b=cm.querySelector('[data-a=approved]');if(b)b.textContent='אישור התגובה והתשובה';const n=cm.querySelector('.ainote');if(n)n.textContent='טיוטה מהבינה המלאכותית. אפשר לערוך לפני האישור.';}
+   else toast(x.status==='skip'?'הבינה המלאכותית לא הציעה תשובה לתגובה הזאת':'לא הצלחתי לכתוב תשובה עכשיו');return;}
   if(a.dataset.a==='nophoto'&&!confirm('להסיר את התמונה מהתגובה? אי אפשר להחזיר אותה.'))return;
   const body=a.dataset.a==='reply'?{id:+cm.dataset.id,reply}:a.dataset.a==='nophoto'?{id:+cm.dataset.id,removePhoto:true}:{id:+cm.dataset.id,status:a.dataset.a,reply};
   const x=await api('/api/admin/comment',body);toast(x.ok?'נשמר':'לא נשמר');if(x.ok&&a.dataset.a!=='reply')comments(st);};
+ // pending comments with no draft yet (sent before the AI was set up, or a draft that failed): ask for one, a few at a time
+ if(st==='pending'&&r.ai){const need=l.filter(c=>!c.reply&&(!c.ai_status||(c.ai_status==='working'&&Date.now()-Date.parse(c.ai_at)>9e4))).slice(0,5);
+  for(const c of need){const cm=main.querySelector(`.cm[data-id="${c.id}"]`);if(!cm)continue;const ta=cm.querySelector('textarea');
+   let n=cm.querySelector('.ainote');if(!n){n=document.createElement('p');n.className='hint ainote';ta.before(n);}n.textContent='הבינה המלאכותית כותבת תשובה…';
+   let x=await api('/api/admin/comment/draft',{id:c.id});for(let i=0;i<4&&x.status==='working';i++){await new Promise(z=>setTimeout(z,5000));x=await api('/api/admin/comment/draft',{id:c.id});}if(!document.body.contains(cm))return;
+   if(x.status==='ok'){if(!ta.value.trim())ta.value=x.text;n.textContent='טיוטה מהבינה המלאכותית. אפשר לערוך לפני האישור.';const b=cm.querySelector('[data-a=approved]');if(b)b.textContent='אישור התגובה והתשובה';}
+   else n.textContent=x.status==='skip'?'הבינה המלאכותית לא הציעה תשובה. נראה שהתגובה לא קשורה למתכון.':'הבינה המלאכותית לא הצליחה לכתוב תשובה. אפשר לנסות שוב.';}}
 }
 
 // ---------- settings ----------
