@@ -8,6 +8,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const b64u = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
 
+  const MOCK = `<div class="nmock" aria-hidden="true"><img src="/img/icon-96.png" alt=""><div><div class="nmh"><b>💡 הטיפ היומי</b><span>עכשיו</span></div><div class="nmb">לחצי כאן כדי לחשוף את הטיפ היומי!</div><div class="nms">אסתי בר מתכונים</div></div></div>`;
   let dlg;
   function open(html) {
     if (!dlg) {
@@ -77,7 +78,7 @@
 
   async function show() {
     if (isIOS && !standalone) {
-      open(`<p>כל בוקר ב־8:00 תקפוץ לך התראה קטנה, ובלחיצה עליה נפתח הטיפ של היום.</p>
+      open(`<p>כל בוקר ב־8:00 תקפוץ לך התראה כזאת, ובלחיצה עליה נפתח הטיפ של היום:</p>${MOCK}
 <p><b>באייפון צריך קודם להוסיף את האתר למסך הבית:</b></p>
 <ol class="psteps"><li>לוחצים בספארי על כפתור השיתוף <span aria-hidden="true">⬆️</span></li><li>בוחרים "הוספה למסך הבית"</li><li>פותחים את האתר מהאייקון החדש, ולוחצים כאן שוב</li></ol>`);
       return;
@@ -89,16 +90,16 @@
     const s = await currentSub().catch(() => null);
     if (s && Notification.permission === 'granted') {
       open(`<p class="pok">✓ את רשומה. כל בוקר ב־8:00 תקפוץ לך התראה עם הטיפ היומי.</p>
-<div class="pbtns"><button type="button" class="btn" data-pt>שלחי לי דוגמה עכשיו</button><button type="button" class="btn ghost" data-pu>להפסיק את ההתראות</button></div><p class="pmsg" role="status"></p>`);
+<div class="pbtns"><button type="button" class="btn pri" data-pt>שלחי לי דוגמה עכשיו</button><button type="button" class="btn ghost" data-pu>להפסיק את ההתראות</button></div><p class="pmsg" role="status"></p>`);
       return;
     }
     if (Notification.permission === 'denied') {
       open('<p>ההתראות חסומות לאתר הזה בדפדפן. כדי לקבל את הטיפ צריך לאפשר התראות בהגדרות האתר בדפדפן, ואז ללחוץ כאן שוב.</p>');
       return;
     }
-    open(`<p>כל בוקר ב־8:00 תקפוץ לך התראה קטנה: <b>"💡 הטיפ היומי: לחצי כאן כדי לחשוף את הטיפ היומי!"</b>. לחיצה עליה פותחת את הטיפ של היום.</p>
+    open(`<p>כל בוקר ב־8:00 תקפוץ לך התראה כזאת, ולחיצה עליה פותחת את הטיפ של היום:</p>${MOCK}
 <p class="psm">זה בחינם, ואפשר להפסיק מתי שרוצים.</p>
-<div class="pbtns"><button type="button" class="btn" data-ps>כן, אני רוצה</button></div><p class="pmsg" role="status"></p>`);
+<div class="pbtns"><button type="button" class="btn pri" data-ps>כן, אני רוצה</button></div><p class="pmsg" role="status"></p>`);
   }
 
   document.addEventListener('click', (e) => {
