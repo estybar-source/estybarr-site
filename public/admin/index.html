@@ -64,6 +64,7 @@ label.f{display:block;margin:10px 0 4px;font-weight:700;font-size:14px;color:var
  <button type="button" data-tab="stats" aria-pressed="true">סקירה</button>
  <button type="button" data-tab="recipes">מתכונים</button>
  <button type="button" data-tab="coupons">קופונים</button>
+ <button type="button" data-tab="aff">שותפים והמלצות</button>
  <button type="button" data-tab="comments">תגובות <span id="pc"></span></button>
  <button type="button" data-tab="settings">הגדרות</button>
 </nav>
@@ -107,7 +108,7 @@ async function start(){
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){location.hash=b.dataset.tab;}};
 addEventListener('hashchange',()=>{if(ME&&ME.admin)go(location.hash.slice(1).split(':')[0]||'stats');});
 function go(t){TAB=t;$$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===t)));scrollTo(0,0);
- ({stats,recipes,coupons,comments,settings,edit}[t]||stats)();}
+ ({stats,recipes,coupons,aff,comments,settings,edit}[t]||stats)();}
 
 // ---------- overview ----------
 async function stats(days){
@@ -217,6 +218,56 @@ async function coupons(){
  main.onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!confirm('למחוק את הקופון?'))return;await api('/api/admin/coupon/delete',{id:+b.closest('.cf').dataset.id});toast('נמחק');coupons();};
 }
 
+// ---------- affiliate + recommendations ----------
+const STATUS_HE={'Payment Completed':'שולמו, מחכות לאישור הקונה','Buyer Confirmed Receipt':'הקונה אישר קבלה, מחכות לסגירה','Completed Settlement':'סגורות לתשלום','Invalid':'בוטלו'};
+const STORE_HE={aliexpress:'אלי אקספרס',shein:'שיין',other:'אתר אחר'};
+const money=(n,c)=>`${(+n||0).toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2})} ${c==='USD'?'$':c==='ILS'?'₪':esc(c||'')}`;
+async function aff(){
+ const [st,rc]=await Promise.all([api('/api/admin/aff/status'),api('/api/admin/recs')]);const on=!!st.connected;const l=rc.recs||[];
+ const recForm=c=>`<form class="card rf" data-id="${c.id||''}">
+  <label class="f">קישור למוצר (אלי אקספרס, שיין או כל אתר)</label><div class="row"><input name="url" dir="ltr" placeholder="https://" required value="${esc(c.url||'')}" style="flex:1">${on?'<button type="button" class="btn sec" data-fill>מילוי מאלי אקספרס</button>':''}</div>
+  <div class="row"><div style="flex:2;min-width:160px"><label class="f">שם המוצר</label><input name="title" required value="${esc(c.title||'')}"></div><div style="flex:1;min-width:90px"><label class="f">מחיר (לא חובה)</label><input name="price" value="${esc(c.price||'')}"></div></div>
+  <label class="f">כמה מילים ממך (לא חובה)</label><input name="note" value="${esc(c.note||'')}" placeholder="למשל: התבנית שאני הכי אוהבת">
+  <label class="f">תמונה</label><div class="row"><input name="image" dir="ltr" placeholder="https:// או העלאה" value="${esc(c.image||'')}" style="flex:1"><label class="btn sec" style="cursor:pointer">העלאה<input type="file" accept="image/*" data-up hidden></label></div>
+  ${c.image?`<img src="${esc(c.image)}" alt="" style="max-width:120px;max-height:120px;border-radius:10px;margin-top:6px">`:''}
+  ${c.id?`<p class="hint">${esc(STORE_HE[c.store]||'')}${c.store==='aliexpress'?(c.link?' · עם קישור שותפים':' · עוד בלי קישור שותפים'):''}</p>`:''}
+  <div class="row" style="margin-top:10px"><label class="row" style="gap:6px"><input type="checkbox" name="active" style="width:auto" ${c.active===0?'':'checked'}>מוצג באתר</label><label class="row" style="gap:6px">סדר <input name="sort" type="number" value="${+c.sort||0}" style="width:70px"></label><span style="flex:1"></span><button class="btn">שמירה</button>${c.id?'<button type="button" class="btn bad" data-del>מחיקה</button>':''}</div></form>`;
+ main.innerHTML=`<h2>אלי אקספרס</h2>
+ ${on?`<div class="card"><b>קישור שותפים</b><p class="hint">מדביקים קישור למוצר באלי אקספרס ומקבלים קישור שלך.</p><form id="lk" class="row"><input name="url" dir="ltr" placeholder="https://aliexpress.com/item/..." required style="flex:1"><button class="btn">יצירת קישור</button></form><div id="lkout"></div></div>
+  <div class="card" id="earn"><p class="empty">טוען את הרווחים…</p></div>`
+ :`<div class="card"><b>עוד לא מחובר</b><p>כדי לחבר צריך לשמור ב־Cloudflare שלושה סודות: ALI_APP_KEY, ALI_APP_SECRET ו־ALI_TRACKING_ID. אחרי שהם שמורים, כאן יופיעו קישורי שותפים והרווחים.</p>${(st.missing||[]).length&&(st.missing||[]).length<3?`<p class="hint">חסר עדיין: <span dir="ltr">${esc(st.missing.join(', '))}</span></p>`:''}</div>`}
+ <h2>המלצות בדף הבית</h2><p class="hint">מוצרים שהעוקבות מבקשות. קישור של אלי אקספרס הופך לקישור שותפים לבד כשהחיבור פעיל.</p>
+ ${l.map(recForm).join('')}<h2>המלצה חדשה</h2>${recForm({})}`;
+ if(on)earnings(30);
+ const lk=$('#lk');if(lk)lk.onsubmit=async e=>{e.preventDefault();const b=lk.querySelector('button');b.disabled=true;const x=await api('/api/admin/aff/link',{url:new FormData(lk).get('url')});b.disabled=false;
+  $('#lkout').innerHTML=x.ok?`<p style="margin-top:8px">${x.product?`<b>${esc(x.product.title)}</b>${x.product.price?' · '+esc(x.product.price):''}<br>`:''}<input readonly dir="ltr" value="${esc(x.link)}" onclick="this.select()"></p><div class="row"><button type="button" class="btn" id="cp">העתקה</button><button type="button" class="btn sec" id="asrec">הוספה להמלצות</button></div>`
+   :`<p style="color:var(--bad)">${x.error==='bad_url'?'צריך קישור למוצר באלי אקספרס.':'אלי אקספרס לא החזירו קישור.'}${x.message?` <small dir="ltr">${esc(x.message)}</small>`:''}</p>`;
+  const cp=$('#cp');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(x.link);toast('הקישור הועתק');}catch{toast('אפשר להעתיק מהתיבה');}};
+  const ar=$('#asrec');if(ar)ar.onclick=()=>{const f=$$('.rf').pop();f.elements.url.value=new FormData(lk).get('url');if(x.product){f.elements.title.value=x.product.title||'';f.elements.price.value=x.product.price||'';f.elements.image.value=x.product.image||'';}f.scrollIntoView?.({behavior:'smooth'});};};
+ main.onsubmit=async e=>{const f=e.target.closest('.rf');if(!f)return;e.preventDefault();const d=new FormData(f);
+  const x=await api('/api/admin/rec',{id:f.dataset.id?+f.dataset.id:undefined,url:d.get('url'),title:d.get('title'),price:d.get('price'),note:d.get('note'),image:d.get('image'),sort:d.get('sort'),active:!!d.get('active')});
+  toast(x.ok?(x.warn==='no_aff_link'?'נשמר, אבל בלי קישור שותפים':'ההמלצה נשמרה'):{bad_url:'הקישור צריך להתחיל ב־https://',bad_image:'כתובת התמונה לא תקינה',bad_title:'חסר שם למוצר'}[x.error]||'השמירה לא הצליחה');if(x.ok)aff();};
+ main.onclick=async e=>{
+  const del=e.target.closest('[data-del]');if(del&&del.closest('.rf')){if(!confirm('למחוק את ההמלצה?'))return;await api('/api/admin/rec/delete',{id:+del.closest('.rf').dataset.id});toast('נמחק');aff();return;}
+  const fill=e.target.closest('[data-fill]');if(fill){const f=fill.closest('.rf');fill.disabled=true;const x=await api('/api/admin/aff/link',{url:f.elements.url.value});fill.disabled=false;
+   if(x.ok&&x.product){f.elements.title.value=f.elements.title.value||x.product.title;f.elements.price.value=f.elements.price.value||x.product.price;f.elements.image.value=f.elements.image.value||x.product.image;toast('מולא מאלי אקספרס');}else toast(x.error==='bad_url'?'זה לא קישור של אלי אקספרס':'לא הצלחתי למשוך את הפרטים');return;}
+  const ds=e.target.closest('[data-days]');if(ds){earnings(+ds.dataset.days,ds.dataset.fresh==='1');}};
+ main.onchange=async e=>{const up=e.target.closest('[data-up]');if(!up||!up.files[0])return;const f=up.closest('.rf');toast('מעלה תמונה…');let x={};try{x=await api('/api/admin/image',await shrink(up.files[0]),{type:'image/jpeg'});}catch{}
+  if(x.ok&&x.url){f.elements.image.value=x.url;toast('התמונה עלתה. צריך עוד ללחוץ על שמירה.');}else toast('ההעלאה לא הצליחה');};
+}
+async function earnings(days,fresh){
+ const box=$('#earn');if(!box)return;box.innerHTML='<p class="empty">טוען את הרווחים…</p>';
+ const x=await api(`/api/admin/aff/earnings?days=${days}${fresh?'&fresh=1':''}`);if(!$('#earn'))return;
+ if(!x.ok){box.innerHTML=`<p style="color:var(--bad)">לא הצלחתי לקרוא את הרווחים מאלי אקספרס.${x.message?` <small dir="ltr">${esc(x.message)}</small>`:''}</p>`;return;}
+ const t=x.totals||{};const s=k=>t[k]||{orders:0,commission:0,currency:'USD'};
+ box.innerHTML=`<div class="row" style="justify-content:space-between"><b>רווחים ב־${days} הימים האחרונים</b><div class="row"><button type="button" class="btn ${days===30?'':'sec'}" data-days="30">30 יום</button><button type="button" class="btn ${days===90?'':'sec'}" data-days="90">90 יום</button><button type="button" class="btn sec" data-days="${days}" data-fresh="1">רענון</button></div></div>
+ ${['Completed Settlement','Buyer Confirmed Receipt','Payment Completed','Invalid'].map(k=>`<p><b>${money(s(k).commission,s(k).currency)}</b> · ${STATUS_HE[k]} (${s(k).orders===1?'הזמנה אחת':s(k).orders+' הזמנות'})</p>`).join('')}
+ <p class="hint">"סגורות לתשלום" הן העמלות שאלי אקספרס כבר סגרו. התנאים למשיכה (סכום מינימום ומועד) ואת המשיכה עצמה רואים בחשבון AliExpress Portals.</p>
+ ${(x.errors||[]).length?`<p style="color:var(--bad)">חלק מהנתונים לא נקראו: <small dir="ltr">${esc(x.errors.map(e=>e.message||e.code).slice(0,2).join(' / '))}</small></p>`:''}
+ ${(x.orders||[]).length?`<details><summary>ההזמנות (${x.orders.length})</summary>${x.orders.slice(0,60).map(o=>`<p class="hint">${esc(String(o.time).slice(0,10))} · ${esc(o.title||'מוצר')} · ${money(o.commission,o.currency)} · ${esc(STATUS_HE[o.status]||o.status)}</p>`).join('')}</details>`:'<p class="hint">עוד אין הזמנות בתקופה הזאת.</p>'}
+ <p class="hint">נבדק ${x.checked_at?new Date(x.checked_at).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem'}):''}</p>`;
+}
+
 // ---------- comments ----------
 function aiNote(c,st){if(st!=='pending'||c.reply)return '';
  const t=c.ai_status==='ok'?'טיוטה מהבינה המלאכותית. אפשר לערוך לפני האישור.':c.ai_status==='working'?'הבינה המלאכותית כותבת תשובה…':c.ai_status==='skip'?'הבינה המלאכותית לא הציעה תשובה. נראה שהתגובה לא קשורה למתכון.':c.ai_status==='error'?'הבינה המלאכותית לא הצליחה לכתוב תשובה. אפשר לנסות שוב.':'';
@@ -256,7 +307,7 @@ async function settings(){
  <div class="card"><b>מחוברת בתור</b> <span dir="ltr">${esc(ME.email)}</span><p class="hint"><a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></p></div>`;
  $('#cmsw').onclick=async e=>{const on=e.currentTarget.getAttribute('aria-checked')!=='true';const x=await api('/api/admin/settings',{comments_on:on});if(x.ok){e.currentTarget.setAttribute('aria-checked',String(on));toast(on?'התגובות פתוחות באתר':'התגובות סגורות');}};
 }
-const _go=go;go=t=>{main.onclick=null;main.onsubmit=null;_go(t);};
+const _go=go;go=t=>{main.onclick=null;main.onsubmit=null;main.onchange=null;_go(t);};
 start();
 </script>
 </body>
