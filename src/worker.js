@@ -2,6 +2,7 @@
 // כל נתיב שמופיע ב־routes מטופל כאן, וכל השאר מוגש מהתיקייה public.
 import { handleAi } from './ai.js';
 import { handleSite, notifyPending } from './site.js';
+import { handlePush, sendDailyTip } from './push.js';
 
 const routes = {
   '/api/ai': handleAi,
@@ -12,6 +13,9 @@ export default {
     const path = new URL(req.url).pathname;
     const h = routes[path];
     if (h) return h(req, env, ctx);
+    // התראת הטיפ היומי (src/push.js)
+    const push = await handlePush(req, env);
+    if (push) return push;
     // לוח הניהול, כניסה עם מייל, תגובות, קופונים ומונים (src/site.js)
     const site = await handleSite(req, env, ctx);
     if (site) return site;
@@ -24,5 +28,7 @@ export default {
   // every hour: one summary email to Esty if new comments wait for approval
   async scheduled(event, env, ctx) {
     ctx.waitUntil(notifyPending(env).catch((e) => console.log('notify failed', e && e.message)));
+    // 08:00 Israel time: the daily tip notification
+    ctx.waitUntil(sendDailyTip(env).catch((e) => console.log('push failed', e && e.message)));
   },
 };
