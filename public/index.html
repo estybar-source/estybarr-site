@@ -428,6 +428,8 @@ const RECS_DEMO=[
  {store:'aliexpress',title:'שם המוצר',text:'משפט אחד: למה העוקבות מבקשות אותו.',demo:1},
  {store:'shein',title:'שם המוצר',text:'משפט אחד: למה העוקבות מבקשות אותו.',demo:1},
  {store:'aliexpress',title:'שם המוצר',text:'משפט אחד: למה העוקבות מבקשות אותו.',demo:1}];
+// דוגמאות מוצגות רק עם ?demo=1. בלי תוכן אמיתי, האזור לא מופיע בדף הבית.
+const SHOWDEMO=/[?&]demo=1\b/.test(location.search);
 const STORE={aliexpress:'עלי אקספרס',shein:'שיין'};
 let HOME={tips:[],shabbat:[]};
 fetch('home.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.shabbat)){HOME=d;if((location.hash.slice(1)||'home')==='home')route();}}).catch(()=>{});
@@ -440,7 +442,7 @@ const tipStart=()=>TIPS&&/^\d{4}-\d{2}-\d{2}$/.test(TIPS.start||'')?TIPS.start:'
 const tipNow=()=>{if(!TIPS)return null;const L=TIPS.tips.filter(x=>x&&x.t);if(!L.length)return null;const st=tipStart();if(!st)return L[0];const d=Math.floor((Date.parse(ilISO()+'T00:00:00Z')-Date.parse(st+'T00:00:00Z'))/864e5);return L[((d%L.length)+L.length)%L.length];};
 const toMid=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const g=k=>+p.find(x=>x.type===k).value;let s=86400-(g('hour')*3600+g('minute')*60+g('second'));const z=n=>String(n).padStart(2,'0');return z(Math.floor(s/3600))+':'+z(Math.floor(s%3600/60))+':'+z(s%60);};
 setInterval(()=>{const v=toMid();document.querySelectorAll('#tipCd,.tdc').forEach(c=>c.textContent=v);if(!document.getElementById('tipCd'))return;if(v==='00:00:01')setTimeout(()=>{if((location.hash.slice(1)||'home')==='home')route();},1500);},1000);
-const weekPick=()=>{const l=RECS.length?RECS:RECS_DEMO;return l.find(x=>x.week)||l[Math.floor((ilDay().n+3)/7)%l.length];};
+const weekPick=()=>{const l=RECS.length?RECS:(SHOWDEMO?RECS_DEMO:[]);if(!l.length)return null;return l.find(x=>x.week)||l[Math.floor((ilDay().n+3)/7)%l.length];};
 fetch('/api/recommendations').then(r=>r.ok?r.json():null).then(d=>{const L=d&&Array.isArray(d.recs)?d.recs.filter(x=>x&&x.title).map(x=>({store:x.store,title:x.title,text:x.note||'',price:x.price||'',url:x.url,img:x.image||''})):[];if(L.length){RECS=L;if((location.hash.slice(1)||'home')==='home')route();}}).catch(()=>{});
 const safeU=u=>/^https:\/\//.test(u||'')?u:'';
 const recH=x=>{const u=safeU(x.url),st=STORE[x.store]||'';const inner=`<div class="pi">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:IC.heart}${st?`<span class="st st-${esc(x.store)}">${st}</span>`:''}${x.demo?'<span class="demo">דוגמה</span>':''}</div><div class="bd"><b>${esc(x.title)}</b>${x.text?`<p>${esc(x.text)}</p>`:''}${x.price?`<p class="pr">${esc(x.price)}</p>`:''}<span class="mini go">${st?'לקנייה ב'+st:'לפרטים'}</span></div>`;return u?`<a class="rec" href="${esc(u)}" target="_blank" rel="noopener sponsored">${inner}</a>`:`<div class="rec">${inner}</div>`;};
@@ -470,8 +472,8 @@ home(){const s=[...R].sort((a,b)=>b.date.localeCompare(a.date));const f=s[0];
  <section class="sec"><h2>לפי קטגוריה</h2><div class="rail" role="group" aria-label="קטגוריות">${cs.map(x=>`<button type="button" class="ct" data-cat="${esc(x.c)}"><span class="im">${x.r?`<img src="${esc(x.r.img)}" alt="" loading="lazy">`:''}</span>${esc(x.c)}</button>`).join('')}</div></section>
  ${f?`<a class="feat" href="#r-${esc(f.id)}">${IMG(f,'',0)}<div class="ov"><span class="new">הכי חדש</span><b>${esc(f.title)}</b><span class="s">${esc(f.intro)}</span>${tm?`<div class="tm">${tm}</div>`:''}</div></a>`:''}
  <section class="sec"><h2>עלו לאחרונה <a href="#recipes">לכל המתכונים</a></h2><div class="rail">${s.slice(1,11).map(rc).join('')}</div></section>
- ${1?`<section class="sec"><h2>ההמלצות של אסתי</h2><p class="lead" style="margin-top:-6px">מוצרים שאתן מבקשות ממני הכי הרבה.</p><div class="rail recs">${(RECS.length?RECS:RECS_DEMO).map(recH).join('')}</div></section>`:''}
- <div class="band"><h2>הקופונים שלי <a href="#coupons" style="color:#F2C9AE">לכולם</a></h2><p>הנחות שאסתי מביאה לכם. מעתיקים את הקוד בלחיצה.</p><div class="rail cpz">${COUPONS.map(tkH).join('')}</div></div>
+ ${(RECS.length||SHOWDEMO)?`<section class="sec"><h2>ההמלצות של אסתי</h2><p class="lead" style="margin-top:-6px">מוצרים שאתן מבקשות ממני הכי הרבה.</p><div class="rail recs">${(RECS.length?RECS:RECS_DEMO).map(recH).join('')}</div></section>`:''}
+ ${(SHOWDEMO||COUPONS.some(c=>!c.demo))?`<div class="band"><h2>הקופונים שלי <a href="#coupons" style="color:#F2C9AE">לכולם</a></h2><p>הנחות שאסתי מביאה לכם. מעתיקים את הקוד בלחיצה.</p><div class="rail cpz">${COUPONS.filter(c=>SHOWDEMO||!c.demo).map(tkH).join('')}</div></div>`:''}
  ${nb.length?`<section class="sec"><h2>בלי אפייה <button type="button" class="lk" style="color:var(--acc);opacity:1" data-cat="בלי אפייה">לכולם</button></h2><div class="rail">${nb.slice(0,10).map(rc).join('')}</div></section>`:''}
  <a class="ig" href="https://www.instagram.com/estybarr/" target="_blank" rel="noopener"><span class="av">B</span><span><b>כל יום מתכון חדש באינסטגרם</b><span>@estybarr</span></span><span class="mini">לעקוב</span></a>
  </div>`;},
