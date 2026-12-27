@@ -363,6 +363,22 @@ footer{text-align:center;font-size:13px;opacity:.65;padding:6px 18px 20px}
 @keyframes popin{from{transform:scale(.3);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
 @keyframes pour9{from{transform:translate(0,320px)}to{transform:translate(-60px,205px)}}
 @media(prefers-reduced-motion:reduce){.logo.run *{animation:none!important}.sw::after{transition:none}}
+
+/* smooth transitions (view transitions) */
+@media (prefers-reduced-motion:no-preference){
+header{view-transition-name:hdr}nav{view-transition-name:nav}
+::view-transition-group(hdr),::view-transition-group(nav){animation:none}
+::view-transition-old(root){animation:vtOut .22s ease-in both}
+::view-transition-new(root){animation:vtIn .46s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vtOut{to{opacity:0;transform:scale(.985)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(22px)}}
+::view-transition-group(hero){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1);border-radius:24px;overflow:hidden;z-index:3}
+::view-transition-image-pair(hero){isolation:isolate}
+::view-transition-old(hero),::view-transition-new(hero){height:100%;width:100%;object-fit:cover;animation-duration:.5s}
+.card{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s}
+.card:active{transform:scale(.965)}
+@media (hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(63,34,40,.12)}}
+}
 </style>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#B5714F">
@@ -609,7 +625,26 @@ $('#ai').addEventListener('click',e=>{if(e.target.id==='ai')aiClose();});
 $('#aiQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiSend();}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.target.close();});
 $('#backB').addEventListener('click',()=>{history.length>1?history.back():location.hash='recipes';});
-addEventListener('hashchange',()=>{if($('#ai').open)aiClose();route();scrollTo(0,0);});
+const vtOk=()=>!!document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const heroSrc=a=>a&&(a.querySelector('.th')||a.querySelector('img'));
+const heroClear=()=>$$('.th,.feat img,.vid,.media').forEach(x=>x.style.viewTransitionName='');
+const heroBox=()=>$('#view .vid,#view .media');
+const rId=()=>(location.hash.match(/^#r-(.+)$/)||[])[1]||null;
+document.addEventListener('click',e=>{const c=e.target.closest('a.card,a.feat');if(!c||!vtOk())return;heroClear();const t=heroSrc(c);if(t)t.style.viewTransitionName='hero';},true);
+let lastR=rId();
+addEventListener('hashchange',()=>{
+ const fromCard=$$('.th,.feat img').some(x=>x.style.viewTransitionName==='hero');
+ if(!fromCard&&lastR&&vtOk()){heroClear();const b=heroBox();if(b)b.style.viewTransitionName='hero';}
+ const prev=lastR;
+ const go=()=>{if($('#ai').open)aiClose();route();scrollTo(0,0);
+  lastR=rId();
+  if(!vtOk())return;
+  if(lastR){const b=heroBox();if(b&&(fromCard||prev))b.style.viewTransitionName='hero';}
+  else if(prev){const c=$$('#view a.card,#view a.feat').find(a=>a.getAttribute('href')==='#r-'+prev);const t=heroSrc(c);
+   if(t){const q=t.getBoundingClientRect();if(q.bottom>0&&q.top<innerHeight)t.style.viewTransitionName='hero';}}};
+ if(!vtOk()){go();return;}
+ const vt=document.startViewTransition(go);
+ vt.finished.finally(()=>$$('#view .th,#view .feat img').forEach(x=>x.style.viewTransitionName=''));});
 document.addEventListener('visibilitychange',async()=>{if(lock&&document.visibilityState==='visible'){try{lock=await navigator.wakeLock.request('screen');}catch(e){}}});
 fetch('recipes.json').then(r=>r.json()).then(d=>{R=d;route();}).catch(()=>{$('#view').innerHTML='<p class="pad">לא הצלחתי לטעון את המתכונים. כדאי לרענן את הדף.</p>';});
 window.EB={get R(){return R;},route,ls,toast,esc,$,$$,COUPONS};
