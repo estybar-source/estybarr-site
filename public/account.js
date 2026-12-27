@@ -103,7 +103,7 @@
     sheet.innerHTML = `<h3 id="shT">התחברות לאתר</h3>
       ${step === 'email'
         ? `<p>רוצה לחזור אל המתכונים שאהבת שוב ושוב? התחברי לאתר תוך 3 שניות.</p>
-           <form id="sf"><input type="email" required placeholder="name@example.com" aria-label="כתובת מייל" autocomplete="email" value="${esc(S.email)}"><button class="btn pri" type="submit">שליחת קוד</button></form>`
+           <form id="sf"><input type="email" required placeholder="name@example.com" aria-label="כתובת מייל" autocomplete="email" value="${esc(S.email)}"><label class="sfnews"><input type="checkbox" id="sfNews" ${S.news ? 'checked' : ''}><span>אשמח לקבל מייל כשעולה מתכון חדש</span></label><button class="btn pri" type="submit">שליחת קוד</button></form>`
         : `<p>שלחנו קוד ל־<b dir="ltr">${esc(S.email)}</b>. כדאי לבדוק גם בקידומי מכירות ובספאם.</p>${DEMO ? '<p class="sfmsg">תצוגה מקדימה: לא נשלח מייל. אפשר לכתוב 123456.</p>' : ''}
            <form id="sf"><input inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="123456" aria-label="הקוד מהמייל" dir="ltr"><button class="btn pri" type="submit">כניסה</button></form>
            <p><button type="button" class="lk" id="sfBack">למייל אחר או לקוד חדש</button></p>`}
@@ -129,6 +129,7 @@
     const v = e.target.querySelector('input').value.trim();
     if (S.step === 'email') {
       S.email = v.toLowerCase();
+      const nb = $('#sfNews'); S.news = !!(nb && nb.checked);
       const r = DEMO ? { ok: true } : await post('/api/auth/start', { email: S.email });
       if (r.ok) { hit('nudge', 'code'); S.step = 'code'; renderSheet(); } else renderSheet(ERR[r.error] || 'משהו השתבש. כדאי לנסות שוב.');
     } else {
@@ -140,6 +141,8 @@
       hit('signup_from', curId() || (location.hash.slice(1) || 'home'));
       const m = DEMO ? { user: { email: S.email, name: '', admin: false, favs: ls.get('eb_fav', []), likes: ls.get('eb_like', []), made: ls.get('eb_made', []), comments: 0 } }
         : await post('/api/me/sync', { favs: ls.get('eb_fav', []), likes: ls.get('eb_like', []), made: ls.get('eb_made', []) });
+      if (S.news && m.user) { if (!DEMO) await post('/api/me/news', { on: true }); m.user.news = true; }
+      S.news = false;
       setMe(m.user);
       toast('איזה כיף שהתחברת! המתכונים שאהבת מחכים לך באזור האישי.');
       route();
@@ -175,7 +178,13 @@
     if (s) {
       e.stopImmediatePropagation();
       if (!S.me) { openSheet(); return; }
-      if (s.classList.contains('sw')) { toast('מייל על מתכון חדש יגיע בקרוב'); return; }
+      if (s.classList.contains('sw')) {
+        const on = s.getAttribute('aria-checked') !== 'true';
+        const r = DEMO ? { ok: true } : await post('/api/me/news', { on });
+        if (r.ok) { S.me.news = on; s.setAttribute('aria-checked', String(on)); toast(on ? 'מעולה! נשלח לך מייל כשיעלה מתכון חדש' : 'לא נשלח יותר מייל על מתכונים חדשים'); }
+        else toast('לא הצלחתי לשמור. כדאי לנסות שוב.');
+        return;
+      }
       const c = $('#cmT'); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.focus(); }
     }
   }, true);
@@ -359,6 +368,7 @@
         j.innerHTML = `<p>החשבון: <b dir="ltr">${esc(S.me.email)}</b>. המועדפים והלייקים נשמרים בכל מכשיר.</p>
           <div class="stack">${S.me.admin ? '<a class="btn pri" href="/admin/">ללוח הניהול</a>' : ''}<button class="btn sec" type="button" id="ebOut">יציאה</button></div>`;
         const st = $$('.stats b'); if (st[2]) st[2].textContent = S.me.comments || 0;
+        const nsw = $('.set .sw'); if (nsw) nsw.setAttribute('aria-checked', String(!!S.me.news));
         const set = $('.set');
         if (set && !$('#ebDel')) set.insertAdjacentHTML('beforeend', '<div class="row"><span>מחיקת החשבון מהאתר</span><button class="mini" type="button" id="ebDel">מחיקה</button></div>');
       } else if (j && S.cfg.signin) {
@@ -401,6 +411,7 @@
 .ebx{all:unset;cursor:pointer;font-size:22px;line-height:1;padding:4px 6px;opacity:.6;position:absolute;top:8px;inset-inline-end:8px}
 #ebFav{flex-direction:column;align-items:stretch}#ebFav .row{display:flex;gap:8px}#ebFav .btn{flex:1;padding:10px}
 .stats:has(.ebm){grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.stats:has(.ebm) div{padding:10px 4px}
+.sfnews{display:flex;gap:10px;align-items:center;margin:10px 0 12px;font-size:15px;cursor:pointer}.sfnews input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
 #ebAsk{display:block;width:100%;margin-bottom:10px;line-height:1.4}#ebMade[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
 @media (prefers-reduced-motion:reduce){#ebBar,#ebFav{transition:none}}`;
   document.head.appendChild(st);

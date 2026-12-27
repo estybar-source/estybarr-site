@@ -93,7 +93,7 @@ if(DEMO){const real=api;const R2=(n)=>Math.round(Math.random()*n);
     topRecipes:ids.slice(0,8).map((k,i)=>({key:k,n:300-i*30})),topVideos:ids.slice(2,7).map((k,i)=>({key:k,n:150-i*20})),topFavs:ids.slice(1,6).map((k,i)=>({key:k,n:60-i*8})),topSearches:[{key:'עוגה',n:40},{key:'פרווה',n:22},{key:'שוקולד',n:18}],
     groups:{src:{instagram:Math.round(V*.62),google:Math.round(V*.14),direct:Math.round(V*.12),whatsapp:Math.round(V*.08),other:Math.round(V*.04)},dev:{phone:Math.round(V*.86),computer:Math.round(V*.1),tablet:Math.round(V*.04)},ret:{new:Math.round(V*.55),back:Math.round(V*.45)},
      tool:{tick:Math.round(V*.3),step:Math.round(V*.22),cook:Math.round(V*.09),ai:Math.round(V*.05),made:Math.round(V*.04)},nudge:{bar_shown:Math.round(V*.3),bar_click:Math.round(V*.05),fav_shown:Math.round(V*.08),fav_click:Math.round(V*.03),cm_click:Math.round(V*.01),open:Math.round(V*.09),code:Math.round(S*1.4),signup:S}},
-    signupFrom:ids.slice(0,4).map((k,i)=>({key:k,n:Math.max(1,Math.round(S/(i+2)))})).concat([{key:'me',n:2}]),signupsDaily:su};}
+    news:{subs:Math.round(S*.7)+25,sent:Math.round(S*2.5),waiting:0},signupFrom:ids.slice(0,4).map((k,i)=>({key:k,n:Math.max(1,Math.round(S/(i+2)))})).concat([{key:'me',n:2}]),signupsDaily:su};}
   if(u.startsWith('/api/admin/'))return{ok:true,recipes:[],coupons:[],comments:[],recs:[],connected:false,missing:[]};
   return real(u);};
  api=async(u,d,o)=>{if(d!==undefined&&u.startsWith('/api/admin/')){toast('בתצוגה המקדימה לא שומרים');return{ok:false,error:'demo'};}return fake(u);};}
@@ -155,7 +155,7 @@ async function stats(days){
   return `<h2>מאיפה הגולשות מגיעות</h2><div class="two"><div class="card"><b>מקור הביקור</b>${hb(G.src,SRC)}</div><div class="card"><b>מכשיר</b>${hb(G.dev,DEV)}<b style="display:block;margin-top:12px">חדשות או חוזרות</b>${hb(G.ret,RET)}</div></div>
   <h2>הרשמות</h2><div class="card"><div class="kpis"><div class="kpi"><b>${fmt(s.newUsers)}</b><span>נרשמו בתקופה</span></div><div class="kpi"><b>${fmt(s.users)}</b><span>רשומות בסך הכול</span></div><div class="kpi"><b>${conv(T.visitor,s.newUsers)}</b><span>מהביקורים נרשמו</span></div></div>
    ${su.length?`<div class="bars" style="height:80px;margin-top:10px">${su.map(x=>`<div style="height:${Math.round(x.n/smax*100)}%" data-t="${x.day.slice(5)}: ${x.n}"></div>`).join('')}</div>`:''}
-   <b style="display:block;margin-top:12px">אחרי מה נרשמו</b>${li(s.signupFrom||[],k=>({home:'דף הבית',recipes:'רשימת המתכונים',coupons:'הקופונים',me:'האזור האישי'}[k]||title(k)))}</div>
+   ${s.news?`<p class="hint" style="margin-top:10px">${fmt(s.news.subs)} ביקשו מייל על מתכון חדש · ${fmt(s.news.sent)} מיילים נשלחו בתקופה${s.news.waiting?` · ${fmt(s.news.waiting)} מחכים לשליחה`:''}</p>`:''}<b style="display:block;margin-top:12px">אחרי מה נרשמו</b>${li(s.signupFrom||[],k=>({home:'דף הבית',recipes:'רשימת המתכונים',coupons:'הקופונים',me:'האזור האישי'}[k]||title(k)))}</div>
   <h2>מה עובד בעידוד ההרשמה</h2><div class="card"><ol class="list">
    <li><span class="n">${fmt(N.bar_shown)}</span><span class="t">ראו את הפס "שמרי את המתכונים" · ${conv(N.bar_shown,N.bar_click)} לחצו</span></li>
    <li><span class="n">${fmt(N.fav_shown)}</span><span class="t">ראו את החלון אחרי שמירה או לב · ${conv(N.fav_shown,N.fav_click)} לחצו</span></li>
