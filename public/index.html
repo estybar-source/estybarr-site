@@ -449,24 +449,25 @@ $('#aiQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isC
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.target.close();});
 $('#backB').addEventListener('click',()=>{history.length>1?history.back():location.hash='recipes';});
 const vtOk=()=>!!document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-const heroClear=()=>$$('.th,.vid,.media').forEach(x=>x.style.viewTransitionName='');
+const heroSrc=a=>a&&(a.querySelector('.th')||a.querySelector('img'));
+const heroClear=()=>$$('.th,.feat img,.vid,.media').forEach(x=>x.style.viewTransitionName='');
 const heroBox=()=>$('#view .vid,#view .media');
 const rId=()=>(location.hash.match(/^#r-(.+)$/)||[])[1]||null;
-document.addEventListener('click',e=>{const c=e.target.closest('a.card');if(!c||!vtOk())return;heroClear();const t=c.querySelector('.th');if(t)t.style.viewTransitionName='hero';},true);
+document.addEventListener('click',e=>{const c=e.target.closest('a.card,a.feat');if(!c||!vtOk())return;heroClear();const t=heroSrc(c);if(t)t.style.viewTransitionName='hero';},true);
 let lastR=rId();
 addEventListener('hashchange',()=>{
- const fromCard=$$('.th').some(x=>x.style.viewTransitionName==='hero');
+ const fromCard=$$('.th,.feat img').some(x=>x.style.viewTransitionName==='hero');
  if(!fromCard&&lastR&&vtOk()){heroClear();const b=heroBox();if(b)b.style.viewTransitionName='hero';}
  const prev=lastR;
  const go=()=>{if($('#ai').open)aiClose();route();scrollTo(0,0);
   lastR=rId();
   if(!vtOk())return;
   if(lastR){const b=heroBox();if(b&&(fromCard||prev))b.style.viewTransitionName='hero';}
-  else if(prev){const c=$$('#view a.card').find(a=>a.getAttribute('href')==='#r-'+prev);const t=c&&c.querySelector('.th');
+  else if(prev){const c=$$('#view a.card,#view a.feat').find(a=>a.getAttribute('href')==='#r-'+prev);const t=heroSrc(c);
    if(t){const q=t.getBoundingClientRect();if(q.bottom>0&&q.top<innerHeight)t.style.viewTransitionName='hero';}}};
  if(!vtOk()){go();return;}
  const vt=document.startViewTransition(go);
- vt.finished.finally(()=>$$('#view .th').forEach(x=>x.style.viewTransitionName=''));});
+ vt.finished.finally(()=>$$('#view .th,#view .feat img').forEach(x=>x.style.viewTransitionName=''));});
 document.addEventListener('visibilitychange',async()=>{if(lock&&document.visibilityState==='visible'){try{lock=await navigator.wakeLock.request('screen');}catch(e){}}});
 fetch('recipes.json').then(r=>r.json()).then(d=>{R=d;route();}).catch(()=>{$('#view').innerHTML='<p class="pad">לא הצלחתי לטעון את המתכונים. כדאי לרענן את הדף.</p>';});
 window.EB={get R(){return R;},route,ls,toast,esc,$,$$,COUPONS};
