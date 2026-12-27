@@ -1,7 +1,7 @@
 // אסתי בר מתכונים: השרת של האתר.
 // כל נתיב שמופיע ב־routes מטופל כאן, וכל השאר מוגש מהתיקייה public.
 import { handleAi } from './ai.js';
-import { handleSite, notifyPending, newsRun } from './site.js';
+import { handleSite, notifyPending, newsRun, cleanEvents } from './site.js';
 
 const routes = {
   '/api/ai': handleAi,
@@ -33,5 +33,6 @@ export default {
     ctx.waitUntil(notifyPending(env).catch((e) => console.log('notify failed', e && e.message)));
     // email to readers who asked to hear about new recipes
     ctx.waitUntil(newsRun(env).catch((e) => console.log('news failed', e && e.message)));
+    ctx.waitUntil(cleanEvents(env).catch((e) => console.log('clean failed', e && e.message)));
   },
 };

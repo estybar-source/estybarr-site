@@ -30,6 +30,7 @@ h2{font-size:19px;margin:18px 0 8px;color:var(--deep)}
 .hb i{display:block;height:12px;border-radius:6px;background:var(--acc);min-width:2px}.hb .n{font-weight:700;color:var(--deep)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .demo{background:#fff4d6;border:1px solid #e9c46a;border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+.tb{border-collapse:collapse;width:100%;font-size:13.5px;min-width:560px}.tb th,.tb td{padding:6px 8px;border-bottom:1px solid var(--tag);text-align:right}.tb th{font-weight:700;color:var(--deep)}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--tag)}
 .list li:last-child{border:0}
@@ -68,6 +69,7 @@ label.f{display:block;margin:10px 0 4px;font-weight:700;font-size:14px;color:var
  <button type="button" data-tab="stats" aria-pressed="true">סקירה</button>
  <button type="button" data-tab="recipes">מתכונים</button>
  <button type="button" data-tab="coupons">קופונים</button>
+ <button type="button" data-tab="beh">התנהגות</button>
  <button type="button" data-tab="aff">שותפים והמלצות</button>
  <button type="button" data-tab="comments">תגובות <span id="pc"></span></button>
  <button type="button" data-tab="settings">הגדרות</button>
@@ -130,7 +132,7 @@ async function start(){
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){location.hash=b.dataset.tab;}};
 addEventListener('hashchange',()=>{if(ME&&ME.admin)go(location.hash.slice(1).split(':')[0]||'stats');});
 function go(t){TAB=t;$$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===t)));scrollTo(0,0);
- ({stats,recipes,coupons,aff,comments,settings,edit}[t]||stats)();}
+ ({stats,beh,recipes,coupons,aff,comments,settings,edit}[t]||stats)();}
 
 // ---------- overview ----------
 async function stats(days){
@@ -258,6 +260,27 @@ async function coupons(){
  main.onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!confirm('למחוק את הקופון?'))return;await api('/api/admin/coupon/delete',{id:+b.closest('.cf').dataset.id});toast('נמחק');coupons();};
 }
 
+// ---------- behaviour (visitors who agreed to cookies) ----------
+async function beh(days){
+ days=days||+(localStorage.getItem('adm_bdays')||30);
+ main.innerHTML='<p class="empty">טוען נתונים…</p>';
+ const b=await api('/api/admin/behaviour?days='+days);if(!b.ok){main.innerHTML='<p>לא הצלחתי לטעון נתונים.</p>';return;}
+ const fmt=n=>(n||0).toLocaleString('he-IL');const pc=(a,c)=>a?Math.round((c||0)/a*100)+'%':'–';
+ const mmss=s=>s?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'–';
+ const C=b.consent||{},N=b.signup||{};
+ const nm=k=>({home:'דף הבית',recipes:'רשימת המתכונים',coupons:'הקופונים',me:'האזור האישי'}[k]||title(k));
+ main.innerHTML=`<div class="row" style="justify-content:space-between"><h2>מה גולשות עושות באתר</h2><select id="bdays" style="width:auto">${[7,30,90].map(d=>`<option value="${d}" ${d===days?'selected':''}>${d} ימים</option>`).join('')}</select></div>
+ <p class="hint">כאן מופיעות רק גולשות שאישרו עוגיות: ${fmt(C.yes)} אישרו ו־${fmt(C.no)} לא אישרו בתקופה.</p>
+ <div class="kpis"><div class="kpi"><b>${fmt(b.visitors)}</b><span>גולשות</span></div><div class="kpi"><b>${fmt(b.sessions)}</b><span>ביקורים</span></div><div class="kpi"><b>${b.pages||'–'}</b><span>דפים בכל ביקור</span></div><div class="kpi"><b>${fmt(b.fresh)}</b><span>חדשות</span></div><div class="kpi"><b>${fmt(b.back)}</b><span>חזרו שוב</span></div></div>
+ <h2>מתכון־מתכון</h2><div class="card" style="overflow-x:auto">${(b.recipes||[]).length?`<table class="tb"><tr><th>מתכון</th><th>צפיות</th><th>זמן ממוצע</th><th>גללו עד הסוף</th><th>צפו בכל הסרטון</th><th>שימוש בכלים</th><th>שמירות</th></tr>${b.recipes.map(r=>`<tr><td>${esc(title(r.key))}</td><td>${fmt(r.views)}</td><td>${mmss(r.secs)}</td><td>${pc(r.views,r.ends)}</td><td>${pc(r.plays,r.vdone)}</td><td>${fmt(r.tools)}</td><td>${fmt(r.saves)}</td></tr>`).join('')}</table>`:'<p class="empty">עוד אין נתונים.</p>'}</div>
+ <h2>קופונים: ראו, העתיקו, עברו לחנות</h2><div class="card">${(b.coupons||[]).length?`<ol class="list">${b.coupons.map(c=>`<li><span class="n" dir="ltr">${esc(c.key)}</span><span class="t">${fmt(c.seen)} ראו · ${fmt(c.copied)} העתיקו (${pc(c.seen,c.copied)}) · ${fmt(c.went)} עברו לחנות (${pc(c.seen,c.went)})</span></li>`).join('')}</ol>`:'<p class="empty">עוד אין נתונים.</p>'}</div>
+ <h2>הדרך להרשמה</h2><div class="card"><ol class="list"><li><span class="n">${fmt(N.open)}</span><span class="t">פתחו את חלון ההתחברות</span></li><li><span class="n">${fmt(N.code)}</span><span class="t">ביקשו קוד · ${pc(N.open,N.code)}</span></li><li><span class="n">${fmt(N.signup)}</span><span class="t">התחברו · ${pc(N.code,N.signup)} מאלה שביקשו קוד</span></li></ol></div>
+ <h2>הדף האחרון לפני שעזבו</h2><div class="card">${(b.exits||[]).length?`<ol class="list">${b.exits.map(x=>`<li><span class="n">${fmt(x.n)}</span><span class="t">${esc(nm(x.key))}</span></li>`).join('')}</ol>`:'<p class="empty">עוד אין נתונים.</p>'}</div>
+ ${(b.tagged||[]).length?`<h2>טיפ יומי, משחק ועוד</h2><div class="card"><ol class="list">${b.tagged.map(x=>`<li><span class="n">${fmt(x.n)}</span><span class="t" dir="ltr">${esc(x.key)} · ${fmt(x.people)}</span></li>`).join('')}</ol></div>`:''}
+ <p class="hint">לא נשמרים שם, מייל או טקסט שגולשות מקלידות. כל פעולה נשמרת 90 יום, והסיכומים היומיים נשארים.</p>`;
+ $('#bdays').onchange=e=>{localStorage.setItem('adm_bdays',e.target.value);beh(+e.target.value);};
+}
+
 // ---------- affiliate + recommendations ----------
 const STATUS_HE={'Payment Completed':'שולמו, מחכות לאישור הקונה','Buyer Confirmed Receipt':'הקונה אישר קבלה, מחכות לסגירה','Completed Settlement':'סגורות לתשלום','Invalid':'בוטלו'};
 const STORE_HE={aliexpress:'אלי אקספרס',shein:'שיין',other:'אתר אחר'};
@@ -344,7 +367,9 @@ async function settings(){
  main.innerHTML=`<h2>הגדרות</h2>
  <div class="card"><div class="row" style="justify-content:space-between"><div><b>תגובות של גולשות באתר</b><p class="hint">תגובה חדשה מופיעה רק אחרי שאת מאשרת אותה.</p></div><button class="sw" id="cmsw" role="switch" aria-checked="${!!s.comments_on}" aria-label="תגובות באתר"></button></div></div>
  <div class="card"><b>כניסה עם מייל</b><p>${s.signin?'שליחת קודים מוגדרת.':'שליחת קודים עוד לא מוגדרת, אז גולשות עוד לא יכולות להתחבר.'}</p></div>
+ <div class="card"><b>Microsoft Clarity</b><p class="hint">מפות חום והקלטות גלישה, רק אצל גולשות שאישרו עוגיות. מדביקים כאן את ה־Project ID.</p><form id="clf" class="row"><input name="c" dir="ltr" placeholder="Project ID" value="${esc(s.clarity||'')}" style="flex:1"><button class="btn">שמירה</button></form></div>
  <div class="card"><b>מחוברת בתור</b> <span dir="ltr">${esc(ME.email)}</span><p class="hint"><a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></p></div>`;
+ $('#clf').onsubmit=async e=>{e.preventDefault();const x=await api('/api/admin/settings',{clarity:new FormData(e.target).get('c')});toast(x.ok?'נשמר':x.error==='bad_clarity'?'המספר לא נראה כמו Project ID':'לא הצלחתי לשמור');};
  $('#cmsw').onclick=async e=>{const sw=e.currentTarget;const on=sw.getAttribute('aria-checked')!=='true';sw.disabled=true;const x=await api('/api/admin/settings',{comments_on:on});sw.disabled=false;if(x.ok){sw.setAttribute('aria-checked',String(on));toast(on?'התגובות פתוחות באתר':'התגובות סגורות');}else toast('לא הצלחתי לשמור. כדאי לנסות שוב.');};
 }
 const _go=go;go=t=>{main.onclick=null;main.onsubmit=null;main.onchange=null;_go(t);};

@@ -74,6 +74,9 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS coupons (id INTEGER PRIMARY KEY AUTOINCREMENT, store TEXT NOT NULL, code TEXT NOT NULL, text TEXT, url TEXT, sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)`,
   `CREATE TABLE IF NOT EXISTS rl (k TEXT PRIMARY KEY, win INTEGER NOT NULL, n INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS events (ts INTEGER NOT NULL, day TEXT NOT NULL, vid TEXT NOT NULL, sid TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, val INTEGER)`,
+  `CREATE INDEX IF NOT EXISTS events_day ON events (day, kind)`,
+  `CREATE INDEX IF NOT EXISTS events_vid ON events (vid, ts)`,
   `CREATE TABLE IF NOT EXISTS news_subs (user_id INTEGER PRIMARY KEY, created_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS news_queue (id INTEGER PRIMARY KEY AUTOINCREMENT, recipe_id TEXT NOT NULL, user_id INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'wait', created_at TEXT NOT NULL, sent_at TEXT, UNIQUE (recipe_id, user_id))`,
   `CREATE TABLE IF NOT EXISTS made (user_id INTEGER NOT NULL, recipe_id TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (user_id, recipe_id))`,
@@ -386,11 +389,12 @@ export async function handleSite(request, env, ctx) {
 }
 
 async function config(env) {
-  const [comments, coupons] = await Promise.all([
+  const [comments, coupons, clarity] = await Promise.all([
     getSetting(env, 'comments_on', false),
     env.DB.prepare('SELECT store, code, text, url FROM coupons WHERE active = 1 ORDER BY sort, id').all(),
+    getSetting(env, 'clarity', null),
   ]);
-  return J({ ok: true, signin: canSend(env), comments: !!comments, coupons: coupons.results });
+  return J({ ok: true, signin: canSend(env), comments: !!comments, coupons: coupons.results, clarity: clarity || '' });
 }
 
 // Pictures: covers Esty uploads, and photos visitors attach to comments.
@@ -440,7 +444,7 @@ async function media(p, env, req) {
   });
 }
 
-const TRACK_KINDS = new Set(['visitor', 'page', 'recipe', 'video', 'search', 'fav', 'like', 'share', 'src', 'dev', 'ret', 'tool', 'nudge', 'signup_from']);
+const TRACK_KINDS = new Set(['visitor', 'page', 'recipe', 'video', 'search', 'fav', 'like', 'share', 'src', 'dev', 'ret', 'tool', 'nudge', 'signup_from', 'scroll', 'time', 'vprog', 'cp_view', 'cp_copy', 'cp_go', 'ev', 'consent']);
 // fixed lists for the anonymous counts, so nothing free-form is stored
 const TRACK_KEYS = {
   src: /^(instagram|google|facebook|whatsapp|tiktok|pinterest|email|direct|other)$/,
@@ -448,24 +452,44 @@ const TRACK_KEYS = {
   ret: /^(new|back)$/,
   tool: /^(tick|step|cook|ai|made)$/,
   nudge: /^(fav_shown|fav_click|bar_shown|bar_click|cm_click|open|code|signup)$/,
+  consent: /^(yes|no)$/,
+  ev: /^[a-z0-9_]{1,24}(:[a-z0-9_-]{1,40})?$/,
+  cp_view: /^[A-Za-z0-9_-]{2,24}$/, cp_copy: /^[A-Za-z0-9_-]{2,24}$/, cp_go: /^[A-Za-z0-9_-]{2,24}$/,
 };
+// scroll, time and video progress carry a number and belong to a recipe or a page
+const VAL_KINDS = { scroll: [25, 50, 75, 100], vprog: [25, 50, 75, 100], time: null };
+const VID_RE = /^[a-f0-9]{16,32}$/;
 async function track(req, env, ctx) {
   if (BOT_RE.test(req.headers.get('user-agent') || '')) return new Response(null, { status: 204 });
   const b = await body(req, 2000).catch(() => null);
-  const items = Array.isArray(b && b.e) ? b.e.slice(0, 5) : [];
+  const items = Array.isArray(b && b.e) ? b.e.slice(0, 10) : [];
+  // with her consent the visitor has an anonymous number (cookie), and each action is also kept one by one
+  const vid = b && VID_RE.test(b.v || '') ? b.v : null, sid = vid && VID_RE.test(b.s || '') ? b.s : null;
+  const rows = [];
   if (!(await limit(env, 'trk:' + ip(req), 300, 3600))) return new Response(null, { status: 204 });
   const ok = [];
   for (const it of items) {
     if (!Array.isArray(it) || !TRACK_KINDS.has(it[0])) continue;
     let key = clean(it[1], 60);
     if (['recipe', 'video', 'fav', 'like', 'share'].includes(it[0]) && !ID_RE.test(key)) continue;
+    if (it[0] in VAL_KINDS && !ID_RE.test(key) && !/^(home|recipes|coupons|me)$/.test(key)) continue;
+    let val = null;
+    if (it[0] in VAL_KINDS) { val = parseInt(it[2], 10); if (!isFinite(val) || val < 0) continue; if (VAL_KINDS[it[0]] && !VAL_KINDS[it[0]].includes(val)) continue; if (it[0] === 'time') val = Math.min(val, 3600); }
     if (it[0] === 'page' && !/^(home|recipes|coupons|me)$/.test(key)) continue;
     if (TRACK_KEYS[it[0]] && !TRACK_KEYS[it[0]].test(key)) continue;
     if (it[0] === 'signup_from' && !ID_RE.test(key) && !/^(home|recipes|coupons|me)$/.test(key)) continue;
     if (it[0] === 'visitor') key = '-';
     if (it[0] === 'search') key = key.toLowerCase();
     if (!key) continue;
-    ok.push(bump(env, it[0], key));
+    if (!(it[0] in VAL_KINDS) || it[0] === 'scroll' || it[0] === 'vprog') ok.push(bump(env, it[0] in VAL_KINDS ? it[0] + val : it[0], key));
+    if (it[0] === 'time') ok.push(bump(env, 'time', key, val));
+    // a tool used on a recipe is kept under that recipe, with the tool as a number
+    if (vid && sid && it[0] === 'tool') { const rid = clean(it[2], 80); rows.push(['tool', ID_RE.test(rid) ? rid : '-', ['tick', 'step', 'cook', 'ai', 'made'].indexOf(key) + 1]); }
+    else if (vid && sid && it[0] !== 'visitor') rows.push([it[0], it[0] === 'search' ? '-' : key, val]);
+  }
+  if (rows.length) {
+    const ts = Date.now(), day = ilDay();
+    ok.push(env.DB.batch(rows.map((r) => env.DB.prepare('INSERT INTO events (ts, day, vid, sid, kind, key, val) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(ts, day, vid, sid, r[0], r[1], r[2]))));
   }
   const w = Promise.all(ok);
   if (ctx && ctx.waitUntil) ctx.waitUntil(w);
@@ -677,6 +701,7 @@ async function admin(req, env, url, user) {
   const p = url.pathname.slice('/api/admin/'.length);
   const m = req.method;
   if (p === 'stats' && m === 'GET') return stats(env, url);
+  if (p === 'behaviour' && m === 'GET') return behaviour(env, url);
   if (p === 'recipes' && m === 'GET') return J({ ok: true, recipes: await getRecipes(env, url.origin, { all: true }) });
   if (p === 'recipe' && m === 'POST') return saveRecipe(req, env, url);
   if (p === 'recipe/hide' && m === 'POST') return hideRecipe(req, env, url);
@@ -700,10 +725,11 @@ async function admin(req, env, url, user) {
     const d = await draftReply(env, parseInt(b.id, 10) || 0, url.origin, true);
     return J({ ok: d.status === 'ok' || d.status === 'skip', ...d });
   }
-  if (p === 'settings' && m === 'GET') return J({ ok: true, comments_on: !!(await getSetting(env, 'comments_on', false)), signin: canSend(env) });
+  if (p === 'settings' && m === 'GET') return J({ ok: true, comments_on: !!(await getSetting(env, 'comments_on', false)), signin: canSend(env), clarity: (await getSetting(env, 'clarity', null)) || '' });
   if (p === 'settings' && m === 'POST') {
     const b = await body(req, 500);
     if (typeof b.comments_on === 'boolean') await setSetting(env, 'comments_on', b.comments_on);
+    if (typeof b.clarity === 'string') { const c = b.clarity.trim(); if (c && !/^[a-z0-9]{6,20}$/i.test(c)) return err('bad_clarity'); await setSetting(env, 'clarity', c || null); }
     return J({ ok: true });
   }
   return err('not_found', 404);
@@ -1251,4 +1277,48 @@ export async function newsRun(env, origin = 'https://estybarr.com', { anyTime = 
   }
   await setSetting(env, 'news_count', { day, dayN: dayN + sent, month, monthN: monthN + sent });
   return { sent, queued: fresh.length, stopped: stop };
+}
+
+// ---------- behaviour of visitors who agreed to cookies (dashboard) ----------
+async function behaviour(env, url) {
+  const days = Math.min(Math.max(parseInt(url.searchParams.get('days') || '30', 10) || 30, 1), 90);
+  const from = daysAgo(days - 1);
+  const q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
+  const res = await env.DB.batch([
+    // visitors, sessions, new vs returning (first seen inside or before the period)
+    q(`SELECT COUNT(DISTINCT vid) AS visitors, COUNT(DISTINCT sid) AS sessions, COUNT(*) AS events FROM events WHERE day >= ?`, from),
+    q(`SELECT SUM(CASE WHEN f >= ? THEN 1 ELSE 0 END) AS fresh, SUM(CASE WHEN f < ? THEN 1 ELSE 0 END) AS back FROM (SELECT vid, MIN(day) AS f FROM events GROUP BY vid HAVING MAX(day) >= ?)`, from, from, from),
+    q(`SELECT AVG(n) AS pages FROM (SELECT sid, COUNT(*) AS n FROM events WHERE day >= ? AND kind IN ('page','recipe') GROUP BY sid)`, from),
+    // per recipe
+    q(`SELECT key,
+        SUM(kind='recipe') AS views,
+        CAST(AVG(CASE WHEN kind='time' THEN val END) AS INTEGER) AS secs,
+        SUM(kind='scroll' AND val=100) AS ends,
+        SUM(kind='video') AS plays,
+        SUM(kind='vprog' AND val=100) AS vdone,
+        SUM(kind='tool') AS tools,
+        SUM(kind='fav') AS saves
+       FROM events WHERE day >= ? AND key NOT IN ('home','recipes','coupons','me','-') AND kind IN ('recipe','time','scroll','video','vprog','tool','fav')
+       GROUP BY key HAVING views > 0 ORDER BY views DESC LIMIT 40`, from),
+    // coupon path: seen -> copied -> went to the store (by visitors)
+    q(`SELECT key, COUNT(DISTINCT CASE WHEN kind='cp_view' THEN vid END) AS seen, COUNT(DISTINCT CASE WHEN kind='cp_copy' THEN vid END) AS copied, COUNT(DISTINCT CASE WHEN kind='cp_go' THEN vid END) AS went FROM events WHERE day >= ? AND kind IN ('cp_view','cp_copy','cp_go') GROUP BY key ORDER BY seen DESC`, from),
+    // sign-up path, by visitors
+    q(`SELECT key, COUNT(DISTINCT vid) AS n FROM events WHERE day >= ? AND kind = 'nudge' GROUP BY key`, from),
+    // where people leave: last page of each session
+    q(`SELECT key, COUNT(*) AS n FROM (SELECT sid, key, MAX(ts) FROM events WHERE day >= ? AND kind IN ('page','recipe') GROUP BY sid) GROUP BY key ORDER BY n DESC LIMIT 10`, from),
+    // anything tagged on the page (daily tip, game and so on)
+    q(`SELECT key, COUNT(*) AS n, COUNT(DISTINCT vid) AS people FROM events WHERE day >= ? AND kind = 'ev' GROUP BY key ORDER BY n DESC LIMIT 20`, from),
+    q(`SELECT key, SUM(n) AS n FROM hits WHERE day >= ? AND kind = 'consent' GROUP BY key`, from),
+  ]);
+  const one = (i) => res[i].results[0] || {};
+  return J({ ok: true, days, ...one(0), ...one(1), pages: Math.round((one(2).pages || 0) * 10) / 10,
+    recipes: res[3].results, coupons: res[4].results, signup: Object.fromEntries(res[5].results.map((r) => [r.key, r.n])),
+    exits: res[6].results, tagged: res[7].results, consent: Object.fromEntries(res[8].results.map((r) => [r.key, r.n])) });
+}
+// keep single actions 90 days; the daily totals in hits stay
+export async function cleanEvents(env) {
+  if (!env.DB) return;
+  await ready(env);
+  if (new Date().getUTCHours() !== 1) return; // once a day
+  await env.DB.prepare('DELETE FROM events WHERE day < ?').bind(daysAgo(90)).run();
 }
