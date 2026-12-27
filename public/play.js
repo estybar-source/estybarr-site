@@ -101,7 +101,7 @@
     if ($('#ptsB')) return;
     const me = $('header a[href="#me"]'); if (!me) return;
     const w = document.createElement('div'); w.className = 'hdr-r';
-    w.innerHTML = '<button type="button" class="ptsb" id="ptsB" aria-label="הנקודות שלי"><span aria-hidden="true">⭐</span><b id="ptsN">0</b></button>';
+    w.innerHTML = '<button type="button" class="ptsb" id="ptsB" aria-label="הנקודות שלי"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#B5714F" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg><b id="ptsN">0</b></button>';
     me.replaceWith(w); w.append(me);
   };
   const paint = () => {
@@ -122,9 +122,9 @@
   const cardHTML = () => {
     const s = G(), L = LEVELS[lvl()], nx = LEVELS[lvl() + 1];
     const pct = nx ? Math.round(((P.pts - L[0]) / (nx[0] - L[0])) * 100) : 100;
-    return `<div class="pc"><div class="pch"><span class="pclv">${L[2]}</span><div><b>${esc(L[1])}</b><span>${P.pts} נקודות${nx ? ' · עוד ' + (nx[0] - P.pts) + ' ל' + esc(nx[1]) : ''}</span></div><span class="pcst" title="רצף ימים">🔥 ${P.streak || 1}</span></div>
+    return `<div class="pc"><div class="pch"><div><b>${esc(L[1])}</b><span>${P.pts} נקודות${nx ? ' · עוד ' + (nx[0] - P.pts) + ' ל' + esc(nx[1]) : ''}</span></div><span class="pcst" title="רצף ימים"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.3-4.8.3 1.6 1 2.6 2 3.1C11 9 11.2 6 12 3z"/></svg> ${P.streak || 1}</span></div>
       <div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="התקדמות לרמה הבאה"><i style="width:${pct}%"></i></div>
-      <button type="button" class="pgame" id="gOpen"><span class="pgq" aria-hidden="true">🧩</span><span><b>נחשי את המתכון של היום</b><small>${s.done ? (s.win ? 'פתרת היום! חידה חדשה מחר' : 'החידה של היום נגמרה. חדשה מחר') : 'רמז אחרי רמז, עד 5 ניחושים. עד 45 נקודות'}</small></span></button>
+      <button type="button" class="pgame" id="gOpen"><span class="pgq" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.3-4.3"/><path d="M9.5 9.2a1.7 1.7 0 1 1 2.3 1.6c-.5.2-.8.6-.8 1.1v.4M11 14.3v.1"/></svg></span><span><b>נחשי את המתכון של היום</b><small>${s.done ? (s.win ? 'פתרת היום! חידה חדשה מחר' : 'החידה של היום נגמרה. חדשה מחר') : 'רמז אחרי רמז, עד 5 ניחושים. עד 45 נקודות'}</small></span></button>
       <button type="button" class="pmore" id="pOpen">התגים והנקודות שלי</button></div>`;
   };
 
