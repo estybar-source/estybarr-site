@@ -443,7 +443,7 @@ const card=r=>`<a class="card${favs().includes(r.id)?' isfav':''}" href="#r-${es
 const chips=(list,cur,attr)=>`<div class="chips" role="group">${list.map(c=>`<button class="chip" type="button" data-${attr}="${esc(c)}" aria-pressed="${c===cur}">${esc(c)}</button>`).join('')}</div>`;
 const match=r=>{const t=q.trim();return(!t||(r.title+' '+r.intro+' '+r.groups.map(g=>g.items.join(' ')).join(' ')+' '+r.cat+' '+r.tags.join(' ')).includes(t))&&(kf==='הכול'||r.kosher===kf)&&(cf==='הכול'||r.cat===cf||r.tags.includes(cf));};
 const COUPONS=[
- {s:'חנות לדוגמה',c:'ESTI10',t:'כאן יופיע הסבר קצר על המוצר ועל ההנחה.',demo:1},
+ {s:'Kenwood Cooking Chef',c:'ESTI10',t:'כאן יופיע הסבר קצר על המוצר ועל ההנחה.',img:'img/coupons/cooking-chef.png',demo:1},
  {s:'מותג לדוגמה',c:'ESTIBAR',t:'כאן יופיע הסבר קצר על המוצר ועל ההנחה.',demo:1},
  {s:'אתר לדוגמה',c:'ESTI15',t:'כאן יופיע הסבר קצר על המוצר ועל ההנחה.',demo:1}];
 // תמונת מוצר שמרחפת ליד הקופון: c.img = קובץ PNG שקוף מאסתי (img/coupons/...). בקופון לדוגמה מוצג מקום לתמונה.
