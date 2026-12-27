@@ -100,9 +100,9 @@
   const openSheet = () => { hit('nudge', 'open'); hideBar(); renderSheet(); sheet.showModal ? sheet.showModal() : null; };
   function renderSheet(msg) {
     const step = S.step;
-    sheet.innerHTML = `<h3 id="shT">כניסה עם מייל</h3>
+    sheet.innerHTML = `<h3 id="shT">התחברות לאתר</h3>
       ${step === 'email'
-        ? `<p>כותבים מייל ומקבלים קוד של 6 ספרות, בלי סיסמה. כך המועדפים, הלייקים, התגובות והמתכונים שהכנת נשמרים בכל מכשיר.</p>
+        ? `<p>רוצה לחזור אל המתכונים שאהבת שוב ושוב? התחברי לאתר תוך 3 שניות.</p>
            <form id="sf"><input type="email" required placeholder="name@example.com" aria-label="כתובת מייל" autocomplete="email" value="${esc(S.email)}"><button class="btn pri" type="submit">שליחת קוד</button></form>`
         : `<p>שלחנו קוד ל־<b dir="ltr">${esc(S.email)}</b>. כדאי לבדוק גם בקידומי מכירות ובספאם.</p>${DEMO ? '<p class="sfmsg">תצוגה מקדימה: לא נשלח מייל. אפשר לכתוב 123456.</p>' : ''}
            <form id="sf"><input inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="123456" aria-label="הקוד מהמייל" dir="ltr"><button class="btn pri" type="submit">כניסה</button></form>
@@ -141,7 +141,7 @@
       const m = DEMO ? { user: { email: S.email, name: '', admin: false, favs: ls.get('eb_fav', []), likes: ls.get('eb_like', []), made: ls.get('eb_made', []), comments: 0 } }
         : await post('/api/me/sync', { favs: ls.get('eb_fav', []), likes: ls.get('eb_like', []), made: ls.get('eb_made', []) });
       setMe(m.user);
-      toast('נכנסת בהצלחה. המתכונים שלך נשמרים עכשיו בכל מכשיר.');
+      toast('איזה כיף שהתחברת! המתכונים שאהבת מחכים לך באזור האישי.');
       route();
     }
   }, true);
@@ -295,8 +295,8 @@
     mark('fav'); hit('nudge', 'fav_shown');
     hideBar();
     const d = document.createElement('div');
-    d.id = 'ebFav'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'נשמר בטלפון הזה');
-    d.innerHTML = `<p><b>נשמר בטלפון הזה</b><span>רוצה שהמתכונים שאהבת יחכו לך גם במחשב ובטלפון חדש? נכנסים עם קוד במייל, בלי סיסמה.</span></p><div class="row"><button type="button" class="btn pri" id="ebFavGo">לשמור בכל מכשיר</button><button type="button" class="btn sec" id="ebFavX">לא עכשיו</button></div>`;
+    d.id = 'ebFav'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'התחברות לאתר');
+    d.innerHTML = `<p><b>כדי להוסיף מתכונים לאזור האישי ולמצוא אותם בקלות, התחברי לאתר</b></p><div class="row"><button type="button" class="btn pri" id="ebFavGo">התחברי לאתר</button><button type="button" class="btn sec" id="ebFavX">לא עכשיו</button></div>`;
     document.body.appendChild(d);
     requestAnimationFrame(() => d.classList.add('on'));
   }
@@ -362,7 +362,7 @@
         const set = $('.set');
         if (set && !$('#ebDel')) set.insertAdjacentHTML('beforeend', '<div class="row"><span>מחיקת החשבון מהאתר</span><button class="mini" type="button" id="ebDel">מחיקה</button></div>');
       } else if (j && S.cfg.signin) {
-        const p = j.querySelector('p'); if (p) p.innerHTML = '<b>המתכונים שלך, בכל מכשיר.</b> נכנסים עם קוד במייל, בלי סיסמה, והמועדפים, המתכונים שהכנת והתגובות נשמרים גם בטלפון חדש.';
+        const p = j.querySelector('p'); if (p) p.textContent = 'רוצה שהמתכונים שאהבת יחכו לך בכל מכשיר? התחברי לאתר.'; const jb = j.querySelector('[data-sign]'); if (jb) jb.textContent = 'התחברי לאתר';
       }
     }
     // comments on a recipe
@@ -371,7 +371,7 @@
     if (id && box && S.cfg.comments && S.cfg.signin) {
       const soon = box.querySelector('.soonc');
       if (soon) soon.textContent = S.me ? 'התגובה תופיע אחרי שאסתי תאשר אותה.' : 'כדי לפרסם מתחברים עם קוד במייל.';
-      if (!S.me && !$('#ebAsk')) { const f = $('#cmp'); if (f) f.insertAdjacentHTML('afterbegin', '<button type="button" class="btn pri" id="ebAsk">התחברי כדי לשאול את אסתי</button>'); }
+      if (!S.me && !$('#ebAsk')) { const f = $('#cmp'); if (f) f.insertAdjacentHTML('afterbegin', '<button type="button" class="btn pri" id="ebAsk">התחברי לאתר כדי להגיב. נשמח לשמוע איך יצא לך</button>'); }
       if (CM.parent && !$('#cmTo')) setParent(null);
       const row = box.querySelector('.cmrow');
       if (row && S.me && !$('#cmN')) row.insertAdjacentHTML('afterbegin', `<input id="cmN" maxlength="40" placeholder="השם שיופיע" aria-label="השם שיופיע ליד התגובה" value="${esc(S.me.name || '')}">`);
