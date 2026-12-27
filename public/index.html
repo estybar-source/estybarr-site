@@ -447,7 +447,10 @@ const COUPONS=[
  {s:'Food Appeal',c:'ESTIBAR',t:'כאן יופיע הסבר קצר על המוצר ועל ההנחה.',img:'img/coupons/food-appeal.png',demo:1},
  {s:'אתר לדוגמה',c:'ESTI15',t:'כאן יופיע הסבר קצר על המוצר ועל ההנחה.',demo:1}];
 // תמונת מוצר שמרחפת ליד הקופון: c.img = קובץ PNG שקוף מאסתי (img/coupons/...). בקופון לדוגמה מוצג מקום לתמונה.
-const cpIm=c=>c.img?`<span class="cpim" aria-hidden="true"><img src="${esc(c.img)}" alt="" loading="lazy"></span>`:(c.demo?`<span class="cpim ph" aria-hidden="true"><svg viewBox="0 0 64 64" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="44" height="36" rx="8"/><circle cx="24" cy="28" r="5"/><path d="M12 46l13-12 9 8 8-6 10 9"/></svg><small>תמונת המוצר</small></span>`:'');
+// תמונה לפי שם החנות, לקופונים שמגיעים מלוח הניהול
+const CP_IMG=[[/food\s*appeal|פוד\s*אפיל/i,'img/coupons/food-appeal.png'],[/cooking\s*chef|קוקינג\s*שף|kenwood|קנווד/i,'img/coupons/cooking-chef.png']];
+const cpImg=c=>c.img||((CP_IMG.find(([m])=>m.test(c.s||''))||[])[1]||'');
+const cpIm=c=>cpImg(c)?`<span class="cpim" aria-hidden="true"><img src="${esc(cpImg(c))}" alt="" loading="lazy"></span>`:(c.demo?`<span class="cpim ph" aria-hidden="true"><svg viewBox="0 0 64 64" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="44" height="36" rx="8"/><circle cx="24" cy="28" r="5"/><path d="M12 46l13-12 9 8 8-6 10 9"/></svg><small>תמונת המוצר</small></span>`:'');
 const cpHTML=(list)=>`<div class="cps">${list.map(c=>`<div class="cp${cpIm(c)?' hasim':''}">${cpIm(c)}<div class="top"><b>${esc(c.s)}</b><span class="k cat">דוגמה</span></div><p>${esc(c.t)}</p><div class="code"><span>${esc(c.c)}</span><button class="mini cpy" type="button" data-c="${esc(c.c)}">${IC.copy}העתקה</button></div></div>`).join('')}</div>`;
 
 const rc=r=>`<a class="rc" href="#r-${esc(r.id)}"><span class="th">${IMG(r,'',1)}${kb(r.kosher)}</span><b>${esc(r.title)}</b></a>`;
