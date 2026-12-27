@@ -3,21 +3,22 @@
 const X='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const CL=typeof IC!=='undefined'&&IC.clock?IC.clock:'';
 const PL=typeof IC!=='undefined'&&IC.play?IC.play:'';
-const STOP=new Set('גרם מל מ״ל מ"ל ליטר כוס כוסות כף כפות כפית כפיות חבילה חבילת חבילות קורט חופן קילו ק״ג יחידות יחידה של עם או לפי הטעם טרי טרייה טריים קצוץ קצוצה קצוצים חתוך חתוכה חתוכים גדול גדולה גדולים קטן קטנה קטנים בטעם נוסף נוספת נוספים חצי רבע שליש מומס מומסת בערך במידת הצורך אבקת לפידור לקישוט להגשה מכל צד לשמירה כמה אפשר בנוסף שלם שלמה'.split(' '));
+const STOP=new Set('גרם מל מ״ל מ"ל ליטר כוס כוסות כף כפות כפית כפיות חבילה חבילת חבילות קורט חופן קילו ק״ג יחידות יחידה של עם או לפי הטעם טרי טרייה טריים קצוץ קצוצה קצוצים חתוך חתוכה חתוכים גדול גדולה גדולים קטן קטנה קטנים בטעם נוסף נוספת נוספים חצי רבע שליש מומס מומסת בערך במידת הצורך אבקת לפידור לקישוט להגשה מכל צד לשמירה כמה אפשר בנוסף שלם שלמה טרה פרוסות פרוסה קוביות קוביית ראש עלים מופרד מופרדים ללא הליבה רגילים רגיל מיני דקות דקה דק דקים רצועות מקולף קלוף איכותי איכותית'.split(' '));
 const norm=t=>String(t||'').replace(/[^\u0590-\u05FFa-zA-Z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 const strip=w=>w.length>4&&/^[והבלמשכ]/.test(w)?w.slice(1):w;
 const words=t=>norm(t).split(' ').filter(w=>w.length>=3&&!/^\d/.test(w)&&!STOP.has(w));
-const needs=(r,step)=>{const st=' '+norm(step)+' ';const out=[];
- r.groups.forEach(g=>g.items.forEach(it=>{const ws=words(it).map(strip).filter(w=>w.length>=3&&!STOP.has(w));
-  if(ws.some(w=>st.includes(w))&&!out.includes(it))out.push(it);}));return out.slice(0,6);};
+const needs=(r,step)=>{const st=' '+norm(step)+' ';const out=[];const has=w=>st.includes(w);
+ r.groups.forEach(g=>g.items.forEach(it=>{const ws=words(it).map(strip).filter(w=>w.length>=3&&!STOP.has(w)).slice(0,3);if(!ws.length)return;
+  const ok=ws.length<=2?ws.some(has):(has(ws[0])&&(ws[0].length>=5||has(ws[1])||has(ws[2])));
+  if(ok&&!out.includes(it))out.push(it);}));return out.slice(0,6);};
 const W={'דקה':60,'דקות':60,"דק'":60,'דק׳':60,'שעה':3600,'שעות':3600,'שנייה':1,'שניות':1};
 const times=t=>{t=String(t||'');const out=[];const add=(s,l)=>{if(s>0&&!out.some(x=>x.s===s))out.push({s,l});};
  const re=/(\d+(?:[.,]\d+)?)\s*(?:[-–]\s*(\d+(?:[.,]\d+)?)\s*)?(דקות|דקה|דק['׳]|שעות|שעה|שניות|שנייה)/g;let m;
  while((m=re.exec(t))){const a=parseFloat(m[1].replace(',','.'));add(Math.round(a*W[m[3]]),m[0].replace(/\s+/g,' '));}
- [[/שעה וחצי/,5400],[/שעתיים/,7200],[/חצי שעה/,1800],[/רבע שעה/,900],[/(^|[^\d\s])\s*(?:כ|ל|ב)?דקה(?![\u0590-\u05FF])/,60]].forEach(([r,s])=>{const x=t.match(r);if(x)add(s,x[0].replace(/^[^\u0590-\u05FF]+/,'').trim());});
+ [[/שעה וחצי/,5400],[/שעתיים/,7200],[/חצי שעה/,1800],[/רבע שעה/,900],[/(?:^|\s)כחצי דקה/,30],[/(?:^|\s)(?:כ|ל)דקה(?![\u0590-\u05FF])|עוד דקה(?![\u0590-\u05FF])|דקה אחת/,60]].forEach(([r,s])=>{const x=t.match(r);if(x)add(s,x[0].replace(/^[^\u0590-\u05FF]+/,'').trim());});
  return out.slice(0,2);};
 const fmt=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0');};
-const dur=s=>s>=3600?(s%3600?Math.floor(s/3600)+' שע׳ '+Math.round(s%3600/60)+' דק׳':(s/3600===1?'שעה':s/3600+' שעות')):(s>=60?Math.round(s/60)+' דקות':s+' שניות');
+const dur=s=>s>=3600?(s%3600?Math.floor(s/3600)+' שע׳ '+Math.round(s%3600/60)+' דק׳':(s/3600===1?'שעה':s/3600+' שעות')):(s===60?'דקה':s>=60?Math.round(s/60)+' דקות':s+' שניות');
 
 let cur=null,idx=0,vHome=null,vBox=null;
 const T=[];let tick=null,actx=null;
