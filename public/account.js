@@ -284,8 +284,8 @@
     if (S.me || $('#ebBar') || (sheet.open)) return;
     mark('bar'); hit('nudge', 'bar_shown');
     const b = document.createElement('div');
-    b.id = 'ebBar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'שמירת המתכונים');
-    b.innerHTML = `<p><b>שמרי את המתכונים שאהבת</b><span>ותמצאי אותם בכל מכשיר. כניסה עם קוד במייל, בלי סיסמה.</span></p><button type="button" class="btn pri" id="ebBarGo">כניסה</button><button type="button" class="ebx" id="ebBarX" aria-label="סגירה">×</button>`;
+    b.id = 'ebBar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'התראה על מתכונים חדשים');
+    b.innerHTML = `<p><b>רוצה לקבל התראה על כל מתכון חדש שעולה? התחברי לאתר</b></p><button type="button" class="btn pri" id="ebBarGo">התחברי לאתר</button><button type="button" class="ebx" id="ebBarX" aria-label="סגירה">×</button>`;
     document.body.appendChild(b);
     requestAnimationFrame(() => b.classList.add('on'));
   }
