@@ -444,7 +444,7 @@ const chips=(list,cur,attr)=>`<div class="chips" role="group">${list.map(c=>`<bu
 const match=r=>{const t=q.trim();return(!t||(r.title+' '+r.intro+' '+r.groups.map(g=>g.items.join(' ')).join(' ')+' '+r.cat+' '+r.tags.join(' ')).includes(t))&&(kf==='הכול'||r.kosher===kf)&&(cf==='הכול'||r.cat===cf||r.tags.includes(cf));};
 const COUPONS=[
  {s:'Kenwood Cooking Chef',c:'ESTI10',t:'כאן יופיע הסבר קצר על המוצר ועל ההנחה.',img:'img/coupons/cooking-chef.png',demo:1},
- {s:'מותג לדוגמה',c:'ESTIBAR',t:'כאן יופיע הסבר קצר על המוצר ועל ההנחה.',demo:1},
+ {s:'Food Appeal',c:'ESTIBAR',t:'כאן יופיע הסבר קצר על המוצר ועל ההנחה.',img:'img/coupons/food-appeal.png',demo:1},
  {s:'אתר לדוגמה',c:'ESTI15',t:'כאן יופיע הסבר קצר על המוצר ועל ההנחה.',demo:1}];
 // תמונת מוצר שמרחפת ליד הקופון: c.img = קובץ PNG שקוף מאסתי (img/coupons/...). בקופון לדוגמה מוצג מקום לתמונה.
 const cpIm=c=>c.img?`<span class="cpim" aria-hidden="true"><img src="${esc(c.img)}" alt="" loading="lazy"></span>`:(c.demo?`<span class="cpim ph" aria-hidden="true"><svg viewBox="0 0 64 64" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="44" height="36" rx="8"/><circle cx="24" cy="28" r="5"/><path d="M12 46l13-12 9 8 8-6 10 9"/></svg><small>תמונת המוצר</small></span>`:'');
