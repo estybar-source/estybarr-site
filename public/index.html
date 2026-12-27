@@ -312,15 +312,15 @@ dialog.aid[open]{display:flex}
 .vch{position:relative;background:linear-gradient(160deg,#FFFDFB 0%,#FBF3EC 100%);border:1px solid rgba(196,122,87,.28);border-radius:28px;padding:22px 22px 18px;gap:6px;box-shadow:0 1px 2px rgba(63,34,40,.06),0 8px 18px -6px rgba(63,34,40,.14),0 26px 40px -20px rgba(63,34,40,.22)}
 .vch::before{content:"";position:absolute;inset:7px;border:1px solid rgba(196,122,87,.18);border-radius:22px;pointer-events:none}
 .vch::after{content:"";position:absolute;top:0;inset-inline:28px;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,transparent,#D9A47F 18%,#B5714F 50%,#D9A47F 82%,transparent)}
-.vch.hasim{padding-inline-end:132px}
+.vch.hasim{padding-inline-end:132px}.vch.hasim .vperf{margin-inline-end:-132px}
 .vch .cpim{top:-34px;inset-inline-end:14px;width:118px;height:118px}
 .vtop{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.vbr{font-size:12.5px!important;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
+.vbr{font-size:14px!important;font-weight:700;letter-spacing:.03em;color:var(--acc)}.vbr.lat{font-size:12.5px!important;letter-spacing:.2em;text-transform:uppercase}
 .vhero{display:flex;align-items:baseline;gap:2px;color:var(--deep);line-height:1;margin:6px 0 2px;direction:ltr;justify-content:flex-end}
 .vhero .vn{font:800 48px/1 Heebo,sans-serif;letter-spacing:-.02em}
 .vhero .vu{font:700 24px/1 Heebo,sans-serif;color:var(--acc)}
 .vtx{font-size:15px!important;opacity:.8!important;line-height:1.45}
-.vperf{position:relative;height:1px;margin:12px -22px 12px;border-top:2px dotted rgba(196,122,87,.45)}
+.vperf{position:relative;height:1px;margin:12px -22px;border-top:2px dotted rgba(196,122,87,.45)}
 .vperf::before,.vperf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px rgba(196,122,87,.28)}
 .vperf::before{inset-inline-start:-12px}.vperf::after{inset-inline-end:-12px}
 .vch .code{border:1.5px dashed rgba(196,122,87,.7);background:#fff;border-radius:14px;padding:6px;padding-inline-start:16px}
@@ -476,7 +476,7 @@ const cpImg=c=>c.img||((CP_IMG.find(([m])=>m.test(c.s||''))||[])[1]||'');
 const cpIm=c=>cpImg(c)?`<span class="cpim" aria-hidden="true"><img src="${esc(cpImg(c))}" alt="" loading="lazy"></span>`:(c.demo?`<span class="cpim ph" aria-hidden="true"><svg viewBox="0 0 64 64" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="44" height="36" rx="8"/><circle cx="24" cy="28" r="5"/><path d="M12 46l13-12 9 8 8-6 10 9"/></svg><small>תמונת המוצר</small></span>`:'');
 // מספר ההנחה הגדול נלקח מהטקסט של הקופון עצמו (20%, 1000 שקלים וכו׳)
 const cpHero=t=>{const m=(t||'').match(/(\d[\d,]*)\s*(%|₪|ש["״]ח|שקלים|שקל)/);if(!m)return '';const n=m[1];return /%/.test(m[2])?`<span class="vn">${esc(n)}</span><span class="vu">%</span>`:`<span class="vu">₪</span><span class="vn">${esc(Number(n.replace(/,/g,'')).toLocaleString('he-IL'))}</span>`;};
-const cpHTML=(list)=>`<div class="cps vchs">${list.map(c=>{const h=cpHero(c.t),im=cpIm(c);return `<div class="cp vch${im?' hasim':''}">${im}<div class="vtop"><b class="vbr">${esc(c.s)}</b><span class="k cat">דוגמה</span></div>${h?`<div class="vhero" aria-hidden="true">${h}</div>`:''}<p class="vtx">${esc(c.t)}</p><div class="vperf" aria-hidden="true"></div><div class="code"><span>${esc(c.c)}</span><button class="mini cpy" type="button" data-c="${esc(c.c)}">${IC.copy}העתקה</button></div></div>`;}).join('')}</div>`;
+const cpHTML=(list)=>`<div class="cps vchs">${list.map(c=>{const h=cpHero(c.t),im=cpIm(c);return `<div class="cp vch${im?' hasim':''}">${im}<div class="vtop"><b class="vbr${/[A-Za-z]/.test(c.s||'')?' lat':''}">${esc(c.s)}</b><span class="k cat">דוגמה</span></div>${h?`<div class="vhero" aria-hidden="true">${h}</div>`:''}<p class="vtx">${esc(c.t)}</p><div class="vperf" aria-hidden="true"></div><div class="code"><span>${esc(c.c)}</span><button class="mini cpy" type="button" data-c="${esc(c.c)}">${IC.copy}העתקה</button></div></div>`;}).join('')}</div>`;
 
 const rc=r=>`<a class="rc" href="#r-${esc(r.id)}"><span class="th">${IMG(r,'',1)}${kb(r.kosher)}</span><b>${esc(r.title)}</b></a>`;
 // ההמלצות של אסתי: נטענות מלוח הניהול (/api/recommendations). כל עוד אין המלצות מוצגות דוגמאות מסומנות.
