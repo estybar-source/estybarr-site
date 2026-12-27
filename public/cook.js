@@ -1,8 +1,9 @@
 /* מצב בישול צעד אחר צעד: צעד אחד במסך, טיימרים מתוך הטקסט, קפיצה לרגע בסרטון */
 (()=>{
+const E=window.EB;if(!E)return;const esc=E.esc,toast=E.toast,IC=E.IC;
 const X='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-const CL=typeof IC!=='undefined'&&IC.clock?IC.clock:'';
-const PL=typeof IC!=='undefined'&&IC.play?IC.play:'';
+const CL=IC&&IC.clock?IC.clock:'';
+const PL=IC&&IC.play?IC.play:'';
 const STOP=new Set('גרם מל מ״ל מ"ל ליטר כוס כוסות כף כפות כפית כפיות חבילה חבילת חבילות קורט חופן קילו ק״ג יחידות יחידה של עם או לפי הטעם טרי טרייה טריים קצוץ קצוצה קצוצים חתוך חתוכה חתוכים גדול גדולה גדולים קטן קטנה קטנים בטעם נוסף נוספת נוספים חצי רבע שליש מומס מומסת בערך במידת הצורך אבקת לפידור לקישוט להגשה מכל צד לשמירה כמה אפשר בנוסף שלם שלמה טרה פרוסות פרוסה קוביות קוביית ראש עלים מופרד מופרדים ללא הליבה רגילים רגיל מיני דקות דקה דק דקים רצועות מקולף קלוף איכותי איכותית'.split(' '));
 const norm=t=>String(t||'').replace(/[^\u0590-\u05FFa-zA-Z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 const strip=w=>w.length>4&&/^[והבלמשכ]/.test(w)?w.slice(1):w;
@@ -54,7 +55,7 @@ const draw=dir=>{const L=list(cur);const n=L.length;const done=idx>=n;
  drawT();};
 const go=d=>{const n=list(cur).length;const j=Math.min(Math.max(idx+d,0),n);if(j===idx)return;idx=j;draw(d);};
 
-const open=()=>{const r=R.find(x=>'r-'+x.id===location.hash.slice(1));if(!r)return;
+const open=()=>{const r=E.R.find(x=>'r-'+x.id===location.hash.slice(1));if(!r)return;
  if(!cur||cur.id!==r.id){idx=0;}cur=r;
  dlg.innerHTML=`<div class="ckh"><button class="circ" type="button" data-ck="close" aria-label="יציאה ממצב בישול">${X}</button><div class="t"><b>${esc(r.title)}</b><span></span></div></div>
  <div class="ckbar" aria-hidden="true"><i></i></div><div class="cktm" aria-live="polite"></div><div class="ckvid" hidden></div>
@@ -78,7 +79,7 @@ dlg.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches
 dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(1);else if(e.key==='ArrowRight')go(-1);});
 
 const inject=()=>{const c=document.querySelector('#view .cook');if(!c||document.getElementById('ckGo'))return;
- const r=R.find(x=>'r-'+x.id===location.hash.slice(1));if(!r||!list(r).length)return;
+ const r=E.R.find(x=>'r-'+x.id===location.hash.slice(1));if(!r||!list(r).length)return;
  const b=document.createElement('button');b.type='button';b.id='ckGo';b.className='btn pri ckgo';
  b.innerHTML=`${PL}מצב בישול צעד אחר צעד`;b.addEventListener('click',open);c.after(b);};
 new MutationObserver(inject).observe(document.getElementById('view'),{childList:true});

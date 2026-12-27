@@ -292,6 +292,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000);};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 let R=[],q='',kf='הכול',cf='הכול',lock=null;
+window.EB={get R(){return R;},esc,toast,IC};
 const favs=()=>ls.get('eb_fav',[]),likes=()=>ls.get('eb_like',[]);
 const tog=(k,id)=>{const a=ls.get(k,[]);const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);ls.set(k,a);return i<0;};
 const logo=$('.logo');const runL=()=>{logo.classList.remove('run');void logo.getBoundingClientRect();logo.classList.add('run');};
