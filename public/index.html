@@ -292,7 +292,6 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000);};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 let R=[],q='',kf='הכול',cf='הכול',lock=null;
-window.EB={get R(){return R;},esc,toast,IC};
 const favs=()=>ls.get('eb_fav',[]),likes=()=>ls.get('eb_like',[]);
 const tog=(k,id)=>{const a=ls.get(k,[]);const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);ls.set(k,a);return i<0;};
 const logo=$('.logo');const runL=()=>{logo.classList.remove('run');void logo.getBoundingClientRect();logo.classList.add('run');};
@@ -472,7 +471,7 @@ addEventListener('hashchange',()=>{
  vt.finished.finally(()=>$$('#view .th,#view .feat img').forEach(x=>x.style.viewTransitionName=''));});
 document.addEventListener('visibilitychange',async()=>{if(lock&&document.visibilityState==='visible'){try{lock=await navigator.wakeLock.request('screen');}catch(e){}}});
 fetch('recipes.json').then(r=>r.json()).then(d=>{R=d;route();}).catch(()=>{$('#view').innerHTML='<p class="pad">לא הצלחתי לטעון את המתכונים. כדאי לרענן את הדף.</p>';});
-window.EB={get R(){return R;},route,ls,toast,esc,$,$$,COUPONS};
+window.EB={get R(){return R;},route,ls,toast,esc,$,$$,COUPONS,IC};
 }
 </script>
 <script src="account.js"></script>
