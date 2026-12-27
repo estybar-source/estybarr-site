@@ -241,6 +241,7 @@ footer{text-align:center;font-size:13px;opacity:.65;padding:6px 18px 20px}
 @media(prefers-reduced-motion:reduce){.logo.run *{animation:none!important}.sw::after{transition:none}}
 
 /* smooth transitions (view transitions) */
+html.vtslow::view-transition-group(*),html.vtslow::view-transition-old(*),html.vtslow::view-transition-new(*){animation-duration:5s!important}
 @media (prefers-reduced-motion:no-preference){
 header{view-transition-name:hdr}nav{view-transition-name:nav}
 ::view-transition-group(hdr),::view-transition-group(nav){animation:none}
@@ -448,6 +449,7 @@ $('#ai').addEventListener('click',e=>{if(e.target.id==='ai')aiClose();});
 $('#aiQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiSend();}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.target.close();});
 $('#backB').addEventListener('click',()=>{history.length>1?history.back():location.hash='recipes';});
+if(/[?&]vtslow\b/.test(location.search))document.documentElement.classList.add('vtslow');
 const vtOk=()=>!!document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const heroSrc=a=>a&&(a.querySelector('.th')||a.querySelector('img'));
 const heroClear=()=>$$('.th,.feat img,.vid,.media').forEach(x=>x.style.viewTransitionName='');
