@@ -26,6 +26,10 @@ h2{font-size:19px;margin:18px 0 8px;color:var(--deep)}
 .bars div{flex:1;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px;position:relative}
 .bars div:hover::after{content:attr(data-t);position:absolute;bottom:100%;right:50%;transform:translateX(50%);background:var(--deep);color:#fff;font-size:12px;padding:2px 6px;border-radius:6px;white-space:nowrap}
 .axis{display:flex;justify-content:space-between;font-size:12px;opacity:.6}
+.hb{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:14px}
+.hb i{display:block;height:12px;border-radius:6px;background:var(--acc);min-width:2px}.hb .n{font-weight:700;color:var(--deep)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.demo{background:#fff4d6;border:1px solid #e9c46a;border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:14px}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--tag)}
 .list li:last-child{border:0}
@@ -74,7 +78,25 @@ label.f{display:block;margin:10px 0 4px;font-weight:700;font-size:14px;color:var
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600);};
-const api=async(u,d,opt={})=>{const r=await fetch(u,d===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'content-type':opt.type||'application/json'},body:opt.type?d:JSON.stringify(d)});let j={};try{j=await r.json();}catch(e){}j.status=r.status;return j;};
+let api=async(u,d,opt={})=>{const r=await fetch(u,d===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'content-type':opt.type||'application/json'},body:opt.type?d:JSON.stringify(d)});let j={};try{j=await r.json();}catch(e){}j.status=r.status;return j;};
+const DEMO=/\.workers\.dev$/.test(location.hostname)&&/[?&]demo=1/.test(location.search);
+if(DEMO){const real=api;const R2=(n)=>Math.round(Math.random()*n);
+ const fake=async(u)=>{
+  if(u==='/api/me')return{ok:true,user:{email:'demo@estybarr.com',admin:true}};
+  if(u==='/api/admin/recipes'){const j=await fetch('/recipes.json').then(r=>r.json()).catch(()=>[]);return{ok:true,recipes:(Array.isArray(j)?j:j.recipes||[])};}
+  if(u.startsWith('/api/admin/stats')){const days=+(u.split('days=')[1]||30);const ids=RECIPES.slice(0,12).map(r=>r.id);const daily=[];
+   for(let i=days-1;i>=0;i--){const d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date(Date.now()-i*864e5));const v=40+R2(90);daily.push({day:d,kind:'visitor',n:v},{day:d,kind:'recipe',n:v*2+R2(40)});}
+   const sum=k=>daily.filter(x=>x.kind===k).reduce((a,x)=>a+x.n,0);const V=sum('visitor');
+   const su=[];for(let i=Math.min(days,30)-1;i>=0;i--){if(Math.random()<.6)su.push({day:new Date(Date.now()-i*864e5).toISOString().slice(0,10),n:1+R2(6)});}
+   const S=su.reduce((a,x)=>a+x.n,0);
+   return{ok:true,days,daily,totals:{visitor:V,recipe:sum('recipe'),video:Math.round(V*.6),fav:Math.round(V*.12),like:Math.round(V*.2)},users:S+40,newUsers:S,pendingComments:3,
+    topRecipes:ids.slice(0,8).map((k,i)=>({key:k,n:300-i*30})),topVideos:ids.slice(2,7).map((k,i)=>({key:k,n:150-i*20})),topFavs:ids.slice(1,6).map((k,i)=>({key:k,n:60-i*8})),topSearches:[{key:'עוגה',n:40},{key:'פרווה',n:22},{key:'שוקולד',n:18}],
+    groups:{src:{instagram:Math.round(V*.62),google:Math.round(V*.14),direct:Math.round(V*.12),whatsapp:Math.round(V*.08),other:Math.round(V*.04)},dev:{phone:Math.round(V*.86),computer:Math.round(V*.1),tablet:Math.round(V*.04)},ret:{new:Math.round(V*.55),back:Math.round(V*.45)},
+     tool:{tick:Math.round(V*.3),step:Math.round(V*.22),cook:Math.round(V*.09),ai:Math.round(V*.05),made:Math.round(V*.04)},nudge:{bar_shown:Math.round(V*.3),bar_click:Math.round(V*.05),fav_shown:Math.round(V*.08),fav_click:Math.round(V*.03),cm_click:Math.round(V*.01),open:Math.round(V*.09),code:Math.round(S*1.4),signup:S}},
+    signupFrom:ids.slice(0,4).map((k,i)=>({key:k,n:Math.max(1,Math.round(S/(i+2)))})).concat([{key:'me',n:2}]),signupsDaily:su};}
+  if(u.startsWith('/api/admin/'))return{ok:true,recipes:[],coupons:[],comments:[],recs:[],connected:false,missing:[]};
+  return real(u);};
+ api=async(u,d,o)=>{if(d!==undefined&&u.startsWith('/api/admin/')){toast('בתצוגה המקדימה לא שומרים');return{ok:false,error:'demo'};}return fake(u);};}
 const main=$('#main');
 let RECIPES=[],TAB='stats',ME=null,EMAIL='';
 const KOS=['','חלבי','בשרי','פרווה'];
@@ -121,9 +143,27 @@ async function stats(days){
  const vis=dayList.map(d=>(byDay[d]||{}).visitor||0),max=Math.max(1,...vis);
  const T=s.totals||{};const fmt=n=>(n||0).toLocaleString('he-IL');
  const li=(arr,lab)=>arr.length?`<ol class="list">${arr.map(x=>`<li><span class="n">${fmt(x.n)}</span><span class="t">${esc(lab(x.key))}</span></li>`).join('')}</ol>`:'<p class="empty">עוד אין נתונים.</p>';
- main.innerHTML=`<div class="row" style="justify-content:space-between"><h2>מה קורה באתר</h2><select id="days" style="width:auto">${[7,30,90,365].map(d=>`<option value="${d}" ${d===days?'selected':''}>${d===365?'שנה':d+' ימים'}</option>`).join('')}</select></div>
+ main.innerHTML=`${DEMO?'<div class="demo">תצוגה מקדימה עם מספרים לדוגמה. באתר האמיתי יופיעו כאן הנתונים שלך.</div>':''}<div class="row" style="justify-content:space-between"><h2>מה קורה באתר</h2><select id="days" style="width:auto">${[7,30,90,365].map(d=>`<option value="${d}" ${d===days?'selected':''}>${d===365?'שנה':d+' ימים'}</option>`).join('')}</select></div>
  <div class="kpis"><div class="kpi"><b>${fmt(T.visitor)}</b><span>ביקורים (גולשת אחת ביום)</span></div><div class="kpi"><b>${fmt(T.recipe)}</b><span>צפיות במתכונים</span></div><div class="kpi"><b>${fmt(T.video)}</b><span>הפעלות סרטון</span></div><div class="kpi"><b>${fmt((T.fav||0))}</b><span>שמירות למועדפים</span></div><div class="kpi"><b>${fmt(T.like)}</b><span>לייקים</span></div><div class="kpi"><b>${fmt(s.newUsers)}</b><span>נרשמו בתקופה (${fmt(s.users)} בסך הכול)</span></div></div>
  <div class="card" style="margin-top:12px"><b>ביקורים בכל יום</b><div class="bars">${vis.map((v,i)=>`<div style="height:${Math.round(v/max*100)}%" data-t="${dayList[i].slice(5)}: ${v}"></div>`).join('')}</div><div class="axis"><span>${dayList[0].slice(5)}</span><span>היום</span></div></div>
+ ${(()=>{const G=s.groups||{};const hb=(o,lab,raw)=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1]);if(!e.length)return'<p class="empty">עוד אין נתונים.</p>';const t=e.reduce((a,x)=>a+x[1],0)||1,m=Math.max(...e.map(x=>x[1]));return`<div class="hb">${e.map(([k,n])=>`<span>${esc(lab[k]||k)}</span><i style="width:${Math.round(n/m*100)}%"></i><span class="n">${raw?fmt(n):Math.round(n/t*100)+'%'}</span>`).join('')}</div>`;};
+  const SRC={instagram:'אינסטגרם',google:'גוגל וחיפוש',direct:'קישור ישיר',whatsapp:'וואטסאפ',facebook:'פייסבוק',tiktok:'טיקטוק',pinterest:'פינטרסט',email:'מייל',other:'אתרים אחרים'};
+  const DEV={phone:'טלפון',computer:'מחשב',tablet:'טאבלט'},RET={new:'חדשות',back:'חוזרות'};
+  const TOOL={tick:'סימון מצרכים',step:'סימון שלבים',cook:'מצב בישול',ai:'שאלה ל־AI',made:'סימון "הכנתי"'};
+  const N=G.nudge||{};const su=s.signupsDaily||[];const smax=Math.max(1,...su.map(x=>x.n));
+  const conv=(a,b)=>a?Math.round((b||0)/a*100)+'%':'–';
+  return `<h2>מאיפה הגולשות מגיעות</h2><div class="two"><div class="card"><b>מקור הביקור</b>${hb(G.src,SRC)}</div><div class="card"><b>מכשיר</b>${hb(G.dev,DEV)}<b style="display:block;margin-top:12px">חדשות או חוזרות</b>${hb(G.ret,RET)}</div></div>
+  <h2>הרשמות</h2><div class="card"><div class="kpis"><div class="kpi"><b>${fmt(s.newUsers)}</b><span>נרשמו בתקופה</span></div><div class="kpi"><b>${fmt(s.users)}</b><span>רשומות בסך הכול</span></div><div class="kpi"><b>${conv(T.visitor,s.newUsers)}</b><span>מהביקורים נרשמו</span></div></div>
+   ${su.length?`<div class="bars" style="height:80px;margin-top:10px">${su.map(x=>`<div style="height:${Math.round(x.n/smax*100)}%" data-t="${x.day.slice(5)}: ${x.n}"></div>`).join('')}</div>`:''}
+   <b style="display:block;margin-top:12px">אחרי מה נרשמו</b>${li(s.signupFrom||[],k=>({home:'דף הבית',recipes:'רשימת המתכונים',coupons:'הקופונים',me:'האזור האישי'}[k]||title(k)))}</div>
+  <h2>מה עובד בעידוד ההרשמה</h2><div class="card"><ol class="list">
+   <li><span class="n">${fmt(N.bar_shown)}</span><span class="t">ראו את הפס "שמרי את המתכונים" · ${conv(N.bar_shown,N.bar_click)} לחצו</span></li>
+   <li><span class="n">${fmt(N.fav_shown)}</span><span class="t">ראו את החלון אחרי שמירה או לב · ${conv(N.fav_shown,N.fav_click)} לחצו</span></li>
+   <li><span class="n">${fmt(N.cm_click)}</span><span class="t">לחצו "התחברי כדי לשאול את אסתי"</span></li>
+   <li><span class="n">${fmt(N.open)}</span><span class="t">פתחו את חלון הכניסה</span></li>
+   <li><span class="n">${fmt(N.code)}</span><span class="t">ביקשו קוד במייל</span></li>
+   <li><span class="n">${fmt(N.signup)}</span><span class="t">נכנסו בהצלחה · ${conv(N.code,N.signup)} מאלה שביקשו קוד</span></li></ol></div>
+  <h2>במה משתמשות בדף המתכון</h2><div class="card">${hb(G.tool,TOOL,1)}<p class="hint">כל כלי נספר פעם אחת בכל צפייה במתכון.</p></div>`;})()}
  <h2>המתכונים הנצפים ביותר</h2><div class="card">${li(s.topRecipes,title)}</div>
  <h2>הסרטונים שהופעלו הכי הרבה</h2><div class="card">${li(s.topVideos,title)}</div>
  <h2>הכי נשמרו למועדפים</h2><div class="card">${li(s.topFavs,title)}</div>

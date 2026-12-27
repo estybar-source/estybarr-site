@@ -74,6 +74,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS coupons (id INTEGER PRIMARY KEY AUTOINCREMENT, store TEXT NOT NULL, code TEXT NOT NULL, text TEXT, url TEXT, sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)`,
   `CREATE TABLE IF NOT EXISTS rl (k TEXT PRIMARY KEY, win INTEGER NOT NULL, n INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS made (user_id INTEGER NOT NULL, recipe_id TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (user_id, recipe_id))`,
   `CREATE TABLE IF NOT EXISTS recs (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, url TEXT NOT NULL, link TEXT, image TEXT, note TEXT, price TEXT, store TEXT, sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS comment_drafts (comment_id INTEGER PRIMARY KEY, text TEXT, status TEXT NOT NULL, created_at TEXT NOT NULL)`,
 ];
@@ -433,7 +434,15 @@ async function media(p, env, req) {
   });
 }
 
-const TRACK_KINDS = new Set(['visitor', 'page', 'recipe', 'video', 'search', 'fav', 'like', 'share']);
+const TRACK_KINDS = new Set(['visitor', 'page', 'recipe', 'video', 'search', 'fav', 'like', 'share', 'src', 'dev', 'ret', 'tool', 'nudge', 'signup_from']);
+// fixed lists for the anonymous counts, so nothing free-form is stored
+const TRACK_KEYS = {
+  src: /^(instagram|google|facebook|whatsapp|tiktok|pinterest|email|direct|other)$/,
+  dev: /^(phone|tablet|computer)$/,
+  ret: /^(new|back)$/,
+  tool: /^(tick|step|cook|ai|made)$/,
+  nudge: /^(fav_shown|fav_click|bar_shown|bar_click|cm_click|open|code|signup)$/,
+};
 async function track(req, env, ctx) {
   if (BOT_RE.test(req.headers.get('user-agent') || '')) return new Response(null, { status: 204 });
   const b = await body(req, 2000).catch(() => null);
@@ -445,6 +454,8 @@ async function track(req, env, ctx) {
     let key = clean(it[1], 60);
     if (['recipe', 'video', 'fav', 'like', 'share'].includes(it[0]) && !ID_RE.test(key)) continue;
     if (it[0] === 'page' && !/^(home|recipes|coupons|me)$/.test(key)) continue;
+    if (TRACK_KEYS[it[0]] && !TRACK_KEYS[it[0]].test(key)) continue;
+    if (it[0] === 'signup_from' && !ID_RE.test(key) && !/^(home|recipes|coupons|me)$/.test(key)) continue;
     if (it[0] === 'visitor') key = '-';
     if (it[0] === 'search') key = key.toLowerCase();
     if (!key) continue;
@@ -521,10 +532,11 @@ async function authLogout(req, env) {
 
 async function me(user, env) {
   if (!user) return J({ ok: true, user: null });
-  const [f, l, c] = await env.DB.batch([
+  const [f, l, c, md] = await env.DB.batch([
     env.DB.prepare('SELECT recipe_id FROM favs WHERE user_id = ? ORDER BY created_at').bind(user.id),
     env.DB.prepare('SELECT recipe_id FROM likes WHERE user_id = ?').bind(user.id),
     env.DB.prepare("SELECT COUNT(*) AS n FROM comments WHERE user_id = ? AND status != 'deleted'").bind(user.id),
+    env.DB.prepare('SELECT recipe_id FROM made WHERE user_id = ? ORDER BY created_at').bind(user.id),
   ]);
   return J({
     ok: true,
@@ -535,13 +547,14 @@ async function me(user, env) {
       favs: f.results.map((x) => x.recipe_id),
       likes: l.results.map((x) => x.recipe_id),
       comments: c.results[0].n,
+      made: md.results.map((x) => x.recipe_id),
     },
   });
 }
 
 async function toggle(req, env, user) {
   const b = await body(req, 500);
-  const table = b.k === 'fav' ? 'favs' : b.k === 'like' ? 'likes' : null;
+  const table = b.k === 'fav' ? 'favs' : b.k === 'like' ? 'likes' : b.k === 'made' ? 'made' : null;
   const id = clean(b.id, 80);
   if (!table || !ID_RE.test(id)) return err('bad_request');
   if (b.on) {
@@ -559,6 +572,7 @@ async function sync(req, env, user) {
   const stmts = [
     ...pick(b.favs).map((id) => env.DB.prepare('INSERT OR IGNORE INTO favs (user_id, recipe_id, created_at) VALUES (?, ?, ?)').bind(user.id, id, t)),
     ...pick(b.likes).map((id) => env.DB.prepare('INSERT OR IGNORE INTO likes (user_id, recipe_id, created_at) VALUES (?, ?, ?)').bind(user.id, id, t)),
+    ...pick(b.made).map((id) => env.DB.prepare('INSERT OR IGNORE INTO made (user_id, recipe_id, created_at) VALUES (?, ?, ?)').bind(user.id, id, t)),
   ];
   if (stmts.length) await env.DB.batch(stmts);
   return me(user, env);
@@ -576,6 +590,7 @@ async function deleteMe(env, user) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM favs WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM likes WHERE user_id = ?').bind(user.id),
+    env.DB.prepare('DELETE FROM made WHERE user_id = ?').bind(user.id),
     env.DB.prepare('UPDATE comments SET parent_id = NULL WHERE parent_id IN (SELECT id FROM comments WHERE user_id = ?)').bind(user.id),
     env.DB.prepare('DELETE FROM comments WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
@@ -698,6 +713,9 @@ async function stats(env, url) {
     q(`SELECT COUNT(*) AS n FROM users`),
     q(`SELECT COUNT(*) AS n FROM users WHERE created_at >= ?`, from),
     q(`SELECT COUNT(*) AS n FROM comments WHERE status = 'pending'`),
+    q(`SELECT kind, key, SUM(n) AS n FROM hits WHERE day >= ? AND kind IN ('src','dev','ret','tool','nudge') GROUP BY kind, key ORDER BY n DESC`, from),
+    q(`SELECT key, SUM(n) AS n FROM hits WHERE day >= ? AND kind = 'signup_from' GROUP BY key ORDER BY n DESC LIMIT 10`, from),
+    q(`SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS n FROM users WHERE created_at >= ? GROUP BY day ORDER BY day`, from),
   ]);
   const totals = Object.fromEntries(res[5].results.map((r) => [r.kind, r.n]));
   return J({
@@ -713,6 +731,9 @@ async function stats(env, url) {
     users: res[6].results[0].n,
     newUsers: res[7].results[0].n,
     pendingComments: res[8].results[0].n,
+    groups: res[9].results.reduce((o, r) => ((o[r.kind] = o[r.kind] || {})[r.key] = r.n, o), {}),
+    signupFrom: res[10].results,
+    signupsDaily: res[11].results,
   });
 }
 

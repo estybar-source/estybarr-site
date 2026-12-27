@@ -470,7 +470,7 @@ addEventListener('hashchange',()=>{
  vt.finished.finally(()=>$$('#view .th,#view .feat img').forEach(x=>x.style.viewTransitionName=''));});
 document.addEventListener('visibilitychange',async()=>{if(lock&&document.visibilityState==='visible'){try{lock=await navigator.wakeLock.request('screen');}catch(e){}}});
 fetch('recipes.json').then(r=>r.json()).then(d=>{R=d;route();}).catch(()=>{$('#view').innerHTML='<p class="pad">לא הצלחתי לטעון את המתכונים. כדאי לרענן את הדף.</p>';});
-window.EB={get R(){return R;},route,ls,toast,esc,$,$$,COUPONS};
+window.EB={get R(){return R;},route,ls,toast,esc,$,$$,COUPONS,card};
 }
 </script>
 <script src="account.js"></script>
