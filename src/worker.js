@@ -1,7 +1,7 @@
 // אסתי בר מתכונים: השרת של האתר.
 // כל נתיב שמופיע ב־routes מטופל כאן, וכל השאר מוגש מהתיקייה public.
 import { handleAi } from './ai.js';
-import { handleSite, notifyPending } from './site.js';
+import { handleSite, notifyPending, newsRun } from './site.js';
 import { handlePush, sendDailyTip } from './push.js';
 
 const routes = {
@@ -35,6 +35,8 @@ export default {
   // every hour: one summary email to Esty if new comments wait for approval
   async scheduled(event, env, ctx) {
     ctx.waitUntil(notifyPending(env).catch((e) => console.log('notify failed', e && e.message)));
+    // email to readers who asked to hear about new recipes
+    ctx.waitUntil(newsRun(env).catch((e) => console.log('news failed', e && e.message)));
     // 08:00 Israel time: the daily tip notification
     ctx.waitUntil(sendDailyTip(env).catch((e) => console.log('push failed', e && e.message)));
   },

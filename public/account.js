@@ -7,6 +7,8 @@
   if (!EB) return;
   const { route, ls, toast, esc, $, $$, COUPONS } = EB;
   const S = { me: null, cfg: { signin: false, comments: false, coupons: [] }, step: 'email', email: '' };
+  // preview only: ?demo=1 on the workers.dev preview shows the sign-in flow without sending email
+  const DEMO = /\.workers\.dev$/.test(location.hostname) && /[?&]demo=1/.test(location.search);
   const post = (u, d) =>
     fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(d || {}) })
       .then(async (r) => ({ status: r.status, ...(await r.json().catch(() => ({}))) }));
@@ -25,17 +27,44 @@
     } catch (e) {}
     if (q.length) qt = setTimeout(send, 50);
   };
-  const hit = (k, v) => { q.push([k, v]); if (!qt) qt = setTimeout(send, 400); };
+  const hit = (k, v) => { if (DEMO) return; q.push([k, v]); if (!qt) qt = setTimeout(send, 400); }; // the preview demo counts nothing
   try {
     const d = new Date().toISOString().slice(0, 10);
-    if (localStorage.getItem('eb_day') !== d) { localStorage.setItem('eb_day', d); hit('visitor', '-'); }
+    if (localStorage.getItem('eb_day') !== d) {
+      localStorage.setItem('eb_day', d); hit('visitor', '-');
+      // once a day, with no id: where the visit came from, which device, first visit or back again
+      const ref = (() => { try { return document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { return ''; } })();
+      const utm = (new URLSearchParams(location.search).get('utm_source') || '').toLowerCase();
+      const src = /insta|^ig$/.test(utm) || /instagram\.com$/.test(ref) ? 'instagram'
+        : /whatsapp|^wa$/.test(utm) || /whatsapp\.com$|^wa\.me$/.test(ref) ? 'whatsapp'
+        : /facebook|^fb$/.test(utm) || /facebook\.com$|^fb\.me$/.test(ref) ? 'facebook'
+        : /tiktok/.test(utm + ref) ? 'tiktok' : /pinterest/.test(utm + ref) ? 'pinterest'
+        : /mail|newsletter/.test(utm) || /mail\./.test(ref) ? 'email'
+        : /google|bing|duckduckgo|yahoo/.test(utm + ref) ? 'google'
+        : !ref || ref === location.hostname ? 'direct' : 'other';
+      hit('src', src);
+      const ua = navigator.userAgent;
+      hit('dev', /iPad|Tablet/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'tablet' : /Mobi|Android|iPhone/i.test(ua) ? 'phone' : 'computer');
+      hit('ret', localStorage.getItem('eb_first') ? 'back' : 'new');
+      if (!localStorage.getItem('eb_first')) localStorage.setItem('eb_first', d);
+    }
   } catch (e) {}
+  // which recipe tools get used: once per recipe page view
+  const used = new Set();
+  const tool = (k) => { const key = k + '|' + location.hash; if (used.has(key)) return; used.add(key); hit('tool', k); };
+  document.addEventListener('change', (e) => { if (e.target.closest && e.target.closest('.ing input')) tool('tick'); }, true);
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.step')) tool('step');
+    else if (e.target.closest('#cook')) tool('cook');
+    else if (e.target.closest('[data-ai]')) tool('ai');
+  }, true);
+  addEventListener('hashchange', () => used.clear());
   let lastView = '';
   const viewNow = () => {
     const h = location.hash.slice(1) || 'home';
     if (h === lastView) return;
     lastView = h;
-    if (h.startsWith('r-')) hit('recipe', h.slice(2));
+    if (h.startsWith('r-')) { hit('recipe', h.slice(2)); seenRecipe(h.slice(2)); }
     else if (/^(home|recipes|coupons|me)$/.test(h)) hit('page', h);
   };
   let played = '';
@@ -57,7 +86,8 @@
     const on = b.getAttribute('aria-pressed') === 'true';
     const k = b.id === 'like' ? 'like' : 'fav';
     if (on) hit(k, id);
-    if (S.me) post('/api/me/toggle', { k, id, on });
+    if (S.me && !DEMO) post('/api/me/toggle', { k, id, on });
+    if (on && !S.me && S.cfg.signin) setTimeout(() => nudge('fav'), 700);
   });
   // searches
   window.addEventListener('submit', (e) => {
@@ -67,14 +97,14 @@
 
   // ---------- sign-in sheet ----------
   const sheet = $('#sheet');
-  const openSheet = () => { renderSheet(); sheet.showModal ? sheet.showModal() : null; };
+  const openSheet = () => { hit('nudge', 'open'); hideBar(); renderSheet(); sheet.showModal ? sheet.showModal() : null; };
   function renderSheet(msg) {
     const step = S.step;
-    sheet.innerHTML = `<h3 id="shT">כניסה עם מייל</h3>
+    sheet.innerHTML = `<h3 id="shT">התחברות לאתר</h3>
       ${step === 'email'
-        ? `<p>כותבים מייל ומקבלים קוד של 6 ספרות, בלי סיסמה. כך המועדפים, הלייקים והתגובות נשמרים בכל מכשיר.</p>
-           <form id="sf"><input type="email" required placeholder="name@example.com" aria-label="כתובת מייל" autocomplete="email" value="${esc(S.email)}"><button class="btn pri" type="submit">שליחת קוד</button></form>`
-        : `<p>שלחנו קוד ל־<b dir="ltr">${esc(S.email)}</b>. כדאי לבדוק גם בקידומי מכירות ובספאם.</p>
+        ? `<p>רוצה לחזור אל המתכונים שאהבת שוב ושוב? התחברי לאתר תוך 3 שניות.</p>
+           <form id="sf"><input type="email" required placeholder="name@example.com" aria-label="כתובת מייל" autocomplete="email" value="${esc(S.email)}"><label class="sfnews"><input type="checkbox" id="sfNews" ${S.news ? 'checked' : ''}><span>אשמח לקבל מייל כשעולה מתכון חדש</span></label><button class="btn pri" type="submit">שליחת קוד</button></form>`
+        : `<p>שלחנו קוד ל־<b dir="ltr">${esc(S.email)}</b>. כדאי לבדוק גם בקידומי מכירות ובספאם.</p>${DEMO ? '<p class="sfmsg">תצוגה מקדימה: לא נשלח מייל. אפשר לכתוב 123456.</p>' : ''}
            <form id="sf"><input inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="123456" aria-label="הקוד מהמייל" dir="ltr"><button class="btn pri" type="submit">כניסה</button></form>
            <p><button type="button" class="lk" id="sfBack">למייל אחר או לקוד חדש</button></p>`}
       ${msg ? `<p class="sfmsg" role="alert">${esc(msg)}</p>` : ''}
@@ -99,17 +129,23 @@
     const v = e.target.querySelector('input').value.trim();
     if (S.step === 'email') {
       S.email = v.toLowerCase();
-      const r = await post('/api/auth/start', { email: S.email });
-      if (r.ok) { S.step = 'code'; renderSheet(); } else renderSheet(ERR[r.error] || 'משהו השתבש. כדאי לנסות שוב.');
+      const nb = $('#sfNews'); S.news = !!(nb && nb.checked);
+      const r = DEMO ? { ok: true } : await post('/api/auth/start', { email: S.email });
+      if (r.ok) { hit('nudge', 'code'); S.step = 'code'; renderSheet(); } else renderSheet(ERR[r.error] || 'משהו השתבש. כדאי לנסות שוב.');
     } else {
-      const r = await post('/api/auth/verify', { email: S.email, code: v });
+      const r = DEMO ? { ok: v === '123456', error: 'bad_code' } : await post('/api/auth/verify', { email: S.email, code: v });
       if (!r.ok) { renderSheet(ERR[r.error] || 'משהו השתבש. כדאי לנסות שוב.'); return; }
       S.step = 'email';
       sheet.close();
-      const m = await post('/api/me/sync', { favs: ls.get('eb_fav', []), likes: ls.get('eb_like', []) });
+      const m = DEMO ? { user: { email: S.email, name: '', admin: false, favs: ls.get('eb_fav', []), likes: ls.get('eb_like', []), made: ls.get('eb_made', []), comments: 0 } }
+        : await post('/api/me/sync', { favs: ls.get('eb_fav', []), likes: ls.get('eb_like', []), made: ls.get('eb_made', []) });
       if (!m.user) { sheet.showModal && sheet.showModal(); renderSheet('ההתחברות לא נשמרה בדפדפן הזה. כדאי לנסות שוב.'); return; }
+      hit('nudge', 'signup');
+      hit('signup_from', curId() || (location.hash.slice(1) || 'home'));
+      if (S.news) { if (!DEMO) await post('/api/me/news', { on: true }); m.user.news = true; }
+      S.news = false;
       setMe(m.user);
-      toast('נכנסת בהצלחה');
+      toast('איזה כיף שהתחברת! המתכונים שאהבת מחכים לך באזור האישי.');
       route();
     }
   }, true);
@@ -117,7 +153,7 @@
 
   function setMe(u) {
     S.me = u || null;
-    if (S.me) { ls.set('eb_fav', S.me.favs); ls.set('eb_like', S.me.likes); }
+    if (S.me) { ls.set('eb_fav', S.me.favs); ls.set('eb_like', S.me.likes); if (S.me.made) ls.set('eb_made', S.me.made); hideBar(); }
   }
 
   // clicks that open the sheet: when signed in they do something else
@@ -125,7 +161,7 @@
     const t = e.target;
     if (t.closest('#ebOut')) {
       e.stopImmediatePropagation();
-      await post('/api/auth/logout');
+      if (!DEMO) await post('/api/auth/logout');
       S.me = null;
       toast('יצאת מהחשבון. המועדפים נשארים גם בטלפון הזה.');
       route();
@@ -143,7 +179,13 @@
     if (s) {
       e.stopImmediatePropagation();
       if (!S.me) { openSheet(); return; }
-      if (s.classList.contains('sw')) { toast('מייל על מתכון חדש יגיע בקרוב'); return; }
+      if (s.classList.contains('sw')) {
+        const on = s.getAttribute('aria-checked') !== 'true';
+        const r = DEMO ? { ok: true } : await post('/api/me/news', { on });
+        if (r.ok) { S.me.news = on; s.setAttribute('aria-checked', String(on)); toast(on ? 'מעולה! נשלח לך מייל כשיעלה מתכון חדש' : 'לא נשלח יותר מייל על מתכונים חדשים'); }
+        else toast('לא הצלחתי לשמור. כדאי לנסות שוב.');
+        return;
+      }
       const c = $('#cmT'); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.focus(); }
     }
   }, true);
@@ -239,7 +281,54 @@
     }).join('');
   }
 
-  // ---------- enhance each view after the main script draws it ----------
+  // ---------- gentle nudges to sign in (never on the first visit, never twice in a row) ----------
+  const DAY = 864e5;
+  const quiet = (k, days) => Date.now() - (ls.get('eb_n_' + k, 0) || 0) < days * DAY;
+  const mark = (k) => ls.set('eb_n_' + k, Date.now());
+  function seenRecipe(id) {
+    const l = ls.get('eb_seen', []);
+    if (!l.includes(id)) { l.push(id); ls.set('eb_seen', l.slice(-30)); }
+    if (l.length >= 2 && !S.me && S.cfg.signin && !quiet('bar', 7)) setTimeout(showBar, 2500);
+  }
+  function showBar() {
+    if (S.me || $('#ebBar') || (sheet.open)) return;
+    mark('bar'); hit('nudge', 'bar_shown');
+    const b = document.createElement('div');
+    b.id = 'ebBar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'התראה על מתכונים חדשים');
+    b.innerHTML = `<p><b>רוצה לקבל התראה על כל מתכון חדש שעולה? התחברי לאתר</b></p><button type="button" class="btn pri" id="ebBarGo">התחברי לאתר</button><button type="button" class="ebx" id="ebBarX" aria-label="סגירה">×</button>`;
+    document.body.appendChild(b);
+    requestAnimationFrame(() => b.classList.add('on'));
+  }
+  function hideBar() { const b = $('#ebBar'); if (b) b.remove(); }
+  function nudge(kind) {
+    if (kind !== 'fav' || S.me || quiet('fav', 3) || (sheet.open)) return;
+    mark('fav'); hit('nudge', 'fav_shown');
+    hideBar();
+    const d = document.createElement('div');
+    d.id = 'ebFav'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'התחברות לאתר');
+    d.innerHTML = `<p><b>כדי להוסיף מתכונים לאזור האישי ולמצוא אותם בקלות, התחברי לאתר</b></p><div class="row"><button type="button" class="btn pri" id="ebFavGo">התחברי לאתר</button><button type="button" class="btn sec" id="ebFavX">לא עכשיו</button></div>`;
+    document.body.appendChild(d);
+    requestAnimationFrame(() => d.classList.add('on'));
+  }
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (t.closest('#ebBarGo')) { hit('nudge', 'bar_click'); openSheet(); return; }
+    if (t.closest('#ebBarX')) { hideBar(); return; }
+    if (t.closest('#ebFavGo')) { hit('nudge', 'fav_click'); $('#ebFav').remove(); openSheet(); return; }
+    if (t.closest('#ebFavX')) { $('#ebFav').remove(); return; }
+    if (t.closest('#ebAsk')) { hit('nudge', 'cm_click'); openSheet(); return; }
+    const m = t.closest('#ebMade');
+    if (m) {
+      const id = curId(); if (!id) return;
+      const l = ls.get('eb_made', []); const on = !l.includes(id);
+      ls.set('eb_made', on ? [...l, id] : l.filter((x) => x !== id));
+      m.setAttribute('aria-pressed', String(on)); m.querySelector('span').textContent = on ? 'הכנתי את זה' : 'סימון שהכנתי';
+      if (on) { tool('made'); toast(S.me ? 'סומן ברשימה שלך' : 'סומן בטלפון הזה'); }
+      if (S.me && !DEMO) post('/api/me/toggle', { k: 'made', id, on });
+    }
+  });
+
+
   function enhance() {
     viewNow();
     const h = location.hash.slice(1) || 'home';
@@ -257,6 +346,22 @@
         }
       });
     }
+    // "I made this" mark on a recipe
+    const rid = curId();
+    if (rid && !$('#ebMade')) {
+      const st = $('.stack #reset');
+      const on = ls.get('eb_made', []).includes(rid);
+      if (st) st.insertAdjacentHTML('beforebegin', `<button class="btn sec" type="button" id="ebMade" aria-pressed="${on}">✓ <span>${on ? 'הכנתי את זה' : 'סימון שהכנתי'}</span></button>`);
+    }
+    // personal area: recipes she made
+    if (h === 'me' && !$('#ebMadeL')) {
+      const ids = ls.get('eb_made', []);
+      const list = EB.R.filter((r) => ids.includes(r.id));
+      const set = [...document.querySelectorAll('#view h2')].find((x) => x.textContent.trim() === 'הגדרות');
+      if (set) set.insertAdjacentHTML('beforebegin', `<h2 id="ebMadeL">מתכונים שהכנתי</h2><div class="grid">${list.length && EB.card ? list.map(EB.card).join('') : '<p class="empty">עוד לא סימנת. בדף מתכון לוחצים על "סימון שהכנתי".</p>'}</div>`);
+      const st = $$('.stats');
+      if (st[0] && !st[0].querySelector('.ebm')) st[0].insertAdjacentHTML('beforeend', `<div class="ebm"><b>${ids.length}</b><span>הכנתי</span></div>`);
+    }
     // personal area
     if (h === 'me') {
       const j = $('.join');
@@ -264,10 +369,11 @@
         j.innerHTML = `<p>החשבון: <b dir="ltr">${esc(S.me.email)}</b>. המועדפים והלייקים נשמרים בכל מכשיר.</p>
           <div class="stack">${S.me.admin ? '<a class="btn pri" href="/admin/">ללוח הניהול</a>' : ''}<button class="btn sec" type="button" id="ebOut">יציאה</button></div>`;
         const st = $$('.stats b'); if (st[2]) st[2].textContent = S.me.comments || 0;
+        const nsw = $('.set .sw'); if (nsw) nsw.setAttribute('aria-checked', String(!!S.me.news));
         const set = $('.set');
         if (set && !$('#ebDel')) set.insertAdjacentHTML('beforeend', '<div class="row"><span>מחיקת החשבון מהאתר</span><button class="mini" type="button" id="ebDel">מחיקה</button></div>');
       } else if (j && S.cfg.signin) {
-        const p = j.querySelector('p'); if (p) p.textContent = 'נכנסים עם קוד במייל, בלי סיסמה, כדי שהמועדפים והתגובות יישמרו בכל מכשיר.';
+        const p = j.querySelector('p'); if (p) p.textContent = 'רוצה שהמתכונים שאהבת יחכו לך בכל מכשיר? התחברי לאתר.'; const jb = j.querySelector('[data-sign]'); if (jb) jb.textContent = 'התחברי לאתר';
       }
     }
     // comments on a recipe
@@ -276,6 +382,7 @@
     if (id && box && S.cfg.comments && S.cfg.signin) {
       const soon = box.querySelector('.soonc');
       if (soon) soon.textContent = S.me ? 'התגובה תופיע אחרי שאסתי תאשר אותה.' : 'כדי לפרסם מתחברים עם קוד במייל.';
+      if (!S.me && !$('#ebAsk')) { const f = $('#cmp'); if (f) f.insertAdjacentHTML('afterbegin', '<button type="button" class="btn pri" id="ebAsk">התחברי לאתר כדי להגיב. נשמח לשמוע איך יצא לך</button>'); }
       if (CM.parent && !$('#cmTo')) setParent(null);
       const row = box.querySelector('.cmrow');
       if (row && S.me && !$('#cmN')) row.insertAdjacentHTML('afterbegin', `<input id="cmN" maxlength="40" placeholder="השם שיופיע" aria-label="השם שיופיע ליד התגובה" value="${esc(S.me.name || '')}">`);
@@ -297,18 +404,29 @@
 .cpgo{background:var(--deep)!important;text-decoration:none}.cms.live{margin-bottom:12px}
 .cmph{display:block;max-width:100%;max-height:320px;margin-top:8px;border-radius:14px;border:1px solid var(--line)}
 #cmTo{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;color:var(--deep)}#cmTo button{all:unset;cursor:pointer;color:var(--acc)}
-#cmp button[disabled]{opacity:.5}`;
+#cmp button[disabled]{opacity:.5}
+#ebBar,#ebFav{position:fixed;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;background:#fff;border:1.5px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(59,36,24,.18);padding:12px 14px;display:flex;gap:10px;align-items:center;transform:translateY(20px);opacity:0;transition:transform .35s ease,opacity .35s ease;max-width:560px;margin:auto}
+#ebBar.on,#ebFav.on{transform:none;opacity:1}
+#ebBar p,#ebFav p{margin:0;flex:1;font-size:14px;line-height:1.4}#ebBar p b,#ebFav p b{display:block;font-size:15px;color:var(--deep)}
+#ebBar{flex-direction:column;align-items:stretch;padding:14px 16px 12px}#ebBar p{padding-inline-end:26px}#ebBar .btn{width:100%;padding:10px 16px}
+.ebx{all:unset;cursor:pointer;font-size:22px;line-height:1;padding:4px 6px;opacity:.6;position:absolute;top:8px;inset-inline-end:8px}
+#ebFav{flex-direction:column;align-items:stretch}#ebFav .row{display:flex;gap:8px}#ebFav .btn{flex:1;padding:10px}
+.stats:has(.ebm){grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.stats:has(.ebm) div{padding:10px 4px}
+.sfnews{display:flex;gap:10px;align-items:center;margin:10px 0 12px;font-size:15px;cursor:pointer}.sfnews input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
+#ebAsk{display:block;width:100%;margin-bottom:10px;line-height:1.4}#ebMade[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+@media (prefers-reduced-motion:reduce){#ebBar,#ebFav{transition:none}}`;
   document.head.appendChild(st);
 
   // ---------- start ----------
   Promise.all([getj('/api/config'), getj('/api/me')]).then(([c, m]) => {
     if (c && c.ok) S.cfg = c;
+    if (DEMO) { S.cfg.signin = true; S.cfg.comments = true; }
     if (S.cfg.signin) renderSheet();
     if (S.cfg.coupons && S.cfg.coupons.length && COUPONS) {
       COUPONS.length = 0;
       S.cfg.coupons.forEach((x) => COUPONS.push({ s: x.store, c: x.code, t: x.text || '' }));
     }
-    if (m && m.user) setMe(m.user);
+    if (m && m.user && !DEMO) setMe(m.user);
     if (EB.R.length) route(); else enhance();
   });
 })();

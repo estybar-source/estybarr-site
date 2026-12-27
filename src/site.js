@@ -74,6 +74,9 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS coupons (id INTEGER PRIMARY KEY AUTOINCREMENT, store TEXT NOT NULL, code TEXT NOT NULL, text TEXT, url TEXT, sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)`,
   `CREATE TABLE IF NOT EXISTS rl (k TEXT PRIMARY KEY, win INTEGER NOT NULL, n INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS news_subs (user_id INTEGER PRIMARY KEY, created_at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS news_queue (id INTEGER PRIMARY KEY AUTOINCREMENT, recipe_id TEXT NOT NULL, user_id INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'wait', created_at TEXT NOT NULL, sent_at TEXT, UNIQUE (recipe_id, user_id))`,
+  `CREATE TABLE IF NOT EXISTS made (user_id INTEGER NOT NULL, recipe_id TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (user_id, recipe_id))`,
   `CREATE TABLE IF NOT EXISTS recs (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, url TEXT NOT NULL, link TEXT, image TEXT, note TEXT, price TEXT, store TEXT, sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS comment_drafts (comment_id INTEGER PRIMARY KEY, text TEXT, status TEXT NOT NULL, created_at TEXT NOT NULL)`,
 ];
@@ -247,14 +250,14 @@ function mailFrom(env) {
 function canSend(env) {
   return !!(env.RESEND_API_KEY || (env.EMAIL && env.EMAIL.send));
 }
-async function sendMail(env, to, subject, text, html) {
+async function sendMail(env, to, subject, text, html, headers) {
   if (env.RESEND_API_KEY) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: `אסתי בר מתכונים <${mailFrom(env)}>`, to: [to], subject, text, html }),
+      body: JSON.stringify({ from: `אסתי בר מתכונים <${mailFrom(env)}>`, to: [to], subject, text, html, ...(headers ? { headers } : {}) }),
     });
-    if (!r.ok) throw Object.assign(new Error('resend ' + r.status), { code: 'E_SEND' });
+    if (!r.ok) throw Object.assign(new Error('resend ' + r.status), { code: r.status === 429 ? 'E_LIMIT' : 'E_SEND' });
     return;
   }
   await env.EMAIL.send({ from: { email: mailFrom(env), name: 'אסתי בר מתכונים' }, to, subject, text, html });
@@ -351,12 +354,16 @@ export async function handleSite(request, env, ctx) {
     if (p === '/api/auth/logout' && method === 'POST') return authLogout(request, env);
     if (p === '/api/comments' && method === 'GET') return listComments(url, env);
     if (p === '/api/recommendations' && method === 'GET') return publicRecs(env);
+    if (p === '/api/unsub' && (method === 'GET' || method === 'POST')) return unsub(url, env);
+    // preview only: what the new-recipe email looks like
+    if (p === '/api/news/demo' && method === 'GET' && /\.workers\.dev$/.test(url.hostname)) return newsDemo(env, url);
 
     const user = await currentUser(request, env);
     if (p === '/api/me' && method === 'GET') return me(user, env);
     if (p.startsWith('/api/me/') || (p.startsWith('/api/comments') && method === 'POST')) {
       if (!user) return err('signin_required', 401);
       if (p === '/api/me/toggle' && method === 'POST') return toggle(request, env, user);
+      if (p === '/api/me/news' && method === 'POST') return setNews(request, env, user);
       if (p === '/api/me/sync' && method === 'POST') return sync(request, env, user);
       if (p === '/api/me/name' && method === 'POST') return setName(request, env, user);
       if (p === '/api/me/delete' && method === 'POST') return deleteMe(env, user);
@@ -433,7 +440,15 @@ async function media(p, env, req) {
   });
 }
 
-const TRACK_KINDS = new Set(['visitor', 'page', 'recipe', 'video', 'search', 'fav', 'like', 'share']);
+const TRACK_KINDS = new Set(['visitor', 'page', 'recipe', 'video', 'search', 'fav', 'like', 'share', 'src', 'dev', 'ret', 'tool', 'nudge', 'signup_from']);
+// fixed lists for the anonymous counts, so nothing free-form is stored
+const TRACK_KEYS = {
+  src: /^(instagram|google|facebook|whatsapp|tiktok|pinterest|email|direct|other)$/,
+  dev: /^(phone|tablet|computer)$/,
+  ret: /^(new|back)$/,
+  tool: /^(tick|step|cook|ai|made)$/,
+  nudge: /^(fav_shown|fav_click|bar_shown|bar_click|cm_click|open|code|signup)$/,
+};
 async function track(req, env, ctx) {
   if (BOT_RE.test(req.headers.get('user-agent') || '')) return new Response(null, { status: 204 });
   const b = await body(req, 2000).catch(() => null);
@@ -445,6 +460,8 @@ async function track(req, env, ctx) {
     let key = clean(it[1], 60);
     if (['recipe', 'video', 'fav', 'like', 'share'].includes(it[0]) && !ID_RE.test(key)) continue;
     if (it[0] === 'page' && !/^(home|recipes|coupons|me)$/.test(key)) continue;
+    if (TRACK_KEYS[it[0]] && !TRACK_KEYS[it[0]].test(key)) continue;
+    if (it[0] === 'signup_from' && !ID_RE.test(key) && !/^(home|recipes|coupons|me)$/.test(key)) continue;
     if (it[0] === 'visitor') key = '-';
     if (it[0] === 'search') key = key.toLowerCase();
     if (!key) continue;
@@ -521,10 +538,12 @@ async function authLogout(req, env) {
 
 async function me(user, env) {
   if (!user) return J({ ok: true, user: null });
-  const [f, l, c] = await env.DB.batch([
+  const [f, l, c, md, nw] = await env.DB.batch([
     env.DB.prepare('SELECT recipe_id FROM favs WHERE user_id = ? ORDER BY created_at').bind(user.id),
     env.DB.prepare('SELECT recipe_id FROM likes WHERE user_id = ?').bind(user.id),
     env.DB.prepare("SELECT COUNT(*) AS n FROM comments WHERE user_id = ? AND status != 'deleted'").bind(user.id),
+    env.DB.prepare('SELECT recipe_id FROM made WHERE user_id = ? ORDER BY created_at').bind(user.id),
+    env.DB.prepare('SELECT 1 AS x FROM news_subs WHERE user_id = ?').bind(user.id),
   ]);
   return J({
     ok: true,
@@ -535,13 +554,15 @@ async function me(user, env) {
       favs: f.results.map((x) => x.recipe_id),
       likes: l.results.map((x) => x.recipe_id),
       comments: c.results[0].n,
+      made: md.results.map((x) => x.recipe_id),
+      news: nw.results.length > 0,
     },
   });
 }
 
 async function toggle(req, env, user) {
   const b = await body(req, 500);
-  const table = b.k === 'fav' ? 'favs' : b.k === 'like' ? 'likes' : null;
+  const table = b.k === 'fav' ? 'favs' : b.k === 'like' ? 'likes' : b.k === 'made' ? 'made' : null;
   const id = clean(b.id, 80);
   if (!table || !ID_RE.test(id)) return err('bad_request');
   if (b.on) {
@@ -559,6 +580,7 @@ async function sync(req, env, user) {
   const stmts = [
     ...pick(b.favs).map((id) => env.DB.prepare('INSERT OR IGNORE INTO favs (user_id, recipe_id, created_at) VALUES (?, ?, ?)').bind(user.id, id, t)),
     ...pick(b.likes).map((id) => env.DB.prepare('INSERT OR IGNORE INTO likes (user_id, recipe_id, created_at) VALUES (?, ?, ?)').bind(user.id, id, t)),
+    ...pick(b.made).map((id) => env.DB.prepare('INSERT OR IGNORE INTO made (user_id, recipe_id, created_at) VALUES (?, ?, ?)').bind(user.id, id, t)),
   ];
   if (stmts.length) await env.DB.batch(stmts);
   return me(user, env);
@@ -576,6 +598,9 @@ async function deleteMe(env, user) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM favs WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM likes WHERE user_id = ?').bind(user.id),
+    env.DB.prepare('DELETE FROM made WHERE user_id = ?').bind(user.id),
+    env.DB.prepare('DELETE FROM news_subs WHERE user_id = ?').bind(user.id),
+    env.DB.prepare('DELETE FROM news_queue WHERE user_id = ?').bind(user.id),
     env.DB.prepare('UPDATE comments SET parent_id = NULL WHERE parent_id IN (SELECT id FROM comments WHERE user_id = ?)').bind(user.id),
     env.DB.prepare('DELETE FROM comments WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
@@ -698,6 +723,10 @@ async function stats(env, url) {
     q(`SELECT COUNT(*) AS n FROM users`),
     q(`SELECT COUNT(*) AS n FROM users WHERE created_at >= ?`, from),
     q(`SELECT COUNT(*) AS n FROM comments WHERE status = 'pending'`),
+    q(`SELECT kind, key, SUM(n) AS n FROM hits WHERE day >= ? AND kind IN ('src','dev','ret','tool','nudge') GROUP BY kind, key ORDER BY n DESC`, from),
+    q(`SELECT key, SUM(n) AS n FROM hits WHERE day >= ? AND kind = 'signup_from' GROUP BY key ORDER BY n DESC LIMIT 10`, from),
+    q(`SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS n FROM users WHERE created_at >= ? GROUP BY day ORDER BY day`, from),
+    q(`SELECT (SELECT COUNT(*) FROM news_subs) AS subs, (SELECT COUNT(*) FROM news_queue WHERE status = 'wait') AS waiting, (SELECT COUNT(*) FROM news_queue WHERE status = 'sent' AND sent_at >= ?) AS sent`, from),
   ]);
   const totals = Object.fromEntries(res[5].results.map((r) => [r.kind, r.n]));
   return J({
@@ -713,6 +742,10 @@ async function stats(env, url) {
     users: res[6].results[0].n,
     newUsers: res[7].results[0].n,
     pendingComments: res[8].results[0].n,
+    groups: res[9].results.reduce((o, r) => ((o[r.kind] = o[r.kind] || {})[r.key] = r.n, o), {}),
+    signupFrom: res[10].results,
+    signupsDaily: res[11].results,
+    news: res[12].results[0],
   });
 }
 
@@ -1113,4 +1146,109 @@ export async function notifyPending(env, origin = 'https://estybarr.com', { anyH
   await sendMail(env, to, subject, text, html);
   await setSetting(env, 'notify_last', { at: Date.now(), maxId: Math.max(...results.map((c) => c.id)) });
   return { sent: true, count: n };
+}
+
+// ---------- email to signed-up readers when a new recipe goes up (opt-in only) ----------
+// Wording approved by Esty on Dec 27. Runs from the hourly cron. Free Resend sends about
+// 100 mails a day and 3,000 a month, and sign-in codes use the same allowance, so this
+// sends at most 80 a day and 2,700 a month and carries the rest over to the next day.
+// No sending at night or over Shabbat (Israel time).
+const NEWS_DAY_CAP = 80, NEWS_MONTH_CAP = 2700;
+async function unsubKey(env) {
+  let k = await getSetting(env, 'unsub_key', null);
+  if (!k) { k = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join(''); await setSetting(env, 'unsub_key', k); }
+  return k;
+}
+async function unsubToken(env, uid) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(await unsubKey(env)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode('unsub:' + uid));
+  return [...new Uint8Array(sig)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function setNews(req, env, user) {
+  const b = await body(req, 200);
+  if (b.on) await env.DB.prepare('INSERT OR IGNORE INTO news_subs (user_id, created_at) VALUES (?, ?)').bind(user.id, now()).run();
+  else await env.DB.batch([
+    env.DB.prepare('DELETE FROM news_subs WHERE user_id = ?').bind(user.id),
+    env.DB.prepare("DELETE FROM news_queue WHERE user_id = ? AND status = 'wait'").bind(user.id),
+  ]);
+  return J({ ok: true, news: !!b.on });
+}
+const pageHTML = (msg) => new Response(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>אסתי בר מתכונים</title><meta name="robots" content="noindex"></head><body style="font-family:Arial,sans-serif;background:#f8eee7;color:#3b2418;display:flex;align-items:center;justify-content:center;min-height:90vh;margin:0;padding:20px"><div style="background:#fff;border-radius:20px;padding:28px 24px;max-width:420px;text-align:center;font-size:17px;line-height:1.6"><p style="margin:0 0 18px">${msg}</p><a href="/#me" style="display:inline-block;background:#c47a55;color:#fff;padding:10px 22px;border-radius:999px;text-decoration:none;font-weight:bold">לאתר</a></div></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+async function unsub(url, env) {
+  await ready(env);
+  const uid = parseInt(url.searchParams.get('u'), 10) || 0;
+  const t = String(url.searchParams.get('t') || '');
+  if (!uid || t !== (await unsubToken(env, uid))) return pageHTML('הקישור הזה לא תקין. אפשר לכבות את המיילים באזור האישי באתר.');
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM news_subs WHERE user_id = ?').bind(uid),
+    env.DB.prepare("DELETE FROM news_queue WHERE user_id = ? AND status = 'wait'").bind(uid),
+  ]);
+  return pageHTML('הסרנו אותך מהרשימה. אפשר להצטרף שוב מתי שתרצי, באזור האישי.');
+}
+function newsMail(r, origin, unsubUrl) {
+  const link = `${origin}/#r-${encodeURIComponent(r.id)}`;
+  const img = r.img ? (/^https:\/\//.test(r.img) ? r.img : origin + '/' + String(r.img).replace(/^\/+/, '')) : '';
+  const subject = `מתכון חדש באתר: ${r.title}`;
+  const text = `היי! עלה עכשיו מתכון חדש באתר: ${r.title}\n\nלמתכון: ${link}\n\nמחכה לשמוע איך יצא לך,\nאסתי\n\n—\nקיבלת את המייל הזה כי ביקשת לשמוע על מתכונים חדשים באתר אסתי בר מתכונים.\nלהפסקת המיילים: ${unsubUrl}`;
+  const html = `<div dir="rtl" style="font-family:Arial,sans-serif;font-size:17px;line-height:1.6;color:#3b2418;background:#f8eee7;padding:20px"><div style="max-width:520px;margin:auto;background:#fff;border-radius:20px;padding:24px">
+<p style="margin:0 0 14px">היי! עלה עכשיו מתכון חדש באתר: <b>${hesc(r.title)}</b></p>
+${img ? `<a href="${hesc(link)}"><img src="${hesc(img)}" alt="${hesc(r.title)}" style="display:block;width:100%;max-width:472px;border-radius:14px;margin:0 0 16px"></a>` : ''}
+<p style="text-align:center;margin:0 0 18px"><a href="${hesc(link)}" style="display:inline-block;background:#c47a55;color:#fff;padding:12px 30px;border-radius:999px;text-decoration:none;font-weight:bold">למתכון</a></p>
+<p style="margin:0">מחכה לשמוע איך יצא לך,<br>אסתי</p></div>
+<p style="max-width:520px;margin:14px auto 0;font-size:13px;color:#7a6255;text-align:center">קיבלת את המייל הזה כי ביקשת לשמוע על מתכונים חדשים באתר אסתי בר מתכונים.<br><a href="${hesc(unsubUrl)}" style="color:#7a6255">להפסקת המיילים</a></p></div>`;
+  return { subject, text, html };
+}
+async function newsDemo(env, url) {
+  const list = await getRecipes(env, url.origin);
+  const r = list.find((x) => x.id === url.searchParams.get('r')) || list[0];
+  const m = newsMail(r, url.origin, url.origin + '/api/unsub?u=0&t=demo');
+  return new Response(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>דוגמה למייל</title><meta name="robots" content="noindex"></head><body style="margin:0"><div style="font-family:Arial,sans-serif;background:#fff4d6;padding:10px 14px;font-size:14px">תצוגה מקדימה של המייל. <b>נושא:</b> ${hesc(m.subject)}</div>${m.html}</body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+}
+function israelNow() {
+  const f = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jerusalem', weekday: 'short', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  return { wd: f.find((x) => x.type === 'weekday').value, h: +f.find((x) => x.type === 'hour').value };
+}
+export async function newsRun(env, origin = 'https://estybarr.com', { anyTime = false } = {}) {
+  if (!env.DB) return { why: 'no_db' };
+  await ready(env);
+  // 1. find recipes that are new since the last look (only ones dated in the last 7 days)
+  const list = await getRecipes(env, origin);
+  const known = await getSetting(env, 'news_known', null);
+  const ids = list.map((r) => r.id);
+  if (!known) { await setSetting(env, 'news_known', ids); return { why: 'baseline', n: ids.length }; }
+  const kset = new Set(known);
+  const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  const fresh = list.filter((r) => !kset.has(r.id) && String(r.date || '') >= weekAgo);
+  if (ids.some((id) => !kset.has(id))) await setSetting(env, 'news_known', [...new Set([...known, ...ids])]);
+  for (const r of fresh) {
+    await env.DB.prepare(`INSERT OR IGNORE INTO news_queue (recipe_id, user_id, status, created_at) SELECT ?, user_id, 'wait', ? FROM news_subs`).bind(r.id, now()).run();
+  }
+  // 2. send what waits, within the free allowance and not at night or over Shabbat
+  if (!canSend(env)) return { why: 'no_mail', queued: fresh.length };
+  const { wd, h } = israelNow();
+  if (!anyTime && (h < 8 || h >= 21 || (wd === 'Fri' && h >= 13) || wd === 'Sat')) return { why: 'quiet', queued: fresh.length };
+  const day = new Date().toISOString().slice(0, 10), month = day.slice(0, 7);
+  const cnt = (await getSetting(env, 'news_count', null)) || {};
+  const dayN = cnt.day === day ? cnt.dayN || 0 : 0, monthN = cnt.month === month ? cnt.monthN || 0 : 0;
+  const room = Math.min(NEWS_DAY_CAP - dayN, NEWS_MONTH_CAP - monthN, 40); // at most 40 per hourly run
+  if (room <= 0) return { why: 'cap', queued: fresh.length };
+  const { results: wait } = await env.DB.prepare(`SELECT q.id, q.recipe_id, q.user_id, u.email FROM news_queue q JOIN users u ON u.id = q.user_id JOIN news_subs s ON s.user_id = q.user_id WHERE q.status = 'wait' ORDER BY q.id LIMIT ?`).bind(room).all();
+  const byId = new Map(list.map((r) => [r.id, r]));
+  let sent = 0, stop = false;
+  for (const w of wait) {
+    const r = byId.get(w.recipe_id);
+    if (!r) { await env.DB.prepare("UPDATE news_queue SET status = 'gone' WHERE id = ?").bind(w.id).run(); continue; }
+    const unsubUrl = `${origin}/api/unsub?u=${w.user_id}&t=${await unsubToken(env, w.user_id)}`;
+    const m = newsMail(r, origin, unsubUrl);
+    try {
+      await sendMail(env, w.email, m.subject, m.text, m.html, { 'List-Unsubscribe': `<${unsubUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' });
+      await env.DB.prepare("UPDATE news_queue SET status = 'sent', sent_at = ? WHERE id = ?").bind(now(), w.id).run();
+      sent++;
+    } catch (e) {
+      if (e && e.code === 'E_LIMIT') { stop = true; break; } // Resend says the allowance is used up: try again next run
+      await env.DB.prepare("UPDATE news_queue SET status = 'failed' WHERE id = ?").bind(w.id).run();
+    }
+  }
+  await setSetting(env, 'news_count', { day, dayN: dayN + sent, month, monthN: monthN + sent });
+  return { sent, queued: fresh.length, stopped: stop };
 }
