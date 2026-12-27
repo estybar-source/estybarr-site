@@ -305,7 +305,7 @@ async function settings(){
  <div class="card"><div class="row" style="justify-content:space-between"><div><b>תגובות של גולשות באתר</b><p class="hint">תגובה חדשה מופיעה רק אחרי שאת מאשרת אותה.</p></div><button class="sw" id="cmsw" role="switch" aria-checked="${!!s.comments_on}" aria-label="תגובות באתר"></button></div></div>
  <div class="card"><b>כניסה עם מייל</b><p>${s.signin?'שליחת קודים מוגדרת.':'שליחת קודים עוד לא מוגדרת, אז גולשות עוד לא יכולות להתחבר.'}</p></div>
  <div class="card"><b>מחוברת בתור</b> <span dir="ltr">${esc(ME.email)}</span><p class="hint"><a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></p></div>`;
- $('#cmsw').onclick=async e=>{const on=e.currentTarget.getAttribute('aria-checked')!=='true';const x=await api('/api/admin/settings',{comments_on:on});if(x.ok){e.currentTarget.setAttribute('aria-checked',String(on));toast(on?'התגובות פתוחות באתר':'התגובות סגורות');}};
+ $('#cmsw').onclick=async e=>{const sw=e.currentTarget;const on=sw.getAttribute('aria-checked')!=='true';sw.disabled=true;const x=await api('/api/admin/settings',{comments_on:on});sw.disabled=false;if(x.ok){sw.setAttribute('aria-checked',String(on));toast(on?'התגובות פתוחות באתר':'התגובות סגורות');}else toast('לא הצלחתי לשמור. כדאי לנסות שוב.');};
 }
 const _go=go;go=t=>{main.onclick=null;main.onsubmit=null;main.onchange=null;_go(t);};
 start();
