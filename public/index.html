@@ -306,6 +306,29 @@ dialog.aid[open]{display:flex}
 .rec .rd{font-size:12px;opacity:.6}
 .demo{position:absolute;top:8px;inset-inline-end:8px;font-size:11.5px;font-weight:700;background:#FFF8E6;color:#6B4A12;border:1px solid #EBC98A;border-radius:999px;padding:1px 9px}
 .cpz{display:flex;gap:12px}
+
+/* דף הקופונים: שוברים אלגנטיים */
+.vchs{gap:34px;padding-top:30px}
+.vch{position:relative;background:linear-gradient(160deg,#FFFDFB 0%,#FBF3EC 100%);border:1px solid rgba(196,122,87,.28);border-radius:28px;padding:22px 22px 18px;gap:6px;box-shadow:0 1px 2px rgba(63,34,40,.06),0 8px 18px -6px rgba(63,34,40,.14),0 26px 40px -20px rgba(63,34,40,.22)}
+.vch::before{content:"";position:absolute;inset:7px;border:1px solid rgba(196,122,87,.18);border-radius:22px;pointer-events:none}
+.vch::after{content:"";position:absolute;top:0;inset-inline:28px;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,transparent,#D9A47F 18%,#B5714F 50%,#D9A47F 82%,transparent)}
+.vch.hasim{padding-inline-end:132px}
+.vch .cpim{top:-34px;inset-inline-end:14px;width:118px;height:118px}
+.vtop{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.vbr{font-size:12.5px!important;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
+.vhero{display:flex;align-items:baseline;gap:2px;color:var(--deep);line-height:1;margin:6px 0 2px;direction:ltr;justify-content:flex-end}
+.vhero .vn{font:800 48px/1 Heebo,sans-serif;letter-spacing:-.02em}
+.vhero .vu{font:700 24px/1 Heebo,sans-serif;color:var(--acc)}
+.vtx{font-size:15px!important;opacity:.8!important;line-height:1.45}
+.vperf{position:relative;height:1px;margin:12px -22px 12px;border-top:2px dotted rgba(196,122,87,.45)}
+.vperf::before,.vperf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px rgba(196,122,87,.28)}
+.vperf::before{inset-inline-start:-12px}.vperf::after{inset-inline-end:-12px}
+.vch .code{border:1.5px dashed rgba(196,122,87,.7);background:#fff;border-radius:14px;padding:6px;padding-inline-start:16px}
+.vch .code span{font-size:19px;letter-spacing:.14em;color:var(--deep)}
+.vch .mini{box-shadow:0 4px 10px -4px rgba(196,122,87,.7)}
+.mini.cpy.done .ic{animation:cpok .5s ease}
+@keyframes cpok{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-8deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.mini.cpy.done .ic{animation:none}}
 .cp{position:relative}
 .cp.hasim{padding-inline-end:118px}
 .cpim{position:absolute;inset-inline-end:10px;top:-22px;width:104px;height:104px;display:grid;place-items:center;animation:cpf 4.2s ease-in-out infinite;pointer-events:none}
@@ -451,7 +474,9 @@ const COUPONS=[
 const CP_IMG=[[/food\s*appeal|פוד\s*אפיל/i,'img/coupons/food-appeal.png'],[/cooking\s*chef|קוקינג\s*שף|kenwood|קנווד/i,'img/coupons/cooking-chef.png']];
 const cpImg=c=>c.img||((CP_IMG.find(([m])=>m.test(c.s||''))||[])[1]||'');
 const cpIm=c=>cpImg(c)?`<span class="cpim" aria-hidden="true"><img src="${esc(cpImg(c))}" alt="" loading="lazy"></span>`:(c.demo?`<span class="cpim ph" aria-hidden="true"><svg viewBox="0 0 64 64" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="44" height="36" rx="8"/><circle cx="24" cy="28" r="5"/><path d="M12 46l13-12 9 8 8-6 10 9"/></svg><small>תמונת המוצר</small></span>`:'');
-const cpHTML=(list)=>`<div class="cps">${list.map(c=>`<div class="cp${cpIm(c)?' hasim':''}">${cpIm(c)}<div class="top"><b>${esc(c.s)}</b><span class="k cat">דוגמה</span></div><p>${esc(c.t)}</p><div class="code"><span>${esc(c.c)}</span><button class="mini cpy" type="button" data-c="${esc(c.c)}">${IC.copy}העתקה</button></div></div>`).join('')}</div>`;
+// מספר ההנחה הגדול נלקח מהטקסט של הקופון עצמו (20%, 1000 שקלים וכו׳)
+const cpHero=t=>{const m=(t||'').match(/(\d[\d,]*)\s*(%|₪|ש["״]ח|שקלים|שקל)/);if(!m)return '';const n=m[1];return /%/.test(m[2])?`<span class="vn">${esc(n)}</span><span class="vu">%</span>`:`<span class="vu">₪</span><span class="vn">${esc(Number(n.replace(/,/g,'')).toLocaleString('he-IL'))}</span>`;};
+const cpHTML=(list)=>`<div class="cps vchs">${list.map(c=>{const h=cpHero(c.t),im=cpIm(c);return `<div class="cp vch${im?' hasim':''}">${im}<div class="vtop"><b class="vbr">${esc(c.s)}</b><span class="k cat">דוגמה</span></div>${h?`<div class="vhero" aria-hidden="true">${h}</div>`:''}<p class="vtx">${esc(c.t)}</p><div class="vperf" aria-hidden="true"></div><div class="code"><span>${esc(c.c)}</span><button class="mini cpy" type="button" data-c="${esc(c.c)}">${IC.copy}העתקה</button></div></div>`;}).join('')}</div>`;
 
 const rc=r=>`<a class="rc" href="#r-${esc(r.id)}"><span class="th">${IMG(r,'',1)}${kb(r.kosher)}</span><b>${esc(r.title)}</b></a>`;
 // ההמלצות של אסתי: נטענות מלוח הניהול (/api/recommendations). כל עוד אין המלצות מוצגות דוגמאות מסומנות.
@@ -584,7 +609,7 @@ const kg=e.target.closest('[data-kgo]');if(kg){kf=kg.dataset.kgo;cf='הכול';q
  const aq=e.target.closest('[data-aq]');if(aq){const r=R.find(x=>'r-'+x.id===location.hash.slice(1));if(r&&AI){aiOpen('ask',r);$('#aiQ').value=aq.dataset.aq;}return;}
  const ab=e.target.closest('[data-ai]');if(ab){const r=R.find(x=>'r-'+x.id===location.hash.slice(1));if(r&&AI)aiOpen(ab.dataset.ai,r);return;}
  if(e.target.closest('[data-sign]')){const d=$('#sheet');d.showModal?d.showModal():toast('הכניסה עם מייל עוד לא פעילה');return;}
- const cp=e.target.closest('.cpy');if(cp){try{await navigator.clipboard.writeText(cp.dataset.c);toast('הקוד הועתק');}catch(err){toast('הקוד: '+cp.dataset.c);}return;}
+ const cp=e.target.closest('.cpy');if(cp){try{await navigator.clipboard.writeText(cp.dataset.c);toast('הקוד הועתק');const ic=cp.querySelector('.ic');if(ic&&!cp.classList.contains('done')){const o=ic.outerHTML;ic.outerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';cp.classList.add('done');setTimeout(()=>{const n=cp.querySelector('.ic');if(n)n.outerHTML=o;cp.classList.remove('done');},2000);}}catch(err){toast('הקוד: '+cp.dataset.c);}return;}
  if(e.target.closest('#clr')){try{Object.keys(localStorage).filter(k=>k.startsWith('eb_')).forEach(k=>localStorage.removeItem(k));}catch(err){}toast('הנתונים נמחקו מהטלפון');route();}
 });
 document.addEventListener('submit',e=>{e.preventDefault();
