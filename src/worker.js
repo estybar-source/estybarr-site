@@ -9,7 +9,14 @@ const routes = {
 
 export default {
   async fetch(req, env, ctx) {
-    const path = new URL(req.url).pathname;
+    const u = new URL(req.url);
+    // one address for the site: http and www go to https://estybarr.com, so the sign-in
+    // cookie (which only travels over https) is kept and works on every visit
+    if (/^(www\.)?estybarr\.com$/.test(u.hostname) && (u.protocol === 'http:' || u.hostname.startsWith('www.'))) {
+      const to = 'https://estybarr.com' + u.pathname + u.search;
+      return Response.redirect(to, req.method === 'GET' || req.method === 'HEAD' ? 301 : 308);
+    }
+    const path = u.pathname;
     const h = routes[path];
     if (h) return h(req, env, ctx);
     // לוח הניהול, כניסה עם מייל, תגובות, קופונים ומונים (src/site.js)

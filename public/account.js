@@ -137,11 +137,12 @@
       if (!r.ok) { renderSheet(ERR[r.error] || 'משהו השתבש. כדאי לנסות שוב.'); return; }
       S.step = 'email';
       sheet.close();
-      hit('nudge', 'signup');
-      hit('signup_from', curId() || (location.hash.slice(1) || 'home'));
       const m = DEMO ? { user: { email: S.email, name: '', admin: false, favs: ls.get('eb_fav', []), likes: ls.get('eb_like', []), made: ls.get('eb_made', []), comments: 0 } }
         : await post('/api/me/sync', { favs: ls.get('eb_fav', []), likes: ls.get('eb_like', []), made: ls.get('eb_made', []) });
-      if (S.news && m.user) { if (!DEMO) await post('/api/me/news', { on: true }); m.user.news = true; }
+      if (!m.user) { sheet.showModal && sheet.showModal(); renderSheet('ההתחברות לא נשמרה בדפדפן הזה. כדאי לנסות שוב.'); return; }
+      hit('nudge', 'signup');
+      hit('signup_from', curId() || (location.hash.slice(1) || 'home'));
+      if (S.news) { if (!DEMO) await post('/api/me/news', { on: true }); m.user.news = true; }
       S.news = false;
       setMe(m.user);
       toast('איזה כיף שהתחברת! המתכונים שאהבת מחכים לך באזור האישי.');
