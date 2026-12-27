@@ -22,6 +22,8 @@ const fmt=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor
 const dur=s=>s>=3600?(s%3600?Math.floor(s/3600)+' שע׳ '+Math.round(s%3600/60)+' דק׳':(s/3600===1?'שעה':s/3600+' שעות')):(s===60?'דקה':s>=60?Math.round(s/60)+' דקות':s+' שניות');
 
 let cur=null,idx=0,vHome=null,vBox=null;
+let ST={};fetch('step-times.json').then(r=>r.ok?r.json():{}).then(d=>{ST=d||{};}).catch(()=>{});
+const stepAt=r=>Array.isArray(r.stepAt)?r.stepAt:(ST[r.id]||null);
 const T=[];let tick=null,actx=null;
 const dlg=document.createElement('dialog');dlg.id='ck';dlg.setAttribute('aria-label','מצב בישול צעד אחר צעד');document.body.appendChild(dlg);
 const fl=document.createElement('div');fl.id='ckFloat';fl.className='cktm';document.body.appendChild(fl);
@@ -40,7 +42,7 @@ const list=r=>{const o=[];let sec='';(r.steps||[]).forEach((s,i)=>{if(s&&typeof 
 const vidEl=()=>dlg.querySelector('.ckvid video');
 const draw=dir=>{const L=list(cur);const n=L.length;const done=idx>=n;
  const s=done?null:L[idx];const tms=s?times(s.t):[];const nd=s?needs(cur,s.t):[];
- const at=s&&Array.isArray(cur.stepAt)?cur.stepAt[s.i]:null;
+ const sa=s?stepAt(cur):null;const at=sa&&sa[s.i]!=null?sa[s.i]:null;
  dlg.querySelector('.ckh .t span').textContent=done?'סיימת את כל הצעדים':'צעד '+(idx+1)+' מתוך '+n;
  dlg.querySelector('.ckbar i').style.width=(done?100:Math.round(idx/n*100))+'%';
  const b=dlg.querySelector('.ckbody');

@@ -32,6 +32,7 @@
 .ckf{display:flex;gap:10px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
 .ckf .btn{flex:1}
 .ckf .btn[disabled]{opacity:.45;cursor:default}
+.ckf .btn[hidden]{display:none}
 .cktm{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 0}
 .cktm button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--acc);color:#fff;font:700 15px Heebo,sans-serif;font-variant-numeric:tabular-nums}
 .cktm button.end{background:var(--deep);animation:ckPulse 1s ease-in-out infinite}
@@ -39,4 +40,5 @@
 @keyframes ckPulse{50%{transform:scale(1.06)}}
 #ckFloat{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;padding:0;display:none}
 #ckFloat.on{display:flex}
+#ckFloat button{box-shadow:0 6px 18px rgba(44,26,23,.28)}
 @media (prefers-reduced-motion:reduce){.ckstep.in,.ckstep.back,.cktm button.end{animation:none}.ckbar i{transition:none}}
