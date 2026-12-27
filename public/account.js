@@ -107,6 +107,7 @@
       S.step = 'email';
       sheet.close();
       const m = await post('/api/me/sync', { favs: ls.get('eb_fav', []), likes: ls.get('eb_like', []) });
+      if (!m.user) { sheet.showModal && sheet.showModal(); renderSheet('ההתחברות לא נשמרה בדפדפן הזה. כדאי לנסות שוב.'); return; }
       setMe(m.user);
       toast('נכנסת בהצלחה');
       route();
