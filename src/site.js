@@ -440,7 +440,7 @@ async function media(p, env, req) {
   });
 }
 
-const TRACK_KINDS = new Set(['visitor', 'page', 'recipe', 'video', 'search', 'fav', 'like', 'share', 'src', 'dev', 'ret', 'tool', 'nudge', 'signup_from']);
+const TRACK_KINDS = new Set(['visitor', 'page', 'recipe', 'video', 'search', 'fav', 'like', 'share', 'src', 'dev', 'ret', 'tool', 'nudge', 'signup_from', 'coupon']);
 // fixed lists for the anonymous counts, so nothing free-form is stored
 const TRACK_KEYS = {
   src: /^(instagram|google|facebook|whatsapp|tiktok|pinterest|email|direct|other)$/,
@@ -448,6 +448,7 @@ const TRACK_KEYS = {
   ret: /^(new|back)$/,
   tool: /^(tick|step|cook|ai|made)$/,
   nudge: /^(fav_shown|fav_click|bar_shown|bar_click|cm_click|open|code|signup)$/,
+  coupon: /^(copy|go)\|[A-Za-z0-9_-]{1,30}\|(home|coupons|recipe|other)$/,
 };
 async function track(req, env, ctx) {
   if (BOT_RE.test(req.headers.get('user-agent') || '')) return new Response(null, { status: 204 });

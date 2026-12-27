@@ -89,6 +89,17 @@
     if (S.me && !DEMO) post('/api/me/toggle', { k, id, on });
     if (on && !S.me && S.cfg.signin) setTimeout(() => nudge('fav'), 700);
   });
+  // coupons: copy and store clicks, with where on the site they happened
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.cpy,.cpgo,.cp .lnk');
+    if (!b) return;
+    const cp = b.closest('.cp'); const cb = cp && cp.querySelector('.cpy');
+    const code = ((cb && cb.dataset.c) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 30);
+    if (!code) return;
+    const h = location.hash.slice(1) || 'home';
+    const where = h.startsWith('r-') ? 'recipe' : /^(home|coupons)$/.test(h) ? h : 'other';
+    hit('coupon', (b.classList.contains('cpy') ? 'copy' : 'go') + '|' + code + '|' + where);
+  });
   // searches
   window.addEventListener('submit', (e) => {
     const f = e.target;

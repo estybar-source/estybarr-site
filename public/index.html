@@ -100,14 +100,46 @@ h2 small{color:var(--ink);opacity:.7;font-weight:500}
 .tipln .tpush{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--deep)}
 .tipln .tpush u{color:var(--acc);font-weight:700;text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){.tipst .im{animation:none}}
-/* נקודות: מראה שקט */
-.pc{background:var(--soft)!important;border:1px solid rgba(196,122,87,.22)!important;border-radius:22px!important;padding:16px 18px!important;margin:0 0 24px!important;gap:12px!important;box-shadow:0 10px 24px -18px rgba(63,34,40,.4)}
-.pch b{font-size:15px!important;font-weight:700;color:var(--deep);letter-spacing:.01em}.pch span{font-size:12.5px!important}
-.pcst{display:inline-flex;align-items:center;gap:4px;background:none!important;border:1px solid rgba(196,122,87,.3);font-size:13px!important;font-weight:700!important;color:var(--acc)!important;padding:3px 10px!important}
-.pbar{height:3px!important;background:rgba(196,122,87,.15)!important}.pbar i{background:linear-gradient(90deg,#D9A47F,#B5714F)!important}
-.pgame{background:none!important;box-shadow:none!important;border-top:1px solid rgba(196,122,87,.18)!important;border-radius:0!important;padding:12px 0 0!important}
-.pgame b{font-size:15px!important;color:var(--deep)}.pgq{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid rgba(196,122,87,.35);color:var(--acc)}
-.pmore{font-size:13px;font-weight:600;text-underline-offset:3px}
+
+/* טיפ היום: כרטיס יוקרתי עם עיגול סטורי, הכותרת גלויה והטיפ נחשף בלחיצה */
+.tipx{margin:14px 0 22px;display:grid;gap:8px}
+.tiplux{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:26px;background:linear-gradient(160deg,#FFFDFB,#FBF1E8);border:1px solid rgba(196,122,87,.26);box-shadow:0 1px 2px rgba(63,34,40,.05),0 14px 30px -18px rgba(63,34,40,.38)}
+.tiplux::after{content:"";position:absolute;top:0;inset-inline:30px;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,transparent,#D9A47F 20%,#B5714F 50%,#D9A47F 80%,transparent)}
+.tring{flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#FFFBF6,#F6E5D6) padding-box,conic-gradient(from 200deg,#B5714F,#EBC3A0,#C47A57,#F4D9BF,#B5714F) border-box;border:3px solid transparent;box-shadow:0 0 0 3px #FFFDFB,0 8px 18px -8px rgba(181,113,79,.8);animation:tglow 3.2s ease-in-out infinite}
+.tiplux.seen .tring{background:linear-gradient(160deg,#FFFBF6,#F6E5D6) padding-box,linear-gradient(var(--line),var(--line)) border-box;animation:none}
+.tbd{display:grid;gap:3px;min-width:0}
+.tbd small{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--acc)}
+.tbd b{font-size:18px;color:var(--deep);line-height:1.3}
+.tgo2{justify-self:start;margin-top:4px;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(135deg,#C47A57,#A35E40);border-radius:999px;padding:7px 14px;box-shadow:0 6px 14px -8px rgba(163,94,64,.9)}
+.tbd em{font-style:normal;font-size:12.5px;color:#8A6A5C;margin-top:2px}.tbd em b{font-size:12.5px;color:var(--acc);font-variant-numeric:tabular-nums}
+.tipx .tpush{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-self:center;font-size:13px;color:var(--deep)}
+.tipx .tpush u{color:var(--acc);font-weight:700;text-underline-offset:3px}
+@keyframes tglow{50%{box-shadow:0 0 0 3px #FFFDFB,0 10px 24px -6px rgba(181,113,79,1)}}
+@media(prefers-reduced-motion:reduce){.tring{animation:none}}
+/* קופונים למעלה: כל הקופונים בשורה */
+.cpup .vchs{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:34px 20px 6px;scrollbar-width:none}
+.cpup .vchs::-webkit-scrollbar{display:none}
+.cpup .vch{flex:0 0 86%;scroll-snap-align:center}
+.cpup .vchs:has(.vch:only-child) .vch{flex-basis:100%}
+/* המשחק: מסלול שלבים בסגנון יוקרתי */
+.pc{position:relative;overflow:hidden;background:linear-gradient(155deg,#3F2228,#2C1A17)!important;color:#F8EEE7;border:1px solid rgba(217,164,127,.35)!important;border-radius:26px!important;padding:18px!important;margin:0 0 26px!important;gap:14px!important;box-shadow:0 18px 36px -20px rgba(44,26,23,.8)!important}
+.pc::before{content:"";position:absolute;inset:-40% -20% auto auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(217,164,127,.25),transparent 70%);pointer-events:none}
+.pch b{color:#F2C9AE!important;font-size:17px!important}.pch span{color:rgba(248,238,231,.7)!important}
+.pcst{color:#F2C9AE!important;border-color:rgba(242,201,174,.4)!important}
+.ppath{position:relative;display:flex;justify-content:space-between;align-items:center;padding:6px 4px}
+.ppath::before{content:"";position:absolute;inset-inline:12px;top:50%;height:2px;margin-top:-1px;background:rgba(242,201,174,.25)}
+.ppath::after{content:"";position:absolute;inset-inline-start:12px;top:50%;height:2px;margin-top:-1px;width:calc((100% - 24px) * var(--pp));background:linear-gradient(90deg,#B5714F,#F2C9AE)}
+.ppath i{position:relative;z-index:1;width:14px;height:14px;border-radius:50%;background:#2C1A17;border:2px solid rgba(242,201,174,.4)}
+.ppath i.on{background:#D9A47F;border-color:#F2C9AE}
+.ppath i.cur{width:22px;height:22px;background:radial-gradient(circle at 35% 35%,#FCE3CC,#C47A57);border-color:#FCE3CC;box-shadow:0 0 0 4px rgba(242,201,174,.18),0 0 16px rgba(242,201,174,.55);animation:pshine 2.6s ease-in-out infinite}
+@keyframes pshine{50%{box-shadow:0 0 0 6px rgba(242,201,174,.12),0 0 22px rgba(242,201,174,.8)}}
+.pbar{display:none!important}
+.pgame{background:#FBF3EC!important;color:var(--ink)!important;border:0!important;border-radius:18px!important;padding:12px 14px!important;box-shadow:none!important}
+.pgame b{color:var(--deep)!important}.pgame small{color:#8A6A5C!important}
+.pgq{display:grid!important;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(196,122,87,.45);color:var(--acc);font-size:inherit!important}
+.pmore{color:#F2C9AE!important}
+@media(prefers-reduced-motion:reduce){.ppath i.cur{animation:none}}
+/* נקודות */
 .ptsb{background:#FFFBF6!important;border-color:rgba(196,122,87,.35)!important;font-size:14px!important;color:var(--deep)!important;gap:5px!important}
 .band .vch{background:linear-gradient(160deg,#FFFDFB 0%,#FBF3EC 100%);border-color:rgba(196,122,87,.28)}
 .band .vperf::before,.band .vperf::after{background:var(--deep)}
@@ -535,16 +567,17 @@ home(){const s=[...R].sort((a,b)=>b.date.localeCompare(a.date));const f=s[0];
  return `<div class="pad">
  <h1>מה מבשלים היום?</h1><p class="lead">כל המתכונים מהרילסים, מסודרים במקום אחד.</p>
  <form class="srch" id="hs" role="search">${IC.search}<input id="hq" type="search" placeholder="חיפוש מתכון או מצרך" aria-label="חיפוש מתכון"></form>
- <div class="rail sty" role="group" aria-label="קטגוריות">${t?`<button type="button" class="ct tipst${seen?' seen':''}" id="tipBtn"><span class="im"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#B5714F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4.5a8 8 0 0 0-4.6 14.5c.9.7 1.4 1.6 1.4 2.6v.9h6.4v-.9c0-1 .5-1.9 1.4-2.6A8 8 0 0 0 16 4.5z"/><path d="M13 25.5h6M14 28.5h4"/><path d="M16 9.5v3M12.6 11l1.6 1.8M19.4 11l-1.6 1.8" stroke="#D9A47F"/></svg></span>טיפ היום</button>`:''}${cs.map(x=>`<button type="button" class="ct" data-cat="${esc(x.c)}"><span class="im">${x.r?`<img src="${esc(x.r.img)}" alt="" loading="lazy">`:''}</span>${esc(x.c)}</button>`).join('')}</div>
- ${t?`<div class="tipln">${tipStart()?`<span class="tcd">הטיפ הבא בעוד <b id="tipCd" dir="ltr">${toMid()}</b></span>`:''}<button type="button" class="tpush" id="pushBtn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg> רוצה לקבל את הטיפ היומי בכל בוקר? <u>הפעילי התראה</u></button></div>`:''}
+ <div class="rail sty" role="group" aria-label="קטגוריות">${cs.map(x=>`<button type="button" class="ct" data-cat="${esc(x.c)}"><span class="im">${x.r?`<img src="${esc(x.r.img)}" alt="" loading="lazy">`:''}</span>${esc(x.c)}</button>`).join('')}</div>
+ ${t?`<div class="tipx"><button type="button" class="tiplux${seen?' seen':''}" id="tipBtn"><span class="tring"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#B5714F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4.5a8 8 0 0 0-4.6 14.5c.9.7 1.4 1.6 1.4 2.6v.9h6.4v-.9c0-1 .5-1.9 1.4-2.6A8 8 0 0 0 16 4.5z"/><path d="M13 25.5h6M14 28.5h4"/><path d="M16 9.5v3M12.6 11l1.6 1.8M19.4 11l-1.6 1.8" stroke="#D9A47F"/></svg></span><span class="tbd"><small>טיפ היום</small>${t.title?`<b>${esc(t.title)}</b>`:''}<span class="tgo2">לחצי לחשוף את הטיפ היומי</span>${tipStart()?`<em>הטיפ הבא בעוד <b id="tipCd" dir="ltr">${toMid()}</b></em>`:''}</span></button><button type="button" class="tpush" id="pushBtn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg> רוצה לקבל את הטיפ היומי בכל בוקר? <u>הפעילי התראה</u></button></div>`:''}
  ${isThu()&&HOME.shabbat.length?`<section class="shb"><span class="cnd" aria-hidden="true">🕯️</span><h2>מכינים לשבת</h2><p>המתכונים שהכי אוהבים להכין לשבת.</p><div class="rail">${HOME.shabbat.map(id=>R.find(r=>r.id===id)).filter(Boolean).map(rc).join('')}</div></section>`:''}
+ <div class="band cpup"><h2>הקופונים שלי <a href="#coupons" style="color:#F2C9AE">לכולם</a></h2><p>הנחות שאסתי מביאה לכם.</p>${cpHTML(COUPONS)}</div>
+ <div id="playCard"></div>
  ${f?`<a class="feat" href="#r-${esc(f.id)}">${IMG(f,'',0)}<div class="ov"><span class="new">חדש</span><b>${esc(f.title)}</b><span class="s">${esc(f.intro)}</span></div></a>`:''}
  <h2>עוד מתכונים <a href="#recipes">לכל המתכונים</a></h2>
  <div class="grid">${s.slice(1,7).map(card).join('')||'<p class="empty">בקרוב עוד מתכונים</p>'}</div>
  ${w?(wu?`<a class="wk" href="${esc(wu)}" target="_blank" rel="noopener sponsored">${wi}</a>`:`<div class="wk">${wi}</div>`):''}
  ${(RECS.length||SHOWDEMO)?`<section class="sec"><h2>ההמלצות של אסתי</h2><p class="lead" style="margin-top:-6px">מוצרים שאתן מבקשות ממני הכי הרבה.</p><div class="rail recs">${(RECS.length?RECS:RECS_DEMO).map(recH).join('')}</div></section>`:''}
- <div id="playCard"></div>
- <div class="band"><h2>הקופונים שלי <a href="#coupons" style="color:#F2C9AE">לכולם</a></h2><p>הנחות שאסתי מביאה לכם.</p>${cpHTML(COUPONS.slice(0,1))}</div></div>`;},
+ </div>`;},
 recipes(){const l=R.filter(match).sort((a,b)=>b.date.localeCompare(a.date));
  return `<div class="pad"><h1>כל המתכונים</h1>
  <form class="srch" id="rs" role="search">${IC.search}<input id="rq" type="search" placeholder="חיפוש מתכון או מצרך" aria-label="חיפוש מתכון" value="${esc(q)}"></form>
@@ -612,6 +645,7 @@ const vInit=()=>{$$('.vid video[data-v]').forEach(v=>{const u=v.dataset.v,t=v.ge
  if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=hls;}else{step=1;v.src=base+'play_720p.mp4';}});};
 document.addEventListener('click',async e=>{
  const tb=e.target.closest('#tipBtn');if(tb){const t=tipNow();if(!t)return;ls.set('eb_tip_seen',ilISO());tb.classList.add('seen');let d=document.getElementById('tipD');if(!d){d=document.createElement('dialog');d.id='tipD';d.className='pdlg tipd';document.body.append(d);d.addEventListener('click',x=>{if(x.target===d||x.target.closest('[data-x]'))d.close();});}d.innerHTML=`<div class="aih"><h3>💡 טיפ היום</h3><button class="circ" type="button" data-x aria-label="סגירה">×</button></div>${t.title?`<h4 class="tdt">${esc(t.title)}</h4>`:''}<p class="tdp">${esc(t.t)}</p>${tipStart()?`<p class="tdn">הטיפ הבא בעוד <b dir="ltr" class="tdc">${toMid()}</b></p>`:''}`;d.showModal?d.showModal():d.setAttribute('open','');document.dispatchEvent(new CustomEvent('eb:tip'));return;}
+const ctg=e.target.closest('.ct[data-cat]');if(ctg){cf=ctg.dataset.cat;kf='הכול';q='';location.hash='recipes';return;}
 const kg=e.target.closest('[data-kgo]');if(kg){kf=kg.dataset.kgo;cf='הכול';q='';location.hash='recipes';return;}
  const c=e.target.closest('.chip');
  if(c){if(c.dataset.k!==undefined){kf=c.dataset.k;}else{cf=c.dataset.cat;if(!location.hash.startsWith('#recipes')){location.hash='recipes';return;}}route();return;}
