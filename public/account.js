@@ -400,7 +400,8 @@
 #ebBar{flex-direction:column;align-items:stretch;padding:14px 16px 12px}#ebBar p{padding-inline-end:26px}#ebBar .btn{width:100%;padding:10px 16px}
 .ebx{all:unset;cursor:pointer;font-size:22px;line-height:1;padding:4px 6px;opacity:.6;position:absolute;top:8px;inset-inline-end:8px}
 #ebFav{flex-direction:column;align-items:stretch}#ebFav .row{display:flex;gap:8px}#ebFav .btn{flex:1;padding:10px}
-#ebAsk{display:block;width:100%;margin-bottom:10px}#ebMade[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.stats:has(.ebm){grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.stats:has(.ebm) div{padding:10px 4px}
+#ebAsk{display:block;width:100%;margin-bottom:10px;line-height:1.4}#ebMade[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
 @media (prefers-reduced-motion:reduce){#ebBar,#ebFav{transition:none}}`;
   document.head.appendChild(st);
 
