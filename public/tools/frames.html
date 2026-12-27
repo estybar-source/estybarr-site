@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>frames</title>
+<style>body{margin:8px;font:13px sans-serif;background:#fff}#g{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}figure{margin:0;text-align:center}canvas{width:100%;height:auto;background:#000;display:block}figcaption{font:700 12px monospace}ol{font-size:13px;line-height:1.35;margin:8px 0;padding-right:22px}h1{font-size:15px;margin:0 0 6px}</style></head>
+<body><h1 id="t">…</h1><div id="g"></div><ol id="s"></ol>
+<script>
+(async()=>{
+const id=new URLSearchParams(location.search).get('id');const step=+(new URLSearchParams(location.search).get('step')||1);
+const R=await (await fetch('/recipes.json')).json();const r=R.find(x=>x.id===id);
+if(!r){document.getElementById('t').textContent='no recipe';return;}
+document.getElementById('t').textContent=r.title+' ('+id+')';
+const ol=document.getElementById('s');(r.steps||[]).forEach((s,i)=>{const li=document.createElement('li');li.value=i;li.textContent=typeof s==='string'?s:('== '+(s.h||''));ol.appendChild(li);});
+const m=/embed\/(\d+)\/([\w-]+)/.exec(r.embed||'');if(!m){document.getElementById('t').textContent+=' NO VIDEO';return;}
+const host={'845844':'vz-6470a017-a32.b-cdn.net'}[m[1]];
+const v=document.createElement('video');v.muted=true;v.preload='auto';v.playsInline=true;
+const srcs=['play_720p.mp4','play_480p.mp4','play_360p.mp4','play_240p.mp4'];let k=0;
+const load=()=>new Promise((ok,no)=>{v.onloadedmetadata=()=>ok();v.onerror=()=>{k++;if(k<srcs.length){v.src='https://'+host+'/'+m[2]+'/'+srcs[k];}else no();};v.src='https://'+host+'/'+m[2]+'/'+srcs[k];});
+try{await load();}catch(e){document.getElementById('t').textContent+=' VIDEO FAIL';return;}
+const d=v.duration;document.getElementById('t').textContent+=' · '+d.toFixed(1)+'s';
+const g=document.getElementById('g');
+for(let t=0;t<d;t+=step){await new Promise(ok=>{v.onseeked=ok;v.currentTime=t;});
+ const c=document.createElement('canvas');c.width=108;c.height=192;c.getContext('2d').drawImage(v,0,0,108,192);
+ const f=document.createElement('figure');const cap=document.createElement('figcaption');cap.textContent=t;f.append(c,cap);g.appendChild(f);}
+document.title='done';
+})();
+</script></body></html>
