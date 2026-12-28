@@ -143,6 +143,8 @@ h2 small{color:var(--ink);opacity:.7;font-weight:500}
 /* נקודות */
 
 /* v19: פחות עומס, סגנון אחד */
+.pc::before{display:none}
+.ppath i.cur{animation:none!important}
 .feat .s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hm2 .sty{margin-bottom:4px}
 .tipx{margin:18px 0 26px!important}
@@ -156,15 +158,6 @@ h2 small{color:var(--ink);opacity:.7;font-weight:500}
 
 .tipd .tpush{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;padding:10px;border-radius:14px;background:#FBF3EC;font-size:14px;color:var(--deep)}
 .tipd .tpush u{color:var(--acc);font-weight:700;text-underline-offset:3px}
-.pc{background:linear-gradient(160deg,#FFFDFB,#FBF1E8)!important;color:var(--ink)!important;border:1px solid rgba(196,122,87,.22)!important;box-shadow:0 10px 24px -20px rgba(63,34,40,.45)!important;margin:0 0 30px!important}
-.pc::before{display:none}
-.pch b{color:var(--deep)!important}.pch span{color:#8A6A5C!important}
-.pcst{color:var(--acc)!important;border-color:rgba(196,122,87,.35)!important}
-.ppath::before{background:rgba(196,122,87,.2)!important}
-.ppath i{background:#FFFDFB!important;border-color:rgba(196,122,87,.4)!important}
-.ppath i.on{background:#D9A47F!important;border-color:#C47A57!important}
-.ppath i.cur{background:radial-gradient(circle at 35% 35%,#FCE3CC,#C47A57)!important;border-color:#fff!important;box-shadow:0 0 0 3px rgba(196,122,87,.18)!important;animation:none!important}
-.pgame{background:#fff!important;border:1px solid rgba(196,122,87,.18)!important}
 
 /* טיפ: אייקון לפי נושא הטיפ ונורה שמרחפת */
 .tring{position:relative}
@@ -173,11 +166,7 @@ h2 small{color:var(--ink);opacity:.7;font-weight:500}
 @keyframes tfloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-6px) rotate(6deg)}}
 @media(prefers-reduced-motion:reduce){.tbulb{animation:none}}
 /* המשחק בגרסה קטנה */
-.pc{padding:12px 14px!important;gap:8px!important;margin:0 0 22px!important;border-radius:22px!important}
-.pc::before{width:150px;height:150px}
-.pch b{font-size:15px!important}.pch span{font-size:12px!important}
 .ppath{padding:2px 4px}.ppath i{width:10px;height:10px;border-width:1.5px}.ppath i.cur{width:16px;height:16px}
-.pgame{padding:8px 12px!important;border-radius:14px!important}.pgame b{font-size:14.5px!important}.pgame small{display:none}
 .pgq{width:30px!important;height:30px!important}
 .pmore{display:none!important}
 .ptsb{background:#FFFBF6!important;border-color:rgba(196,122,87,.35)!important;font-size:14px!important;color:var(--deep)!important;gap:5px!important}
