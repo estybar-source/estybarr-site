@@ -14,20 +14,47 @@
       .then(async (r) => ({ status: r.status, ...(await r.json().catch(() => ({}))) }));
   const getj = (u) => fetch(u, { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
+  // ---------- consent for one anonymous cookie (her wording, Dec 27) ----------
+  const CK = {
+    get: () => { try { return localStorage.getItem('eb_consent') || ''; } catch (e) { return ''; } },
+    set: (v) => { try { localStorage.setItem('eb_consent', v); } catch (e) {} },
+  };
+  const rnd = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  let VIDC = null;
+  function visitorId() {
+    if (CK.get() !== 'yes') return null;
+    const m = document.cookie.match(/(?:^|;\s*)eb_vid=([a-f0-9]{24})/);
+    let v = (m && m[1]) || VIDC;
+    if (!v) { v = rnd(); document.cookie = `eb_vid=${v}; Max-Age=31536000; Path=/; SameSite=Lax; Secure`; }
+    VIDC = v;
+    return v;
+  }
+  function sessionId() {
+    try {
+      const now = Date.now(), last = +sessionStorage.getItem('eb_st') || 0;
+      let sid = sessionStorage.getItem('eb_sid');
+      if (!sid || now - last > 30 * 60e3) { sid = rnd(); sessionStorage.setItem('eb_sid', sid); }
+      sessionStorage.setItem('eb_st', String(now));
+      return sid;
+    } catch (e) { return null; }
+  }
+
   // ---------- anonymous counts ----------
   const q = [];
   let qt = null;
   const send = () => {
     qt = null;
     if (!q.length) return;
-    const b = JSON.stringify({ e: q.splice(0, 5) });
+    const vid = visitorId();
+    const b = JSON.stringify({ e: q.splice(0, 10), ...(vid ? { v: vid, s: sessionId() } : {}) });
     try {
       if (!(navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([b], { type: 'application/json' }))))
         fetch('/api/track', { method: 'POST', body: b, headers: { 'content-type': 'application/json' }, keepalive: true });
     } catch (e) {}
     if (q.length) qt = setTimeout(send, 50);
   };
-  const hit = (k, v) => { if (DEMO) return; q.push([k, v]); if (!qt) qt = setTimeout(send, 400); }; // the preview demo counts nothing
+  const hit = (k, v, n) => { if (DEMO) return; q.push(n === undefined ? [k, v] : [k, v, n]); if (!qt) qt = setTimeout(send, 400); }; // the preview demo counts nothing
+  addEventListener('pagehide', () => { leaveView(); if (qt) { clearTimeout(qt); } send(); });
   try {
     const d = new Date().toISOString().slice(0, 10);
     if (localStorage.getItem('eb_day') !== d) {
@@ -51,7 +78,7 @@
   } catch (e) {}
   // which recipe tools get used: once per recipe page view
   const used = new Set();
-  const tool = (k) => { const key = k + '|' + location.hash; if (used.has(key)) return; used.add(key); hit('tool', k); };
+  const tool = (k) => { const key = k + '|' + location.hash; if (used.has(key)) return; used.add(key); const h = location.hash.slice(1); hit('tool', k, h.startsWith('r-') ? h.slice(2) : '-'); };
   document.addEventListener('change', (e) => { if (e.target.closest && e.target.closest('.ing input')) tool('tick'); }, true);
   document.addEventListener('click', (e) => {
     if (e.target.closest('.step')) tool('step');
@@ -60,10 +87,29 @@
   }, true);
   addEventListener('hashchange', () => used.clear());
   let lastView = '';
+  const V = { key: '', start: 0, hidden: 0, hidAt: 0, depth: 0 };
+  const viewKey = (h) => (h.startsWith('r-') ? h.slice(2) : /^(home|recipes|coupons|me)$/.test(h) ? h : '');
+  function leaveView() {
+    if (!V.key || !V.start) return;
+    const ms = Date.now() - V.start - V.hidden - (V.hidAt ? Date.now() - V.hidAt : 0);
+    if (ms >= 2000) hit('time', V.key, Math.round(ms / 1000));
+    V.start = 0;
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { V.hidAt = Date.now(); } else if (V.hidAt) { V.hidden += Date.now() - V.hidAt; V.hidAt = 0; }
+  });
+  addEventListener('scroll', () => {
+    if (!V.key) return;
+    const d = document.documentElement, max = d.scrollHeight - innerHeight;
+    const pct = max <= 0 ? 100 : Math.min(100, Math.round((scrollY / max) * 100));
+    for (const t of [25, 50, 75, 100]) if (pct >= t - 2 && V.depth < t) { V.depth = t; hit('scroll', V.key, t); }
+  }, { passive: true });
   const viewNow = () => {
     const h = location.hash.slice(1) || 'home';
     if (h === lastView) return;
+    leaveView();
     lastView = h;
+    Object.assign(V, { key: viewKey(h), start: Date.now(), hidden: 0, hidAt: document.visibilityState === 'hidden' ? Date.now() : 0, depth: 0 });
     if (h.startsWith('r-')) { hit('recipe', h.slice(2)); seenRecipe(h.slice(2)); }
     else if (/^(home|recipes|coupons|me)$/.test(h)) hit('page', h);
   };
@@ -73,7 +119,28 @@
     const h = location.hash.slice(1);
     if (h.startsWith('r-') && played !== h) { played = h; hit('video', h.slice(2)); }
   }, true);
-  addEventListener('hashchange', () => { played = ''; });
+  addEventListener('hashchange', () => { played = ''; vq.clear(); });
+  const vq = new Set();
+  window.addEventListener('timeupdate', (e) => {
+    const v = e.target;
+    if (!(v instanceof HTMLVideoElement) || !v.duration) return;
+    const h = location.hash.slice(1);
+    if (!h.startsWith('r-')) return;
+    const pct = (v.currentTime / v.duration) * 100;
+    for (const t of [25, 50, 75, 100]) if (pct >= (t === 100 ? 97 : t) && !vq.has(t)) { vq.add(t); hit('vprog', h.slice(2), t); }
+  }, true);
+  // coupons: seen, code copied, went to the store
+  const seenCp = new Set();
+  const cpObs = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((en) => {
+    if (!en.isIntersecting) return;
+    const c = en.target.querySelector('.cpy'); const code = c && c.dataset.c;
+    if (code && !seenCp.has(code + location.hash)) { seenCp.add(code + location.hash); hit('cp_view', code); }
+  }), { threshold: 0.6 }) : null;
+  document.addEventListener('click', (e) => {
+    const c = e.target.closest('.cpy'); if (c && c.dataset.c) { hit('cp_copy', c.dataset.c); return; }
+    const g = e.target.closest('.cpgo'); if (g) { const k = g.closest('.cp'); const code = k && k.querySelector('.cpy'); if (code && code.dataset.c) hit('cp_go', code.dataset.c); return; }
+    const t = e.target.closest('[data-ev]'); if (t) hit('ev', String(t.dataset.ev).toLowerCase().slice(0, 64));
+  }, true);
 
   // ---------- server sync of likes and favorites ----------
   const curId = () => { const h = location.hash.slice(1); return h.startsWith('r-') ? h.slice(2) : ''; };
@@ -88,17 +155,6 @@
     if (on) hit(k, id);
     if (S.me && !DEMO) post('/api/me/toggle', { k, id, on });
     if (on && !S.me && S.cfg.signin) setTimeout(() => nudge('fav'), 700);
-  });
-  // coupons: copy and store clicks, with where on the site they happened
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest('.cpy,.cpgo,.cp .lnk');
-    if (!b) return;
-    const cp = b.closest('.cp'); const cb = cp && cp.querySelector('.cpy');
-    const code = ((cb && cb.dataset.c) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 30);
-    if (!code) return;
-    const h = location.hash.slice(1) || 'home';
-    const where = h.startsWith('r-') ? 'recipe' : /^(home|coupons)$/.test(h) ? h : 'other';
-    hit('coupon', (b.classList.contains('cpy') ? 'copy' : 'go') + '|' + code + '|' + where);
   });
   // searches
   window.addEventListener('submit', (e) => {
@@ -292,6 +348,32 @@
     }).join('');
   }
 
+  // ---------- cookie banner (approved text) and Clarity, only after a yes ----------
+  function showConsent() {
+    const b = document.createElement('div');
+    b.id = 'ebCk'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'עוגיות');
+    b.innerHTML = `<p>האתר משתמש בעוגיות כדי לשפר את חוויית הגלישה. למידע נוסף: <a href="/terms.html" target="_blank" rel="noopener">תנאי השימוש</a> ו<a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></p><div class="row"><button type="button" class="btn pri" id="ebCkY">מאשרת</button><button type="button" class="btn sec" id="ebCkN">לא תודה</button></div>`;
+    document.body.appendChild(b);
+    requestAnimationFrame(() => b.classList.add('on'));
+  }
+  function loadClarity() {
+    const id = S.cfg && S.cfg.clarity;
+    if (!id || !/^[a-z0-9]{6,20}$/i.test(id) || CK.get() !== 'yes' || window.clarity || DEMO) return;
+    (function (c, l, a, r, i, t, y) {
+      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+      t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+    })(window, document, 'clarity', 'script', id);
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#ebCkR')) { VIDC = null; try { localStorage.removeItem('eb_consent'); } catch (er) {} document.cookie = 'eb_vid=; Max-Age=0; Path=/; Secure'; const r = $('#ebCkR'); if (r) r.closest('.row').remove(); showConsent(); return; }
+    const y = e.target.closest('#ebCkY'), n = e.target.closest('#ebCkN');
+    if (!y && !n) return;
+    CK.set(y ? 'yes' : 'no'); hit('consent', y ? 'yes' : 'no');
+    if (y) { visitorId(); loadClarity(); }
+    const b = $('#ebCk'); if (b) b.remove();
+  });
+
   // ---------- gentle nudges to sign in (never on the first visit, never twice in a row) ----------
   const DAY = 864e5;
   const quiet = (k, days) => Date.now() - (ls.get('eb_n_' + k, 0) || 0) < days * DAY;
@@ -302,7 +384,7 @@
     if (l.length >= 2 && !S.me && S.cfg.signin && !quiet('bar', 7)) setTimeout(showBar, 2500);
   }
   function showBar() {
-    if (S.me || $('#ebBar') || (sheet.open)) return;
+    if (S.me || $('#ebBar') || $('#ebCk') || (sheet.open)) return;
     mark('bar'); hit('nudge', 'bar_shown');
     const b = document.createElement('div');
     b.id = 'ebBar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'התראה על מתכונים חדשים');
@@ -313,6 +395,7 @@
   function hideBar() { const b = $('#ebBar'); if (b) b.remove(); }
   function nudge(kind) {
     if (kind !== 'fav' || S.me || quiet('fav', 3) || (sheet.open)) return;
+    const ck = $('#ebCk'); if (ck) ck.remove();
     mark('fav'); hit('nudge', 'fav_shown');
     hideBar();
     const d = document.createElement('div');
@@ -342,6 +425,8 @@
 
   function enhance() {
     viewNow();
+    if (cpObs) $$('.cp').forEach((x) => { if (!x.dataset.obs) { x.dataset.obs = '1'; cpObs.observe(x); } });
+    if (!CK.get() && !$('#ebCk')) showConsent();
     const h = location.hash.slice(1) || 'home';
     // coupons
     if (S.cfg.coupons.length) {
@@ -373,6 +458,8 @@
       const st = $$('.stats');
       if (st[0] && !st[0].querySelector('.ebm')) st[0].insertAdjacentHTML('beforeend', `<div class="ebm"><b>${ids.length}</b><span>הכנתי</span></div>`);
     }
+    // personal area: change the cookie choice
+    if (h === 'me' && !$('#ebCkR')) { const set = $('.set'); if (set) set.insertAdjacentHTML('beforeend', `<div class="row"><span>שינוי הבחירה בעוגיות${CK.get() ? ` (עכשיו: ${CK.get() === 'yes' ? 'מאושר' : 'לא מאושר'})` : ''}</span><button class="mini" type="button" id="ebCkR">שינוי</button></div>`); }
     // personal area
     if (h === 'me') {
       const j = $('.join');
@@ -416,8 +503,9 @@
 .cmph{display:block;max-width:100%;max-height:320px;margin-top:8px;border-radius:14px;border:1px solid var(--line)}
 #cmTo{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;color:var(--deep)}#cmTo button{all:unset;cursor:pointer;color:var(--acc)}
 #cmp button[disabled]{opacity:.5}
-#ebBar,#ebFav{position:fixed;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;background:#fff;border:1.5px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(59,36,24,.18);padding:12px 14px;display:flex;gap:10px;align-items:center;transform:translateY(20px);opacity:0;transition:transform .35s ease,opacity .35s ease;max-width:560px;margin:auto}
-#ebBar.on,#ebFav.on{transform:none;opacity:1}
+#ebCk,#ebBar,#ebFav{position:fixed;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;background:#fff;border:1.5px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(59,36,24,.18);padding:12px 14px;display:flex;gap:10px;align-items:center;transform:translateY(20px);opacity:0;transition:transform .35s ease,opacity .35s ease;max-width:560px;margin:auto}
+#ebCk.on,#ebBar.on,#ebFav.on{transform:none;opacity:1}
+#ebCk{flex-direction:column;align-items:stretch}#ebCk p{margin:0;font-size:14px;line-height:1.5}#ebCk p a{color:var(--deep)}#ebCk .row{display:flex;gap:8px;margin-top:10px}#ebCk .btn{flex:1;padding:10px}
 #ebBar p,#ebFav p{margin:0;flex:1;font-size:14px;line-height:1.4}#ebBar p b,#ebFav p b{display:block;font-size:15px;color:var(--deep)}
 #ebBar{flex-direction:column;align-items:stretch;padding:14px 16px 12px}#ebBar p{padding-inline-end:26px}#ebBar .btn{width:100%;padding:10px 16px}
 .ebx{all:unset;cursor:pointer;font-size:22px;line-height:1;padding:4px 6px;opacity:.6;position:absolute;top:8px;inset-inline-end:8px}
@@ -425,13 +513,14 @@
 .stats:has(.ebm){grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.stats:has(.ebm) div{padding:10px 4px}
 .sfnews{display:flex;gap:10px;align-items:center;margin:10px 0 12px;font-size:15px;cursor:pointer}.sfnews input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
 #ebAsk{display:block;width:100%;margin-bottom:10px;line-height:1.4}#ebMade[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
-@media (prefers-reduced-motion:reduce){#ebBar,#ebFav{transition:none}}`;
+@media (prefers-reduced-motion:reduce){#ebCk,#ebBar,#ebFav{transition:none}}`;
   document.head.appendChild(st);
 
   // ---------- start ----------
   Promise.all([getj('/api/config'), getj('/api/me')]).then(([c, m]) => {
     if (c && c.ok) S.cfg = c;
     if (DEMO) { S.cfg.signin = true; S.cfg.comments = true; }
+    loadClarity();
     if (S.cfg.signin) renderSheet();
     if (S.cfg.coupons && S.cfg.coupons.length && COUPONS) {
       COUPONS.length = 0;
