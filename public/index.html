@@ -140,6 +140,21 @@ h2 small{color:var(--ink);opacity:.7;font-weight:500}
 .pmore{color:#F2C9AE!important}
 @media(prefers-reduced-motion:reduce){.ppath i.cur{animation:none}}
 /* נקודות */
+
+/* טיפ: אייקון לפי נושא הטיפ ונורה שמרחפת */
+.tring{position:relative}
+.tic{font-size:30px;line-height:1}
+.tbulb{position:absolute;top:-12px;inset-inline-end:-8px;font-size:20px;filter:drop-shadow(0 4px 6px rgba(181,113,79,.45));animation:tfloat 3.4s ease-in-out infinite}
+@keyframes tfloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-6px) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.tbulb{animation:none}}
+/* המשחק בגרסה קטנה */
+.pc{padding:12px 14px!important;gap:8px!important;margin:0 0 22px!important;border-radius:22px!important}
+.pc::before{width:150px;height:150px}
+.pch b{font-size:15px!important}.pch span{font-size:12px!important}
+.ppath{padding:2px 4px}.ppath i{width:10px;height:10px;border-width:1.5px}.ppath i.cur{width:16px;height:16px}
+.pgame{padding:8px 12px!important;border-radius:14px!important}.pgame b{font-size:14.5px!important}.pgame small{display:none}
+.pgq{width:30px!important;height:30px!important}
+.pmore{display:none!important}
 .ptsb{background:#FFFBF6!important;border-color:rgba(196,122,87,.35)!important;font-size:14px!important;color:var(--deep)!important;gap:5px!important}
 .band .vch{background:linear-gradient(160deg,#FFFDFB 0%,#FBF3EC 100%);border-color:rgba(196,122,87,.28)}
 .band .vperf::before,.band .vperf::after{background:var(--deep)}
@@ -549,6 +564,8 @@ const isThu=()=>/[?&]day=thu\b/.test(location.search)||ilDay().wd==='Thu';
 let TIPS=null;const draftOK=/[?&]tips=draft\b/.test(location.search);
 const ilISO=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date());
 fetch('tips/tips.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.tips)&&d.tips.length&&(d.approved===true||draftOK)){TIPS=d;if((location.hash.slice(1)||'home')==='home')route();}}).catch(()=>{});
+const TIP_IC=[[/שוקולד|קקאו/,'🍫'],[/קמח/,'🌾'],[/חמאה/,'🧈'],[/ביצ|חלבונ/,'🥚'],[/שמנת|קצפת|חלב/,'🥛'],[/שמרים|בצק|לחם/,'🍞'],[/עוגיו/,'🍪'],[/עוג/,'🍰'],[/בשר|עוף|נתח/,'🥩'],[/מלח/,'🧂'],[/סוכר|קרמל/,'🍬'],[/דבש|סילאן/,'🍯'],[/לימון/,'🍋'],[/שום/,'🧄'],[/בצל/,'🧅'],[/אורז/,'🍚'],[/פסטה/,'🍝'],[/סלט|ירקות/,'🥗'],[/טיגון|שמן/,'🫒'],[/מקפיא|הקפא|הפשר/,'❄️'],[/סכין|חות/,'🔪'],[/תבלין|פלפל/,'🌶️'],[/מחבת/,'🍳'],[/תנור|אפייה/,'🔥']];
+const tipIcon=t=>t.icon||((TIP_IC.find(([m])=>m.test((t.title||'')+' '+(t.t||'')))||[])[1])||'💡';
 const tipStart=()=>TIPS&&/^\d{4}-\d{2}-\d{2}$/.test(TIPS.start||'')?TIPS.start:'';
 const tipNow=()=>{if(!TIPS)return null;const L=TIPS.tips.filter(x=>x&&x.t);if(!L.length)return null;const st=tipStart();if(!st)return L[0];const d=Math.floor((Date.parse(ilISO()+'T00:00:00Z')-Date.parse(st+'T00:00:00Z'))/864e5);return L[((d%L.length)+L.length)%L.length];};
 const toMid=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const g=k=>+p.find(x=>x.type===k).value;let s=86400-(g('hour')*3600+g('minute')*60+g('second'));const z=n=>String(n).padStart(2,'0');return z(Math.floor(s/3600))+':'+z(Math.floor(s%3600/60))+':'+z(s%60);};
@@ -568,13 +585,13 @@ home(){const s=[...R].sort((a,b)=>b.date.localeCompare(a.date));const f=s[0];
  <h1>מה מבשלים היום?</h1><p class="lead">כל המתכונים מהרילסים, מסודרים במקום אחד.</p>
  <form class="srch" id="hs" role="search">${IC.search}<input id="hq" type="search" placeholder="חיפוש מתכון או מצרך" aria-label="חיפוש מתכון"></form>
  <div class="rail sty" role="group" aria-label="קטגוריות">${cs.map(x=>`<button type="button" class="ct" data-cat="${esc(x.c)}" data-ev="story:cat"><span class="im">${x.r?`<img src="${esc(x.r.img)}" alt="" loading="lazy">`:''}</span>${esc(x.c)}</button>`).join('')}</div>
- ${t?`<div class="tipx"><button type="button" class="tiplux${seen?' seen':''}" id="tipBtn" data-ev="tip:open"><span class="tring"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#B5714F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4.5a8 8 0 0 0-4.6 14.5c.9.7 1.4 1.6 1.4 2.6v.9h6.4v-.9c0-1 .5-1.9 1.4-2.6A8 8 0 0 0 16 4.5z"/><path d="M13 25.5h6M14 28.5h4"/><path d="M16 9.5v3M12.6 11l1.6 1.8M19.4 11l-1.6 1.8" stroke="#D9A47F"/></svg></span><span class="tbd"><small>טיפ היום</small>${t.title?`<b>${esc(t.title)}</b>`:''}<span class="tgo2">לחצי לחשוף את הטיפ היומי</span>${tipStart()?`<em>הטיפ הבא בעוד <b id="tipCd" dir="ltr">${toMid()}</b></em>`:''}</span></button><button type="button" class="tpush" id="pushBtn" data-ev="tip:push"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg> רוצה לקבל את הטיפ היומי בכל בוקר? <u>הפעילי התראה</u></button></div>`:''}
+ ${t?`<div class="tipx"><button type="button" class="tiplux${seen?' seen':''}" id="tipBtn" data-ev="tip:open"><span class="tring"><span class="tic" aria-hidden="true">${tipIcon(t)}</span><span class="tbulb" aria-hidden="true">💡</span></span><span class="tbd"><small>טיפ היום</small>${t.title?`<b>${esc(t.title)}</b>`:''}<span class="tgo2">לחצי לחשוף את הטיפ היומי</span>${tipStart()?`<em>הטיפ הבא בעוד <b id="tipCd" dir="ltr">${toMid()}</b></em>`:''}</span></button><button type="button" class="tpush" id="pushBtn" data-ev="tip:push"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg> רוצה לקבל את הטיפ היומי בכל בוקר? <u>הפעילי התראה</u></button></div>`:''}
  ${isThu()&&HOME.shabbat.length?`<section class="shb"><span class="cnd" aria-hidden="true">🕯️</span><h2>מכינים לשבת</h2><p>המתכונים שהכי אוהבים להכין לשבת.</p><div class="rail">${HOME.shabbat.map(id=>R.find(r=>r.id===id)).filter(Boolean).map(rc).join('')}</div></section>`:''}
- <div class="band cpup"><h2>הקופונים שלי <a href="#coupons" style="color:#F2C9AE">לכולם</a></h2><p>הנחות שאסתי מביאה לכם.</p>${cpHTML(COUPONS)}</div>
  <div id="playCard"></div>
  ${f?`<a class="feat" href="#r-${esc(f.id)}">${IMG(f,'',0)}<div class="ov"><span class="new">חדש</span><b>${esc(f.title)}</b><span class="s">${esc(f.intro)}</span></div></a>`:''}
  <h2>עוד מתכונים <a href="#recipes">לכל המתכונים</a></h2>
  <div class="grid">${s.slice(1,7).map(card).join('')||'<p class="empty">בקרוב עוד מתכונים</p>'}</div>
+ <div class="band cpup"><h2>הקופונים שלי <a href="#coupons" style="color:#F2C9AE">לכולם</a></h2><p>הנחות שאסתי מביאה לכם.</p>${cpHTML(COUPONS)}</div>
  ${w?(wu?`<a class="wk" href="${esc(wu)}" target="_blank" rel="noopener sponsored">${wi}</a>`:`<div class="wk">${wi}</div>`):''}
  ${(RECS.length||SHOWDEMO)?`<section class="sec"><h2>ההמלצות של אסתי</h2><p class="lead" style="margin-top:-6px">מוצרים שאתן מבקשות ממני הכי הרבה.</p><div class="rail recs">${(RECS.length?RECS:RECS_DEMO).map(recH).join('')}</div></section>`:''}
  </div>`;},
