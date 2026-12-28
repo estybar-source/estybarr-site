@@ -1,4 +1,4 @@
-# אסתי בר מתכונים: התוכן באתר לא נועד לאימון מערכות בינה מלאכותית (תנאי השימוש, סעיף 2)
+# Esty Bar recipes: content on this site is not for training AI systems (terms of use, section 2)
 User-agent: GPTBot
 Disallow: /
 
