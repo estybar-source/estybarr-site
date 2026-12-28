@@ -72,8 +72,9 @@ h2 small{color:var(--ink);opacity:.7;font-weight:500}
 .vperf{position:relative;height:1px;margin:12px -22px;border-top:2px dotted rgba(196,122,87,.45)}
 .vperf::before,.vperf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px rgba(196,122,87,.28)}
 .vperf::before{inset-inline-start:-12px}.vperf::after{inset-inline-end:-12px}
-.vch .code{display:grid;grid-template-columns:minmax(0,1fr) auto auto;border:1.5px dashed rgba(196,122,87,.7);background:#fff;border-radius:14px;padding:6px;padding-inline-start:14px}
-.vch .code span{font-family:Heebo,Arial,sans-serif;font-size:18px;letter-spacing:.06em;color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;text-align:start}
+.vch .code{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:1.5px dashed rgba(196,122,87,.7);background:#fff;border-radius:14px;padding:10px}
+.vch .code span{grid-column:1/-1;text-align:center;font-family:Heebo,Arial,sans-serif;font-size:20px;letter-spacing:.1em;color:var(--deep);white-space:nowrap;padding:2px 0 4px;line-height:1.2}
+.vch .code .mini{justify-content:center}.vch .code .cpy:last-child{grid-column:1/-1}
 .vch .mini{box-shadow:0 4px 10px -4px rgba(196,122,87,.7)}
 .mini.cpy.done .ic{animation:cpok .5s ease}
 @keyframes cpok{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-8deg)}100%{transform:scale(1)}}
