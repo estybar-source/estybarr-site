@@ -885,6 +885,7 @@ const aiSend=async()=>{const q=$('#aiQ').value.trim();if(!q||AIbusy||!AI||!AIr)r
  finally{AIbusy=false;$('#aiB').disabled=false;AIc=null;}};
 $('#aiX').addEventListener('click',aiClose);
 $('#ai').addEventListener('cancel',e=>{e.preventDefault();aiClose();});
+$('#ai').addEventListener('close',()=>{pageLock(false);setTimeout(aiFit,0);});
 ['pointerdown','mousedown'].forEach(t=>$('#aiB').addEventListener(t,e=>{if(document.activeElement===$('#aiQ'))e.preventDefault();}));
 $('#ai').addEventListener('click',e=>{if(e.target.id==='ai')aiClose();});
 $('#aiQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiSend();}});
