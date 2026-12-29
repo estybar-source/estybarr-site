@@ -717,7 +717,7 @@ async function postComment(req, env, user, url, ctx) {
   const b = await body(req, 5000);
   const id = clean(b.r, 80);
   const text = clean(b.body, 1000);
-  const name = clean(b.name, 40) || user.name || '';
+  const name = b.anon === true ? 'אנונימית' : (clean(b.name, 40) || user.name || '');
   if (!ID_RE.test(id) || (text.length < 2 && !b.photo)) return err('bad_request');
   // replies hang under a top-level comment that is already showing on the same recipe
   let parent = null;

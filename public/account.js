@@ -280,7 +280,7 @@
     const b = f.querySelector('button[type=submit]'); if (!b || b.dataset.busy) return;
     b.disabled = t.value.trim().length < 2 && !CM.photo;
   };
-  window.addEventListener('input', (e) => { if (e.target.id === 'cmT') cmReady(); });
+  window.addEventListener('input', (e) => { if (e.target.id === 'cmT') cmReady(); if (e.target.id === 'cmN') { const a = $('#cmAnon'); if (a) a.remove(); } });
   const clearPhoto = () => { CM.photo = null; setTimeout(cmReady, 0); const i = $('#cmI'); if (i) { i.hidden = true; i.textContent = ''; } const f = $('#cmF'); if (f) f.value = ''; };
   const setParent = (id, name) => {
     CM.parent = id; CM.parentName = name || '';
@@ -315,6 +315,11 @@
     // nothing written and no photo: nothing to send, so no sign-in either
     if (!t || (t.value.trim().length < 2 && !CM.photo)) { if (t) t.focus(); return; }
     if (!S.me) { openSheet(); return; }
+    // no name written: ask once whether to post without a name
+    if (n && !n.value.trim() && !CM.anon) {
+      if (!$('#cmAnon')) e.target.querySelector('.cmrow').insertAdjacentHTML('afterend', '<div id="cmAnon" role="group" aria-label="לפרסם בלי שם?"><span>לפרסם בלי שם?</span><button type="button" class="mini" id="cmAnonY">לפרסם כאנונימית</button><button type="button" class="mini ghost" id="cmAnonN">להוסיף שם</button></div>');
+      return;
+    }
     if (btn) { btn.disabled = true; btn.dataset.busy = '1'; }
     try {
       let photo;
@@ -324,9 +329,9 @@
         if (!pr.ok) { toast(pr.error === 'slow_down' ? 'יותר מדי תמונות בשעה האחרונה.' : 'לא הצלחתי להעלות את התמונה. אפשר לנסות שוב.'); return; }
         photo = pr.photo;
       }
-      const r = await post('/api/comments', { r: id, body: t.value, name: n ? n.value : '', parent: CM.parent || undefined, photo });
+      const r = await post('/api/comments', { r: id, body: t.value, name: n ? n.value : '', anon: CM.anon && !(n && n.value.trim()) ? true : undefined, parent: CM.parent || undefined, photo });
       if (r.ok) {
-        t.value = ''; clearPhoto(); setParent(null);
+        t.value = ''; clearPhoto(); setParent(null); CM.anon = false;
         toast('התגובה נשלחה. היא תופיע אחרי שאסתי תאשר אותה.');
         if (n) S.me.name = n.value.trim();
       } else toast(r.error === 'slow_down' ? 'יותר מדי תגובות בשעה האחרונה.' : 'לא הצלחתי לשלוח. כדאי לנסות שוב.');
@@ -335,6 +340,8 @@
 
   window.addEventListener('click', (e) => {
     if (e.target.id === 'cmToX') { setParent(null); return; }
+    if (e.target.id === 'cmAnonY') { CM.anon = true; const a = $('#cmAnon'); if (a) a.remove(); const f = $('#cmp'); if (f) f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); return; }
+    if (e.target.id === 'cmAnonN') { const a = $('#cmAnon'); if (a) a.remove(); const n = $('#cmN'); if (n) n.focus(); return; }
     if (e.target.id === 'cmX' && S.cfg.comments) { CM.photo = null; return; } // the main script clears the preview
     const b = e.target.closest('[data-rp]');
     if (!b) return;
@@ -343,8 +350,8 @@
     setParent(+b.dataset.rp, b.dataset.nm);
   }, true);
 
-  const bubble = (c, own) => `<div class="cmq"><span class="av3" aria-hidden="true">${esc((c.name || 'ג').slice(0, 1))}</span><div class="cmc"><div class="cmbub"><b>${esc(c.name)}</b>${c.body ? `<p>${esc(c.body)}</p>` : ''}${c.photo ? `<img class="cmph" src="${esc(c.photo)}" alt="תמונה מהתגובה" loading="lazy">` : ''}</div><div class="cma"><button type="button" class="lk" data-rp="${own}" data-nm="${esc(c.name)}">השב</button></div></div></div>`;
-  const esty = (t, own) => `<div class="cmq"><span class="av3 e" aria-hidden="true">א</span><div class="cmc"><div class="cmbub e"><b>אסתי בר<span class="badge">יוצרת המתכון</span></b><p>${esc(t)}</p></div>${own ? `<div class="cma"><button type="button" class="lk" data-rp="${own}" data-nm="אסתי בר">השב</button></div>` : ''}</div></div>`;
+  const bubble = (c, own) => `<div class="cmq"><span class="av3" aria-hidden="true">${esc((c.name || 'ג').slice(0, 1))}</span><div class="cmc"><div class="cmbub"><b>${esc(c.name)}</b>${c.body ? `<p>${esc(c.body)}</p>` : ''}${c.photo ? `<img class="cmph" src="${esc(c.photo)}" alt="תמונה מהתגובה" loading="lazy">` : ''}</div><div class="cma"><button type="button" class="lk" data-rp="${own}" data-nm="${esc(c.name)}">להשיב</button></div></div></div>`;
+  const esty = (t, own) => `<div class="cmq"><span class="av3 e" aria-hidden="true">א</span><div class="cmc"><div class="cmbub e"><b>אסתי בר<span class="badge">יוצרת המתכון</span></b><p>${esc(t)}</p></div>${own ? `<div class="cma"><button type="button" class="lk" data-rp="${own}" data-nm="אסתי בר">להשיב</button></div>` : ''}</div></div>`;
   function drawComments(list, all) {
     const top = all.filter((c) => !c.parent_id).reverse(); // newest thread first
     const kids = (id) => all.filter((c) => c.parent_id === id);
@@ -505,7 +512,7 @@
     const box = $('#comments');
     if (id && box && S.cfg.comments && S.cfg.signin) {
       const soon = box.querySelector('.soonc');
-      if (soon) soon.textContent = S.me ? 'התגובה תופיע אחרי שאסתי תאשר אותה.' : 'כדי לפרסם מתחברים עם קוד במייל.';
+      if (soon) soon.textContent = S.me ? 'התגובה תופיע אחרי שאסתי תאשר אותה.' : 'כדי לפרסם, התחברי עם קוד במייל.';
       if (!S.me && !$('#ebAsk')) { const f = $('#cmp'); if (f) f.insertAdjacentHTML('afterbegin', '<button type="button" class="btn pri" id="ebAsk">התחברי לאתר כדי להגיב. נשמח לשמוע איך יצא לך</button>'); }
       if (CM.parent && !$('#cmTo')) setParent(null);
       const row = box.querySelector('.cmrow');
@@ -528,7 +535,7 @@
 .cpgo{background:var(--deep)!important;text-decoration:none}.cms.live{margin-bottom:12px}
 .cmph{display:block;max-width:100%;max-height:320px;margin-top:8px;border-radius:14px;border:1px solid var(--line)}
 #cmTo{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;color:var(--deep)}#cmTo button{all:unset;cursor:pointer;color:var(--acc)}
-#cmp button[disabled]{opacity:.5}.ebv{margin:2px 0 6px;font-size:13px;font-weight:600;color:var(--soft,#6F5148)}a.card .ebv{display:block;padding:0 10px 8px;font-size:12px}
+#cmp button[disabled]{opacity:.5}#cmAnon{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:700;color:var(--deep)}.cmph{padding:6px 12px;font-size:13.5px}.cmph .ic{width:16px;height:16px}.ebv{margin:2px 0 6px;font-size:13px;font-weight:600;color:var(--soft,#6F5148)}a.card .ebv{display:block;padding:0 10px 8px;font-size:12px}
 #ebCk,#ebBar,#ebFav{position:fixed;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;background:#fff;border:1.5px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(59,36,24,.18);padding:12px 14px;display:flex;gap:10px;align-items:center;transform:translateY(20px);opacity:0;transition:transform .35s ease,opacity .35s ease;max-width:560px;margin:auto}
 #ebCk.on,#ebBar.on,#ebFav.on{transform:none;opacity:1}
 #ebCk{flex-direction:column;align-items:stretch}#ebCk p{margin:0;font-size:14px;line-height:1.5}#ebCk p a{color:var(--deep)}#ebCk .row{display:flex;gap:8px;margin-top:10px}#ebCk .btn{flex:1 1 0;padding:10px;min-height:44px;line-height:1.2;margin:0;box-shadow:none;border:1.5px solid transparent;font-weight:600}#ebCk .btn.pri{border-color:var(--acc);font-weight:800}#ebCk .btn.sec{border-color:var(--line)}
