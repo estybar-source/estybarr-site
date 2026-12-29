@@ -31,3 +31,5 @@ Disallow: /
 
 User-agent: *
 Disallow: /api/
+
+Sitemap: https://estybarr.com/sitemap.xml

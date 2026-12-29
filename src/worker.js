@@ -3,6 +3,7 @@
 import { handleAi } from './ai.js';
 import { handleSite, notifyPending, newsRun, cleanEvents, adminGate } from './site.js';
 import { handlePush, sendDailyTip } from './push.js';
+import { handleSeo } from './seo.js';
 
 const routes = {
   '/api/ai': handleAi,
@@ -31,6 +32,9 @@ export default {
     // התראת הטיפ היומי (src/push.js)
     const push = await handlePush(req, env);
     if (push) return push;
+    // כתובת לכל מתכון (/r/...) ומפת האתר לגוגל (src/seo.js)
+    const seo = await handleSeo(req, env).catch((e) => { console.log('seo failed', e && e.message); return null; });
+    if (seo) return seo;
     // לוח הניהול, כניסה עם מייל, תגובות, קופונים ומונים (src/site.js)
     const site = await handleSite(req, env, ctx);
     if (site) return site;

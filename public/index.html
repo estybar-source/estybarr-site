@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>(function(){var m=location.pathname.match(/^\/r\/([^\/]+)\/?$/);if(m&&!location.hash)history.replaceState(null,"","/"+location.search+"#r-"+m[1]);})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -57,7 +58,9 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches) runL();
 logo.addEventListener('click',()=>{location.hash='home';runL();});
 const cats=()=>[...new Set(R.map(r=>r.cat))];
 const PH=(r,t)=>`<div class="ph" role="img" aria-label="${esc(r.title)}">${IC.heart}${t?`<b>${esc(r.title)}</b>`:''}</div>`;
-const IMG=(r,a,t)=>r.img?`<img src="${esc(r.img)}" alt="${a}"${t?' loading="lazy" decoding="async"':''}${r.imgPos?` style="object-position:${esc(r.imgPos)}"`:''}>`:PH(r,t);
+const TH=u=>{const m=/^img\/(c\d+)\.jpg$/.exec(u||'');return m?'img/t/'+m[1]+'.webp':'';};
+const IMG=(r,a,t)=>{if(!r.img)return PH(r,t);const th=t&&TH(r.img);return `<img src="${esc(th||r.img)}"${th?` data-full="${esc(r.img)}"`:''} alt="${a}"${t?' loading="lazy" decoding="async"':''}${r.imgPos?` style="object-position:${esc(r.imgPos)}"`:''}>`;};
+document.addEventListener('error',e=>{const i=e.target;if(i&&i.tagName==='IMG'&&i.dataset.full&&!i.dataset.fb){i.dataset.fb='1';i.src=i.dataset.full;}},true);
 const kb=k=>k?`<span class="k k-${esc(k)}">${esc(k)}</span>`:'';
 const outA=r=>Array.isArray(r.outro)?r.outro:(r.outro?[r.outro]:[]);
 const skHome=()=>`<div class="pad home" aria-busy="true"><section class="hsearch"><h1 class="vh">מה מבשלים היום?</h1><i class="sk sksr"></i><div class="skrow"><i class="sk skch"></i><i class="sk skch"></i><i class="sk skch"></i><i class="sk skch"></i></div></section><i class="sk skft"></i><div class="grid"><i class="sk skcd"></i><i class="sk skcd"></i><i class="sk skcd"></i><i class="sk skcd"></i></div></div>`;
@@ -224,7 +227,7 @@ const wire=r=>{
  vInit();
  $('#save').addEventListener('click',e=>{const on=tog('eb_fav',r.id);e.currentTarget.setAttribute('aria-pressed',String(on));toast(on?'נשמר למועדפים':'הוסר מהמועדפים');});
  $('#toC').addEventListener('click',e=>{e.preventDefault();$('#comments').scrollIntoView({behavior:'smooth'});});
- $('#share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);toast('הקישור למתכון הועתק');}catch(e){toast('לא הצלחתי להעתיק את הקישור כאן');}});
+ $('#share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.origin+'/r/'+encodeURIComponent(r.id));toast('הקישור למתכון הועתק');}catch(e){toast('לא הצלחתי להעתיק את הקישור כאן');}});
  const sw=$('#cook');sw.addEventListener('click',async()=>{
   if(sw.getAttribute('aria-checked')!=='true'){try{lock=await navigator.wakeLock.request('screen');sw.setAttribute('aria-checked','true');toast('המסך יישאר דולק');}catch(e){toast('בדפדפן הזה אי אפשר להשאיר את המסך דולק');}}
   else{try{await lock?.release();}catch(e){}lock=null;sw.setAttribute('aria-checked','false');}});
