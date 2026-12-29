@@ -611,6 +611,9 @@ h2 a{display:inline-block;padding:10px 0;margin:-10px 0}
 .pdlg ul.how{margin:0 0 16px}
 #aiF .btn.aisend{width:48px;height:48px;padding:0;border-radius:50%;flex:none;display:grid;place-items:center}
 #aiF .aisend svg{transform:scaleX(-1)}
+#aiF{align-items:center!important}
+#aiF .btn.aisend{box-shadow:none!important;align-self:center}
+#aiF .aisend svg{transform:scaleX(-1) translate(1px,-1px)}
 </style>
 <meta name="theme-color" content="#B5714F">
 <link rel="stylesheet" href="cook.css?v=2">
@@ -861,8 +864,10 @@ const aiOpen=(m,r)=>{AIm=m;AIr=r;AIh=[];$('#aiL').textContent='';
  $('#aiS').textContent=m==='ask'?'שאלה אחת על "'+r.title+'", ותשובה קצרה לפי המתכון.':'מספרים מה יש לכם במטבח, למי מבשלים ומה מתלבטים, ומתייעצים על "'+r.title+'".';
  $('#aiQ').placeholder=m==='ask'?'למשל: אפשר להכין בלי מיקסר?':'למשל: אין לי שוקולד לבן, מה עושים?';
  const g=$('#aiG');g.textContent='';const own=m==='ask'?(r.qa||[]).filter(x=>x.ok).map(x=>x.q).slice(0,3):[];(own.length?own:SUG[m]).forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.addEventListener('click',()=>{$('#aiQ').value=x;$('#aiQ').focus();});g.append(b);});
- const d=$('#ai');d.showModal?d.showModal():d.setAttribute('open','');setTimeout(()=>$('#aiQ').focus(),50);};
-const aiClose=()=>{try{AIc?.abort();}catch(e){}AIc=null;AIbusy=false;$('#aiB').disabled=false;const d=$('#ai');d.close?d.close():d.removeAttribute('open');};
+ const d=$('#ai');d.showModal?d.showModal():d.setAttribute('open','');aiFit();if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#aiQ').focus(),50);};
+const aiFit=()=>{const d=$('#ai'),vv=window.visualViewport;if(!d||!vv)return;if(!d.open){d.style.height='';d.style.marginBottom='';return;}const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));d.style.height=Math.round(Math.min(720,(kb?vv.height:innerHeight)*(kb?.96:.88)))+'px';d.style.marginBottom=kb+'px';};
+if(window.visualViewport){visualViewport.addEventListener('resize',aiFit);visualViewport.addEventListener('scroll',aiFit);}
+const aiClose=()=>{setTimeout(aiFit,0);try{AIc?.abort();}catch(e){}AIc=null;AIbusy=false;$('#aiB').disabled=false;const d=$('#ai');d.close?d.close():d.removeAttribute('open');};
 const aiSend=async()=>{const q=$('#aiQ').value.trim();if(!q||AIbusy||!AI||!AIr)return;
  if(AIm==='chat'&&AIh.length>=24){aiMsg('a err','ההתייעצות הזאת כבר ארוכה. אפשר לסגור ולפתוח התייעצות חדשה.');return;}
  $('#aiQ').value='';$('#aiG').textContent='';aiMsg('u',q);
