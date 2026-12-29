@@ -167,9 +167,18 @@
   const openSheet = () => { hit('nudge', 'open'); hideBar(); renderSheet(); sheet.showModal ? sheet.showModal() : null; };
   function renderSheet(msg) {
     const step = S.step;
+    if (step === 'name') {
+      sheet.innerHTML = `<h3 id="shT">איך לקרוא לך?</h3>
+        <p>השם יופיע באזור האישי שלך וליד התגובות שתכתבי.</p>
+        <form id="sfName"><input id="sfNameI" maxlength="40" required placeholder="השם הפרטי שלך" aria-label="השם הפרטי שלך" autocomplete="given-name" value="${esc((S.me && S.me.name) || '')}"><button class="btn pri" type="submit">שמירה</button></form>
+        <p><button type="button" class="lk" id="sfSkip">${S.me && S.me.name ? 'ביטול' : 'דילוג'}</button></p>`;
+      const i = sheet.querySelector('input'); if (i) setTimeout(() => i.focus(), 50);
+      return;
+    }
     sheet.innerHTML = `<h3 id="shT">התחברות לאתר</h3>
       ${step === 'email'
         ? `<p>רוצה לחזור אל המתכונים שאהבת שוב ושוב? התחברי לאתר תוך 3 שניות.</p>
+           ${S.cfg.google ? `<button type="button" class="btn sec gbtn" id="sfG"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>התחברי לאתר עם Google</button><p class="sfor">או עם קוד במייל</p>` : ''}
            <form id="sf"><input type="email" required placeholder="name@example.com" aria-label="כתובת מייל" autocomplete="email" value="${esc(S.email)}"><label class="sfnews"><input type="checkbox" id="sfNews" ${S.news ? 'checked' : ''}><span>אשמח לקבל מייל כשעולה מתכון חדש</span></label><button class="btn pri" type="submit">שליחת קוד</button></form>`
         : `<p>שלחנו קוד ל־<b dir="ltr">${esc(S.email)}</b>. כדאי לבדוק גם בקידומי מכירות ובספאם.</p>${DEMO ? '<p class="sfmsg">תצוגה מקדימה: לא נשלח מייל. אפשר לכתוב 123456.</p>' : ''}
            <form id="sf"><input inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="123456" aria-label="הקוד מהמייל" dir="ltr"><button class="btn pri" type="submit">כניסה</button></form>
@@ -212,12 +221,36 @@
       if (S.news) { if (!DEMO) await post('/api/me/news', { on: true }); m.user.news = true; }
       S.news = false;
       setMe(m.user);
-      toast('איזה כיף שהתחברת! המתכונים שאהבת מחכים לך באזור האישי.');
       route();
+      if (!m.user.name) { S.step = 'name'; renderSheet(); sheet.showModal && sheet.showModal(); }
+      else toast(`איזה כיף שהתחברת, ${first(m.user.name)}! המתכונים שאהבת מחכים לך באזור האישי.`);
     }
   }, true);
-  sheet.addEventListener('click', (e) => { if (e.target.id === 'sfBack') { S.step = 'email'; renderSheet(); } });
+  sheet.addEventListener('click', (e) => {
+    if (e.target.id === 'sfBack') { S.step = 'email'; renderSheet(); }
+    if (e.target.id === 'sfSkip') { const had = S.me && S.me.name; S.step = 'email'; sheet.close(); if (!had) toast('איזה כיף שהתחברת! אפשר להוסיף שם מתי שתרצי באזור האישי.'); renderSheet(); }
+    const g = e.target.closest('#sfG');
+    if (g) {
+      const nb = $('#sfNews'); const next = (location.hash.slice(1) || 'me').replace(/[^a-z0-9-]/g, '').slice(0, 80) || 'me';
+      hit('nudge', 'google');
+      if (DEMO) { sheet.close(); setMe({ email: 'lea@example.com', name: 'לאה', favs: ls.get('eb_fav', []), likes: ls.get('eb_like', []), made: ls.get('eb_made', []), comments: 0, news: !!(nb && nb.checked) }); route(); toast('איזה כיף שהתחברת, לאה! המתכונים שאהבת מחכים לך באזור האישי.'); return; }
+      location.href = `/api/auth/google?next=${next}${nb && nb.checked ? '&news=1' : ''}`;
+    }
+  });
+  window.addEventListener('submit', async (e) => {
+    if (e.target.id !== 'sfName') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const v = ($('#sfNameI').value || '').trim().slice(0, 40);
+    if (!v) return;
+    const r = DEMO ? { ok: true, name: v } : await post('/api/me/name', { name: v });
+    if (!r.ok) { toast('לא הצלחתי לשמור את השם. כדאי לנסות שוב.'); return; }
+    const was = S.me.name; S.me.name = r.name || v; S.step = 'email'; sheet.close(); renderSheet();
+    toast(was ? 'השם עודכן' : `נעים להכיר, ${first(S.me.name)}! המתכונים שאהבת מחכים לך באזור האישי.`);
+    const n = $('#cmN'); if (n && !n.value) n.value = S.me.name;
+    route();
+  }, true);
 
+  function first(n) { return String(n || '').trim().split(/\s+/)[0] || ''; }
   function setMe(u) {
     S.me = u || null;
     if (S.me) { ls.set('eb_fav', S.me.favs); ls.set('eb_like', S.me.likes); if (S.me.made) ls.set('eb_made', S.me.made); hideBar(); }
@@ -226,6 +259,7 @@
   // clicks that open the sheet: when signed in they do something else
   window.addEventListener('click', async (e) => {
     const t = e.target;
+    if (t.closest('#ebNm')) { e.stopImmediatePropagation(); S.step = 'name'; renderSheet(); sheet.showModal && sheet.showModal(); return; }
     if (t.closest('#ebOut')) {
       e.stopImmediatePropagation();
       if (!DEMO) await post('/api/auth/logout');
@@ -496,6 +530,11 @@
     // personal area
     if (h === 'me') {
       const j = $('.join');
+      const h1 = $('.hello h1');
+      if (h1 && S.me && S.me.name) { h1.textContent = `שלום ${first(S.me.name)}`; }
+      const set0 = $('.set');
+      if (set0 && S.me && !$('#ebNm')) set0.insertAdjacentHTML('afterbegin', `<div class="row"><span>${S.me.name ? `השם שלי: <b></b>` : 'עוד לא הוספת שם'}</span><button class="mini" type="button" id="ebNm">${S.me.name ? 'שינוי' : 'הוספה'}</button></div>`);
+      if (S.me && S.me.name) { const b = $('#ebNm') && $('#ebNm').parentNode.querySelector('b'); if (b) b.textContent = S.me.name; }
       if (j && S.me) {
         j.innerHTML = `<p>החשבון: <b dir="ltr">${esc(S.me.email)}</b>. המועדפים והלייקים נשמרים בכל מכשיר.</p>
           <div class="stack">${S.me.adminUrl ? `<a class="btn pri" href="${esc(S.me.adminUrl)}">ללוח הניהול</a>` : ''}<button class="btn sec" type="button" id="ebOut">יציאה</button></div>`;
@@ -544,7 +583,7 @@
 .ebx{all:unset;cursor:pointer;font-size:22px;line-height:1;padding:4px 6px;opacity:.6;position:absolute;top:8px;inset-inline-end:8px}
 #ebFav{flex-direction:column;align-items:stretch}#ebFav .row{display:flex;gap:8px}#ebFav .btn{flex:1;padding:10px}
 .stats:has(.ebm){grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.stats:has(.ebm) div{padding:10px 4px}
-.sfnews{display:flex;gap:10px;align-items:center;margin:10px 0 12px;font-size:15px;cursor:pointer}.sfnews input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:6px 0 4px}.sfor{text-align:center;font-size:13.5px!important;opacity:.75;margin:6px 0!important}#sfName{display:flex;flex-direction:column;gap:10px}#sfName input{font-size:16px}.sfnews{display:flex;gap:10px;align-items:center;margin:10px 0 12px;font-size:15px;cursor:pointer}.sfnews input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
 #ebAsk{display:block;width:100%;margin-bottom:10px;line-height:1.4}#ebMade[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
 @media (prefers-reduced-motion:reduce){#ebCk,#ebBar,#ebFav{transition:none}}`;
   document.head.appendChild(st);
@@ -552,7 +591,7 @@
   // ---------- start ----------
   Promise.all([getj('/api/config'), getj('/api/me')]).then(([c, m]) => {
     if (c && c.ok) S.cfg = c;
-    if (DEMO) { S.cfg.signin = true; S.cfg.comments = true; }
+    if (DEMO) { S.cfg.signin = true; S.cfg.comments = true; S.cfg.google = true; }
     loadClarity();
     if (S.cfg.signin) renderSheet();
     if (S.cfg.coupons && S.cfg.coupons.length && COUPONS) {
@@ -561,5 +600,11 @@
     }
     if (m && m.user && !DEMO) setMe(m.user);
     if (EB.R.length) route(); else enhance();
+    const back = new URLSearchParams(location.search).get('signin');
+    if (back) {
+      history.replaceState(null, '', location.pathname + location.hash);
+      if (back === 'google' && S.me) { hit('nudge', 'signup'); toast(S.me.name ? `איזה כיף שהתחברת, ${first(S.me.name)}! המתכונים שאהבת מחכים לך באזור האישי.` : 'איזה כיף שהתחברת!'); if (!S.me.name) { S.step = 'name'; renderSheet(); sheet.showModal && sheet.showModal(); } }
+      else if (back === 'failed' || back === 'slow' || back === 'google') { renderSheet(back === 'slow' ? 'יותר מדי ניסיונות. כדאי לנסות שוב בעוד כמה דקות.' : 'ההתחברות עם Google לא הצליחה. אפשר לנסות שוב, או להתחבר עם קוד במייל.'); sheet.showModal && sheet.showModal(); }
+    }
   });
 })();

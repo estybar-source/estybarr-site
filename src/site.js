@@ -396,6 +396,8 @@ export async function handleSite(request, env, ctx) {
     if (p === '/api/auth/start' && method === 'POST') return authStart(request, env);
     if (p === '/api/auth/verify' && method === 'POST') return authVerify(request, env);
     if (p === '/api/auth/logout' && method === 'POST') return authLogout(request, env);
+    if (p === '/api/auth/google' && method === 'GET') return googleStart(request, env, url);
+    if (p === '/api/auth/google/cb' && method === 'GET') return googleBack(request, env, url);
     if (p === '/api/comments' && method === 'GET') return listComments(url, env);
     if (p === '/api/recommendations' && method === 'GET') return publicRecs(env);
     if (p === '/api/unsub' && (method === 'GET' || method === 'POST')) return unsub(url, env);
@@ -443,7 +445,7 @@ async function config(env) {
     getSetting(env, 'clarity', null),
     getSetting(env, 'views_public', false),
   ]);
-  return J({ ok: true, signin: canSend(env), comments: !!comments, coupons: coupons.results, clarity: clarity || '', ...(viewsPub ? { views: true } : {}) });
+  return J({ ok: true, signin: canSend(env), google: googleOn(env), comments: !!comments, coupons: coupons.results, clarity: clarity || '', ...(viewsPub ? { views: true } : {}) });
 }
 
 // Pictures: covers Esty uploads, and photos visitors attach to comments.
@@ -657,6 +659,60 @@ async function sync(req, env, user) {
   ];
   if (stmts.length) await env.DB.batch(stmts);
   return me(user, env);
+}
+
+// ---------- sign in with Google (shows only once both secrets exist) ----------
+const googleOn = (env) => !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+const G_COOKIE = '__Host-ebg';
+const gBack = (url) => `https://${url.host}/api/auth/google/cb`;
+const goHome = (url, q) => new Response(null, { status: 302, headers: { location: `https://${url.host}/${q}`, 'cache-control': 'no-store' } });
+async function googleStart(req, env, url) {
+  if (!googleOn(env)) return err('not_found', 404);
+  if (!(await limit(env, 'g:' + ip(req), 30, 3600))) return goHome(url, '?signin=slow#me');
+  const state = rand(24);
+  const news = url.searchParams.get('news') === '1' ? '1' : '0';
+  const next = /^[a-z0-9-]{1,80}$/.test(url.searchParams.get('next') || '') ? url.searchParams.get('next') : 'me';
+  const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: gBack(url), response_type: 'code', scope: 'openid email profile', state, prompt: 'select_account' });
+  return new Response(null, { status: 302, headers: {
+    location: 'https://accounts.google.com/o/oauth2/v2/auth?' + q,
+    'set-cookie': `${G_COOKIE}=${state}.${news}.${next}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`,
+    'cache-control': 'no-store',
+  } });
+}
+async function googleBack(req, env, url) {
+  if (!googleOn(env)) return err('not_found', 404);
+  const clear = `${G_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+  const fail = () => new Response(null, { status: 302, headers: { location: `https://${url.host}/?signin=failed#me`, 'set-cookie': clear, 'cache-control': 'no-store' } });
+  const [state, news, next] = (getCookie(req, G_COOKIE) || '').split('.');
+  const code = url.searchParams.get('code') || '';
+  if (!state || !code || !safeEq(state, url.searchParams.get('state') || '')) return fail();
+  let info;
+  try {
+    const tr = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: gBack(url), grant_type: 'authorization_code' }) });
+    const tok = await tr.json();
+    if (!tok.id_token) return fail();
+    const vr = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(tok.id_token));
+    info = await vr.json();
+  } catch (e) { return fail(); }
+  if (!info || info.aud !== env.GOOGLE_CLIENT_ID || !['accounts.google.com', 'https://accounts.google.com'].includes(info.iss)
+    || String(info.email_verified) !== 'true' || Number(info.exp) * 1000 < Date.now()) return fail();
+  const email = clean(info.email, 254).toLowerCase();
+  if (!EMAIL_RE.test(email)) return fail();
+  const first = clean(info.given_name || String(info.name || '').split(' ')[0], 40) || null;
+  const t = now();
+  const u = await env.DB.prepare(
+    `INSERT INTO users (email, name, created_at, last_login) VALUES (?1, ?3, ?2, ?2)
+     ON CONFLICT(email) DO UPDATE SET last_login = ?2, name = COALESCE(users.name, ?3) RETURNING id, name`
+  ).bind(email, t, first).first();
+  if (news === '1') await env.DB.prepare('INSERT OR IGNORE INTO news_subs (user_id, created_at) VALUES (?, ?)').bind(u.id, t).run();
+  const token = rand(32);
+  await env.DB.prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires) VALUES (?, ?, ?, ?)')
+    .bind(await sha(token), u.id, t, Date.now() + SESSION_DAYS * 86400000).run();
+  const h = new Headers({ location: `https://${url.host}/?signin=google#${/^[a-z0-9-]{1,80}$/.test(next || '') ? next : 'me'}`, 'cache-control': 'no-store' });
+  h.append('set-cookie', sessionCookie(token, SESSION_DAYS * 86400));
+  h.append('set-cookie', clear);
+  return new Response(null, { status: 302, headers: h });
 }
 
 async function setName(req, env, user) {
