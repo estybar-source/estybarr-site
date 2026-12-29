@@ -516,6 +516,13 @@ header{view-transition-name:hdr}nav{view-transition-name:nav}
 .hhero .chips .cchip .cic{color:#F2C9AE}
 .hhero .chips .cchip:hover{background:rgba(255,250,246,.18)}
 .hhero .chips .cchip:focus-visible{outline-color:#FDF3EC}
+/* חידה: הצעות שעובדות גם באייפון */
+.gsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gsug:empty{display:none}
+.gso{all:unset;box-sizing:border-box;cursor:pointer;max-width:100%;padding:8px 12px;border-radius:12px;background:#FFF4EC;border:1px solid rgba(196,122,87,.35);color:var(--deep);font-size:14px;font-weight:600;line-height:1.3}
+.gso:active{background:#F8E3D4}
+.gso:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+.gsn{font-size:13px;color:#8A6A5C;padding:4px 2px}
 </style>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#B5714F">

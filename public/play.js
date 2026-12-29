@@ -144,7 +144,7 @@
     const tries = s.g.map((id) => { const x = EB.R.find((y) => y.id === id); return `<li class="${id === r.id ? 'ok' : 'no'}">${id === r.id ? '✓' : '✕'} ${esc(x ? x.title : id)}</li>`; }).join('');
     const end = s.done ? `<div class="gend ${s.win ? 'w' : 'l'}"><b>${s.win ? '🎉 נכון! זה ' + esc(r.title) : 'הפעם זה היה ' + esc(r.title)}</b><span>${s.win ? 'פתרת ב־' + s.g.length + ' מתוך ' + MAXG : 'מחר יש חידה חדשה'}</span>
         <div class="grow"><a class="mini" href="#r-${esc(r.id)}" id="gGo" data-ev="game:${s.win ? 'win_recipe' : 'lose_recipe'}">למתכון</a><button type="button" class="mini ghost" id="gShare" data-ev="game:share">שיתוף התוצאה</button></div></div>` :
-      `<form id="gF" class="gf"><input id="gQ" list="gL" autocomplete="off" placeholder="איזה מתכון זה?" aria-label="הניחוש שלך"><datalist id="gL">${EB.R.map((x) => `<option value="${esc(x.title)}">`).join('')}</datalist><button class="btn pri" type="submit">ניחוש</button></form><p class="gleft">נשארו ${MAXG - s.g.length} ניחושים. כל טעות חושפת עוד מצרך ומחדדת את התמונה.</p>`;
+      `<div class="gsug" id="gS" role="listbox" aria-label="הצעות"></div><form id="gF" class="gf"><input id="gQ" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="איזה מתכון זה?" aria-label="הניחוש שלך"><button class="btn pri" type="submit">ניחוש</button></form><p class="gleft">נשארו ${MAXG - s.g.length} ניחושים. כל טעות חושפת עוד מצרך ומחדדת את התמונה.</p>`;
     return `<div class="aih"><h3>נחשי את המתכון</h3><button class="circ" type="button" data-x aria-label="סגירה">×</button></div>
       <div class="gimg"><img src="${esc(r.img)}" alt="" style="filter:blur(${blur}px)"></div>
       <h4 class="gh">המצרכים שנחשפו</h4><ul class="gits">${its.slice(0, show).map((x) => `<li>${esc(x)}</li>`).join('')}${show < its.length ? `<li class="hid">עוד ${its.length - show} מצרכים מוסתרים</li>` : ''}</ul>
@@ -156,11 +156,19 @@
     d.querySelector('#gGo')?.addEventListener('click', () => d.close());
     d.querySelector('#gShare')?.addEventListener('click', shareGame);
     const f = d.querySelector('#gF'); if (!f) return;
+    const q = d.querySelector('#gQ'), sg = d.querySelector('#gS');
+    const sugg = () => {
+      const v = norm(q.value); if (v.length < 2) { sg.innerHTML = ''; return; }
+      const tried = G().g, hits = EB.R.filter((x) => !tried.includes(x.id) && norm(x.title).includes(v)).slice(0, 5);
+      sg.innerHTML = hits.map((x) => `<button type="button" class="gso" data-id="${esc(x.id)}">${esc(x.title)}</button>`).join('') || '<span class="gsn">לא מצאתי מתכון בשם הזה</span>';
+    };
+    q.addEventListener('input', sugg);
+    sg.addEventListener('click', (e) => { const b = e.target.closest('.gso'); if (!b) return; const x = EB.R.find((y) => y.id === b.dataset.id); if (!x) return; q.value = x.title; sg.innerHTML = ''; f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true })); });
     f.addEventListener('submit', (e) => {
       e.preventDefault(); e.stopPropagation();
       const r = puzzle(), v = norm(d.querySelector('#gQ').value); if (!v) return;
-      const pick = EB.R.find((x) => norm(x.title) === v) || EB.R.find((x) => norm(x.title).includes(v) && v.length > 3);
-      if (!pick) { toast('בחרי מתכון מהרשימה'); return; }
+      const hits = EB.R.filter((x) => norm(x.title).includes(v)); const pick = EB.R.find((x) => norm(x.title) === v) || (hits.length === 1 ? hits[0] : null);
+      if (!pick) { toast(hits.length ? 'בחרי אחד מהמתכונים שמופיעים מעל' : 'לא מצאתי מתכון בשם הזה'); sugg(); return; }
       const s = G(); if (s.done || s.g.includes(pick.id)) { if (s.g.includes(pick.id)) toast('כבר ניחשת את זה'); return; }
       s.g.push(pick.id);
       if (pick.id === r.id) { s.done = true; s.win = true; }
