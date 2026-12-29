@@ -587,6 +587,22 @@ h2 a{display:inline-block;padding:10px 0;margin:-10px 0}
 .tipx .tpush2 u{color:var(--acc-t);font-weight:700;text-underline-offset:3px}
 .tipx .tpush2 svg{color:var(--acc-t);flex:none}
 .tipx .tpush2:focus-visible{outline:2px solid var(--deep);outline-offset:2px;border-radius:12px}
+/* v30: וידאו במתכון הראשי, "חדש השבוע" */
+.fmed{position:relative;overflow:hidden}
+.feat.feat2 .fmed img,.feat.feat2 .fmed .ph{height:clamp(160px,22vh,200px)!important}
+.hv2{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.hv2.on{opacity:1}
+.fplay{position:absolute;bottom:10px;inset-inline-end:10px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,250,246,.9);color:var(--deep);box-shadow:0 4px 12px -4px rgba(44,26,23,.5)}
+.fplay svg{margin-inline-start:2px}
+.feat.feat2{margin-bottom:16px!important}
+.nwk{margin:0 0 18px}
+.nwk h2{margin:0 0 8px;font-size:18px}
+.nrow{gap:10px!important}
+.nc{flex:0 0 34%!important;display:grid;gap:6px;text-decoration:none;color:var(--ink)}
+.nth{position:relative;display:block;border-radius:16px;overflow:hidden;aspect-ratio:1/1;background:var(--soft);border:1px solid var(--line)}
+.nth img,.nth .ph{width:100%;height:100%;object-fit:cover;display:block}
+.nc b{font-size:13px;line-height:1.3;font-weight:700;color:var(--deep);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nth .nw{bottom:6px;inset-inline-start:6px;font-size:11px}
 </style>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#B5714F">
@@ -673,6 +689,14 @@ const LOOK=new URLSearchParams(location.search).get('look')||'a';
 const ilISO=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date());
 const daysAgo=d=>{if(!d)return 99;const a=Date.parse(ilISO()+'T00:00:00Z'),b=Date.parse(String(d).slice(0,10)+'T00:00:00Z');return isNaN(b)?99:Math.round((a-b)/864e5);};
 const isNew=r=>daysAgo(r.date)<=7;
+const heroOk=f=>!!(f&&f.embed&&/^https:\/\/iframe\.mediadelivery\.net\/embed\/(\d+)\/([\w-]+)$/.test(f.embed));
+const heroVid=()=>{const v=$('#view video.hv2[data-hv]');if(!v)return;const c=navigator.connection;
+ if((c&&c.saveData)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const m=/^https:\/\/iframe\.mediadelivery\.net\/embed\/(\d+)\/([\w-]+)$/.exec(v.dataset.hv);v.removeAttribute('data-hv');const host=m&&BCDN[m[1]];if(!host)return;
+ const base='https://'+host+'/'+m[2]+'/';const list=v.canPlayType('application/vnd.apple.mpegurl')?[base+'playlist.m3u8']:[base+'play_360p.mp4',base+'play_480p.mp4',base+'play_720p.mp4'];let k=0;
+ const go=()=>{if(k>=list.length){v.remove();return;}v.src=list[k++];v.play().catch(()=>{});};
+ v.addEventListener('error',go);v.addEventListener('playing',()=>v.classList.add('on'),{once:true});
+ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){if(!v.src)go();else v.play().catch(()=>{});}else if(v.src)v.pause();});},{threshold:.3});io.observe(v);};
 const upTxt=d=>{const n=daysAgo(d);return n<=0?'עלה היום':n===1?'עלה אתמול':n<=7?'עלה השבוע':'';};
 fetch('tips/tips.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.tips)&&d.tips.length&&(d.approved===true||draftOK)){TIPS=d;if((location.hash.slice(1)||'home')==='home')route();}}).catch(()=>{});
 const TIP_IC=[[/שוקולד|קקאו/,'🍫'],[/קמח/,'🌾'],[/חמאה/,'🧈'],[/ביצ|חלבונ/,'🥚'],[/שמנת|קצפת|חלב/,'🥛'],[/שמרים|בצק|לחם/,'🍞'],[/עוגיו/,'🍪'],[/עוג/,'🍰'],[/בשר|עוף|נתח/,'🥩'],[/מלח/,'🧂'],[/סוכר|קרמל/,'🍬'],[/דבש|סילאן/,'🍯'],[/לימון/,'🍋'],[/שום/,'🧄'],[/בצל/,'🧅'],[/אורז/,'🍚'],[/פסטה/,'🍝'],[/סלט|ירקות/,'🥗'],[/טיגון|שמן/,'🫒'],[/מקפיא|הקפא|הפשר/,'❄️'],[/סכין|חות/,'🔪'],[/תבלין|פלפל/,'🌶️'],[/מחבת/,'🍳'],[/תנור|אפייה/,'🔥']];
@@ -707,12 +731,13 @@ home(){if(!R.length)return skHome();const s=[...R].sort((a,b)=>b.date.localeComp
  <section class="hhero"><h1 class="vh">מה מבשלים היום?</h1>
  <form class="srch" id="hs" role="search">${IC.search}<input id="hq" type="search" placeholder="חיפוש מתכון או מצרך" aria-label="חיפוש מתכון"></form>
  <div class="rail chips" role="group" aria-label="קטגוריות">${cs.map(x=>`<button type="button" class="ct cchip" data-cat="${esc(x.c)}" data-ev="chip:cat">${catIc(x.c)}${esc(x.c)}</button>`).join('')}</div></section>
- ${f?`<a class="feat feat2" href="#r-${esc(f.id)}">${IMG(f,'',0)}<div class="ov"><span class="new">${esc(upTxt(f.date)||'חדש')}</span><b>${esc(f.title)}</b><span class="s">${esc(f.intro)}</span></div></a>`:''}
+ ${f?`<a class="feat feat2" href="#r-${esc(f.id)}"><div class="fmed">${IMG(f,'',0)}${heroOk(f)?`<video class="hv2" muted loop playsinline webkit-playsinline preload="none" aria-hidden="true" data-hv="${esc(f.embed)}"></video>`:''}<span class="fplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></div><div class="ov"><span class="new">${esc(upTxt(f.date)||'חדש')}</span><b>${esc(f.title)}</b><span class="s">${esc(f.intro)}</span></div></a>`:''}
+ ${s.length>2?`<section class="nwk"><h2>חדש השבוע</h2><div class="rail nrow">${s.slice(1,5).map(r=>`<a class="nc" href="#r-${esc(r.id)}"><span class="nth">${IMG(r,'',1)}${isNew(r)?'<span class="nw">חדש</span>':''}</span><b>${esc(r.title)}</b></a>`).join('')}</div></section>`:''}
  ${t?`<div class="tipx"><button type="button" class="tiplux${seen?' seen':''}" id="tipBtn" data-ev="tip:open"><span class="tring"><span class="tic" aria-hidden="true">${tipIcon(t)}</span><span class="tbulb" aria-hidden="true">💡</span></span><span class="tbd"><small>טיפ היום</small>${t.title?`<b>${esc(t.title)}</b>`:''}<span class="tgo2 tnot">לחצי לקרוא</span><span class="tgo2 tdone">קראת היום</span>${tipStart()?`<em>הטיפ הבא בעוד <b id="tipCd" dir="ltr">${toMid()}</b></em>`:''}</span></button><button type="button" class="tpush tpush2" data-push data-ev="tip:push_home"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg> רוצה לקבל את הטיפ היומי בכל בוקר? <u>הפעילי התראה</u></button></div>`:''}
  <div id="playCard"></div>
  ${isThu()&&HOME.shabbat.length?`<section class="shb"><span class="cnd" aria-hidden="true">🕯️</span><h2>מכינים לשבת</h2><p>המתכונים שהכי אוהבים להכין לשבת.</p><div class="rail">${HOME.shabbat.map(id=>R.find(r=>r.id===id)).filter(Boolean).map(rc).join('')}</div></section>`:''}
  <h2>עוד מתכונים <a href="#recipes">לכל המתכונים</a></h2>
- <div class="grid">${s.slice(1,7).map(card).join('')}</div>
+ <div class="grid">${s.slice(5,11).map(card).join('')}</div>
  <div class="band cpup"><h2>הקופונים שלי <a href="#coupons">לכל הקופונים</a></h2><p>ההנחות שלי בשבילך.</p>${COUPONS.some(c=>!c.demo)?cpHTML(COUPONS.filter(c=>!c.demo)):'<div class="skrow" aria-hidden="true"><i class="sk skcp"></i><i class="sk skcp"></i></div>'}</div>
  ${w?(wu?`<a class="wk" href="${esc(wu)}" target="_blank" rel="noopener sponsored">${wi}</a>`:`<div class="wk">${wi}</div>`):''}
  ${(RECS.length||SHOWDEMO)?`<section class="sec"><h2>ההמלצות של אסתי</h2><p class="lead" style="margin-top:-6px">מוצרים שאתן מבקשות ממני הכי הרבה.</p><div class="rail recs">${(RECS.length?RECS:RECS_DEMO).map(recH).join('')}</div></section>`:''}
@@ -757,7 +782,7 @@ const route=()=>{const h=location.hash.slice(1)||'home';const v=$('#view');let r
  $$('.tab').forEach(a=>{const on=a.dataset.t===(V[h]?h:t==='recipes'?'recipes':'home');a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
  if(r){document.title=r.title+' · אסתי בר מתכונים';wire(r);}else document.title='אסתי בר מתכונים';
  if(!r&&lock){lock.release().catch(()=>{});lock=null;}
- cnt();aiShow();};
+ cnt();aiShow();if(!r)heroVid();};
 const cnt=()=>{const c=$('#cnt');if(c){const b=$$('.ing input');c.textContent=b.filter(x=>x.checked).length+' מתוך '+b.length;}};
 const wire=r=>{
  const save=()=>ls.set('eb_tick_'+r.id,{i:$$('.ing input').filter(b=>b.checked).map(b=>+b.dataset.i),s:$$('.step[aria-pressed="true"]').map(b=>+b.dataset.s)});
