@@ -239,6 +239,45 @@ async function currentUser(req, env) {
   if (!row) return null;
   return { ...row, admin: isAdmin(env, row.email) };
 }
+// Who may reach the dashboard: only a signed-in session of the email in ADMIN_EMAIL.
+// When ACCESS_TEAM and ACCESS_AUD are set (Cloudflare Access in front of /admin),
+// the request must also carry Access's signed pass for that same email.
+export async function adminGate(request, env) {
+  const user = await currentUser(request, env);
+  return (await adminOk(request, env, user)) ? user : null;
+}
+async function adminOk(request, env, user) {
+  if (!user || !user.admin) return false;
+  if (!env.ACCESS_TEAM || !env.ACCESS_AUD) return true;
+  const claims = await accessClaims(request, env);
+  return !!(claims && claims.email && isAdmin(env, claims.email));
+}
+let ACCESS_KEYS = null, ACCESS_KEYS_AT = 0;
+const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+async function accessClaims(request, env) {
+  try {
+    const tok = request.headers.get('cf-access-jwt-assertion') || getCookie(request, 'CF_Authorization');
+    if (!tok) return null;
+    const [h, b, sig] = tok.split('.');
+    if (!h || !b || !sig) return null;
+    const head = JSON.parse(new TextDecoder().decode(b64u(h)));
+    const claims = JSON.parse(new TextDecoder().decode(b64u(b)));
+    const team = String(env.ACCESS_TEAM).replace(/^https?:\/\//, '').replace(/\.cloudflareaccess\.com.*$/, '');
+    const iss = `https://${team}.cloudflareaccess.com`;
+    const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+    if (claims.iss !== iss || !aud.includes(env.ACCESS_AUD) || !(claims.exp * 1000 > Date.now())) return null;
+    if (!ACCESS_KEYS || Date.now() - ACCESS_KEYS_AT > 3600e3) {
+      const r = await fetch(`${iss}/cdn-cgi/access/certs`);
+      if (!r.ok) return null;
+      ACCESS_KEYS = (await r.json()).keys || []; ACCESS_KEYS_AT = Date.now();
+    }
+    const jwk = ACCESS_KEYS.find((k) => k.kid === head.kid);
+    if (!jwk || head.alg !== 'RS256') return null;
+    const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+    const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(sig), new TextEncoder().encode(h + '.' + b));
+    return ok ? claims : null;
+  } catch (e) { return null; }
+}
 function isAdmin(env, email) {
   const list = String(env.ADMIN_EMAIL || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
   return list.includes(String(email).toLowerCase());
@@ -375,8 +414,8 @@ export async function handleSite(request, env, ctx) {
       return err('not_found', 404);
     }
     if (p.startsWith('/api/admin/')) {
-      if (!user) return err('signin_required', 401);
-      if (!user.admin) return err('forbidden', 403);
+      // to anyone but Esty this looks like an address that doesn't exist
+      if (!(await adminOk(request, env, user))) return err('not_found', 404);
       return admin(request, env, url, user);
     }
     return err('not_found', 404);
@@ -549,7 +588,7 @@ async function authVerify(req, env) {
       env.DB.prepare('DELETE FROM codes WHERE expires < ?').bind(Date.now()),
     ]);
   }
-  return J({ ok: true, email, name: u.name || '', admin: isAdmin(env, email) }, 200, {
+  return J({ ok: true, email, name: u.name || '', ...(isAdmin(env, email) ? { admin: true } : {}) }, 200, {
     'set-cookie': sessionCookie(token, SESSION_DAYS * 86400),
   });
 }
@@ -574,7 +613,7 @@ async function me(user, env) {
     user: {
       email: user.email,
       name: user.name || '',
-      admin: user.admin,
+      ...(user.admin ? { admin: true, adminUrl: '/admin/' } : {}),
       favs: f.results.map((x) => x.recipe_id),
       likes: l.results.map((x) => x.recipe_id),
       comments: c.results[0].n,
