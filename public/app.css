@@ -342,7 +342,7 @@ footer a{color:var(--c-ink-2)}
 .code{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:var(--s-2);margin-top:var(--s-2)}
 .code span{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 var(--s-3);border:1.5px dashed rgba(196,122,87,.6);border-radius:var(--r-md);background:#fff;color:var(--c-deep);font:800 18px/1 var(--f-body);letter-spacing:.08em;direction:ltr;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
 .code .mini{width:100%}
-.cpgo{background:var(--c-surface)!important;color:var(--c-deep)!important;border:1.5px solid var(--c-brand)!important;text-decoration:none}
+.code a.mini.cpgo{background:#fff!important;color:var(--c-deep)!important;border:1.5px solid var(--c-brand)!important;text-decoration:none}
 .mini.cpy.done{background:var(--c-ok)}
 .cp .k.cat{position:absolute;top:var(--s-3);inset-inline-end:var(--s-3)}
 .band{margin-bottom:var(--s-7)}
