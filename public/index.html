@@ -664,7 +664,7 @@ fetch('home.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&
 const ilDay=()=>{const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(new Date());const g=t=>(f.find(x=>x.type===t)||{}).value;return{wd:g('weekday'),n:Math.floor(Date.UTC(+g('year'),+g('month')-1,+g('day'))/864e5)};};
 const isThu=()=>/[?&]day=thu\b/.test(location.search)||ilDay().wd==='Thu';
 let TIPS=null;const draftOK=/[?&]tips=draft\b/.test(location.search);
-const LOOK=new URLSearchParams(location.search).get('look')||'';
+const LOOK=new URLSearchParams(location.search).get('look')||'a';
 const ilISO=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date());
 const daysAgo=d=>{if(!d)return 99;const a=Date.parse(ilISO()+'T00:00:00Z'),b=Date.parse(String(d).slice(0,10)+'T00:00:00Z');return isNaN(b)?99:Math.round((a-b)/864e5);};
 const isNew=r=>daysAgo(r.date)<=7;
