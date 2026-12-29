@@ -11,7 +11,7 @@
 <title>אסתי בר מתכונים</title>
 <meta name="claude:search" content="A Hebrew recipes website, phone first, built from a cook's own Instagram reels. Readers browse a photo grid of recipes, search, filter by category and by dairy, meat or pareve, and open a recipe page with tick-off ingredients and steps, a cooking mode that keeps the screen on, saving to favorites. Also a coupons tab and a personal area, in apricot and cocoa colors.">
 <link rel="preload" href="fonts/heebo-he.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=3">
+<link rel="stylesheet" href="app.css?v=4">
 <link rel="stylesheet" href="cook.css?v=2">
 </head>
 <body>
@@ -159,7 +159,7 @@ home(){if(!R.length)return skHome();const s=[...R].sort((a,b)=>b.date.localeComp
  ${w?(wu?`<a class="wk" href="${esc(wu)}" target="_blank" rel="noopener sponsored">${wi}</a>`:`<div class="wk">${wi}</div>`):''}
  ${(RECS.length||SHOWDEMO)?`<section class="sec"><h2>ההמלצות של אסתי</h2><p class="lead" style="margin-top:-6px">מוצרים שאתן מבקשות ממני הכי הרבה.</p><div class="rail recs">${(RECS.length?RECS:RECS_DEMO).map(recH).join('')}</div></section>`:''}
  </div>`;},
-recipes(){const l=R.filter(match).sort((a,b)=>b.date.localeCompare(a.date));const C=col&&COLS.find(c=>c.id===col);const act=!!(q.trim()||kf!=='הכול'||cf!=='הכול'||C);
+recipes(){if(!R.length)return `<div class="pad" aria-busy="true"><h1>כל המתכונים</h1><i class="sk sksr"></i><div class="skrow"><i class="sk skch"></i><i class="sk skch"></i><i class="sk skch"></i></div><div class="grid" style="margin-top:24px"><i class="sk skcd"></i><i class="sk skcd"></i><i class="sk skcd"></i><i class="sk skcd"></i></div></div>`;const l=R.filter(match).sort((a,b)=>b.date.localeCompare(a.date));const C=col&&COLS.find(c=>c.id===col);const act=!!(q.trim()||kf!=='הכול'||cf!=='הכול'||C);
  return `<div class="pad"><h1>כל המתכונים</h1>
  ${srchHTML('rs','rq',q)}
  <div class="fbar"><div class="seg" role="group" aria-label="חלבי, בשרי או פרווה">${['הכול','חלבי','בשרי','פרווה'].map(k=>`<button class="chip" type="button" data-k="${esc(k)}" aria-pressed="${k===kf}">${esc(k)}</button>`).join('')}</div><span class="fsep" aria-hidden="true"></span>${chips(['הכול',...cats()],cf,'cat')}</div>
