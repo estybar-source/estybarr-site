@@ -523,6 +523,44 @@ header{view-transition-name:hdr}nav{view-transition-name:nav}
 .gso:active{background:#F8E3D4}
 .gso:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 .gsn{font-size:13px;color:#8A6A5C;padding:4px 2px}
+/* v26: בהיר, וגוש כהה אחד בלבד (המשחק) */
+:root{--acc-t:#9E5A3A}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hhero{margin:2px 0 18px!important;padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+.hhero::after{display:none!important}
+.hhero .srch{border-color:var(--line)!important}
+.hhero .rail.chips{margin:0 -18px!important;padding-inline:18px!important}
+.hhero .chips .ct.cchip{background:#FFFAF6!important;border-color:rgba(196,122,87,.28)!important;color:var(--deep)!important;min-height:40px}
+.hhero .chips .cchip .cic{color:var(--acc-t)!important}
+.feat.feat2{height:auto;min-height:0;max-height:none;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.feat.feat2 img,.feat.feat2 .ph{height:clamp(210px,38vh,320px);width:100%;object-fit:cover;display:block}
+.feat.feat2 .ov{position:static;padding:14px 16px 16px;background:none}
+.feat.feat2 .new{background:var(--acc-t);color:#fff}
+.feat.feat2 b{font-size:22px;color:var(--deep)}
+.feat.feat2 span.s{opacity:1;color:#6E5A5C}
+.band.cpup{background:transparent;color:var(--ink);padding:0}
+.band.cpup h2{color:var(--deep)}
+.band.cpup p{opacity:1;color:#6E5A5C}
+.band .vperf::before,.band .vperf::after{background:var(--bg,#F8EEE7)}
+.cpup .vchs{margin:0 -18px;padding-inline:18px}
+h2 a,.tgo2,#tipCd,.tbd small,.vbr,.vtx em{color:var(--acc-t)!important}
+.tgo2{min-height:24px}
+.mini.cpy,.vch .mini.cpy,.gend .mini:not(.ghost){background:var(--acc-t)}
+.nw{position:absolute;bottom:8px;inset-inline-start:8px;background:var(--acc-t);color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px}
+.tab{color:#6E5A5C;opacity:1}
+.tab.on{color:var(--deep)}
+h2 a{display:inline-block;padding:10px 0;margin:-10px 0}
+.sk{display:block;border-radius:18px;background:linear-gradient(90deg,#F1E4DA 25%,#F7ECE4 50%,#F1E4DA 75%);background-size:200% 100%;animation:skm 1.4s ease-in-out infinite}
+@keyframes skm{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+.skrow{display:flex;gap:10px;overflow:hidden;margin-top:10px}
+.sksr{height:48px;border-radius:999px}
+.skch{width:96px;height:38px;border-radius:999px;flex:none}
+.skft{height:300px;border-radius:30px;margin-bottom:20px}
+.skpc{height:110px;border-radius:22px;margin-bottom:24px}
+.skcd{height:220px;border-radius:24px}
+.skcp{flex:0 0 86%;height:200px;border-radius:24px}
+.skcpb{height:220px;border-radius:24px;margin-top:40px}
 </style>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#B5714F">
@@ -573,7 +611,8 @@ const PH=(r,t)=>`<div class="ph" role="img" aria-label="${esc(r.title)}">${IC.he
 const IMG=(r,a,t)=>r.img?`<img src="${esc(r.img)}" alt="${a}"${t?' loading="lazy"':''}${r.imgPos?` style="object-position:${esc(r.imgPos)}"`:''}>`:PH(r,t);
 const kb=k=>k?`<span class="k k-${esc(k)}">${esc(k)}</span>`:'';
 const outA=r=>Array.isArray(r.outro)?r.outro:(r.outro?[r.outro]:[]);
-const card=r=>`<a class="card${favs().includes(r.id)?' isfav':''}" href="#r-${esc(r.id)}"><div class="th">${IMG(r,'',1)}${kb(r.kosher)}<span class="fv">${IC.heart}</span></div><b>${esc(r.title)}</b><small>${esc(r.cat)}</small></a>`;
+const skHome=()=>`<div class="pad" aria-busy="true"><section class="hhero"><h1 class="vh">מה מבשלים היום?</h1><i class="sk sksr"></i><div class="skrow"><i class="sk skch"></i><i class="sk skch"></i><i class="sk skch"></i></div></section><i class="sk skft"></i><i class="sk skpc"></i><div class="grid"><i class="sk skcd"></i><i class="sk skcd"></i><i class="sk skcd"></i><i class="sk skcd"></i></div></div>`;
+const card=r=>`<a class="card${favs().includes(r.id)?' isfav':''}" href="#r-${esc(r.id)}"><div class="th">${IMG(r,'',1)}${kb(r.kosher)}${isNew(r)?'<span class="nw">חדש</span>':''}<span class="fv">${IC.heart}</span></div><b>${esc(r.title)}</b><small>${esc(r.cat)}</small></a>`;
 const chips=(list,cur,attr)=>`<div class="chips" role="group">${list.map(c=>`<button class="chip" type="button" data-${attr}="${esc(c)}" aria-pressed="${c===cur}">${esc(c)}</button>`).join('')}</div>`;
 const match=r=>{const t=q.trim();return(!t||(r.title+' '+r.intro+' '+r.groups.map(g=>g.items.join(' ')).join(' ')+' '+r.cat+' '+r.tags.join(' ')).includes(t))&&(kf==='הכול'||r.kosher===kf)&&(cf==='הכול'||r.cat===cf||r.tags.includes(cf));};
 const COUPONS=[
@@ -605,6 +644,9 @@ const ilDay=()=>{const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusal
 const isThu=()=>/[?&]day=thu\b/.test(location.search)||ilDay().wd==='Thu';
 let TIPS=null;const draftOK=/[?&]tips=draft\b/.test(location.search);
 const ilISO=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date());
+const daysAgo=d=>{if(!d)return 99;const a=Date.parse(ilISO()+'T00:00:00Z'),b=Date.parse(String(d).slice(0,10)+'T00:00:00Z');return isNaN(b)?99:Math.round((a-b)/864e5);};
+const isNew=r=>daysAgo(r.date)<=7;
+const upTxt=d=>{const n=daysAgo(d);return n<=0?'עלה היום':n===1?'עלה אתמול':n<=7?'עלה השבוע':'';};
 fetch('tips/tips.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.tips)&&d.tips.length&&(d.approved===true||draftOK)){TIPS=d;if((location.hash.slice(1)||'home')==='home')route();}}).catch(()=>{});
 const TIP_IC=[[/שוקולד|קקאו/,'🍫'],[/קמח/,'🌾'],[/חמאה/,'🧈'],[/ביצ|חלבונ/,'🥚'],[/שמנת|קצפת|חלב/,'🥛'],[/שמרים|בצק|לחם/,'🍞'],[/עוגיו/,'🍪'],[/עוג/,'🍰'],[/בשר|עוף|נתח/,'🥩'],[/מלח/,'🧂'],[/סוכר|קרמל/,'🍬'],[/דבש|סילאן/,'🍯'],[/לימון/,'🍋'],[/שום/,'🧄'],[/בצל/,'🧅'],[/אורז/,'🍚'],[/פסטה/,'🍝'],[/סלט|ירקות/,'🥗'],[/טיגון|שמן/,'🫒'],[/מקפיא|הקפא|הפשר/,'❄️'],[/סכין|חות/,'🔪'],[/תבלין|פלפל/,'🌶️'],[/מחבת/,'🍳'],[/תנור|אפייה/,'🔥']];
 const tipIcon=t=>t.icon||((TIP_IC.find(([m])=>m.test((t.title||'')+' '+(t.t||'')))||[])[1])||'💡';
@@ -629,22 +671,22 @@ const CAT_IC={
 const catIc=c=>{const k=/סלט/.test(c)?'bowl':/עיקרי|בשר|עוף|דג/.test(c)?'pot':/מאפ|לחם|חל/.test(c)?'bread':/עוג/.test(c)?'cake':/מתוק/.test(c)?'candy':/מלוח/.test(c)?'salt':/קינוח/.test(c)?'cup':'leaf';
  return `<svg class="cic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${CAT_IC[k]}</svg>`;};
 const V={
-home(){const s=[...R].sort((a,b)=>b.date.localeCompare(a.date));const f=s[0];
+home(){if(!R.length)return skHome();const s=[...R].sort((a,b)=>b.date.localeCompare(a.date));const f=s[0];
  const cs=cats().map(c=>({c,r:s.find(r=>r.cat===c&&r.img)}));
  const t=tipNow(),w=weekPick(),seen=ls.get('eb_tip_seen','')===ilISO();
  const wu=w&&safeU(w.url),st=w&&STORE[w.store]||'';
  const wi=w?`<span class="pi">${w.img?`<img src="${esc(w.img)}" alt="" loading="lazy">`:IC.heart}${w.demo?'<span class="demo">דוגמה</span>':''}</span><span class="bd"><small>מוצר השבוע${st?' · '+st:''}</small><b>${esc(w.title)}</b>${w.text?`<p>${esc(w.text)}</p>`:''}<span class="mini">${st?'לקנייה ב'+st:'לפרטים'}</span></span>`:'';
  return `<div class="pad">
- <section class="hhero"><h1>מה מבשלים היום?</h1><p class="lead">כל המתכונים מהרילסים, מסודרים במקום אחד.</p>
+ <section class="hhero"><h1 class="vh">מה מבשלים היום?</h1>
  <form class="srch" id="hs" role="search">${IC.search}<input id="hq" type="search" placeholder="חיפוש מתכון או מצרך" aria-label="חיפוש מתכון"></form>
  <div class="rail chips" role="group" aria-label="קטגוריות">${cs.map(x=>`<button type="button" class="ct cchip" data-cat="${esc(x.c)}" data-ev="chip:cat">${catIc(x.c)}${esc(x.c)}</button>`).join('')}</div></section>
+ ${f?`<a class="feat feat2" href="#r-${esc(f.id)}">${IMG(f,'',0)}<div class="ov"><span class="new">${esc(upTxt(f.date)||'חדש')}</span><b>${esc(f.title)}</b><span class="s">${esc(f.intro)}</span></div></a>`:''}
+ <div id="playCard"></div>
  ${t?`<div class="tipx"><button type="button" class="tiplux${seen?' seen':''}" id="tipBtn" data-ev="tip:open"><span class="tring"><span class="tic" aria-hidden="true">${tipIcon(t)}</span><span class="tbulb" aria-hidden="true">💡</span></span><span class="tbd"><small>טיפ היום</small>${t.title?`<b>${esc(t.title)}</b>`:''}<span class="tgo2">לחצי לחשוף את הטיפ היומי</span>${tipStart()?`<em>הטיפ הבא בעוד <b id="tipCd" dir="ltr">${toMid()}</b></em>`:''}</span></button></div>`:''}
  ${isThu()&&HOME.shabbat.length?`<section class="shb"><span class="cnd" aria-hidden="true">🕯️</span><h2>מכינים לשבת</h2><p>המתכונים שהכי אוהבים להכין לשבת.</p><div class="rail">${HOME.shabbat.map(id=>R.find(r=>r.id===id)).filter(Boolean).map(rc).join('')}</div></section>`:''}
- ${f?`<a class="feat" href="#r-${esc(f.id)}">${IMG(f,'',0)}<div class="ov"><span class="new">חדש</span><b>${esc(f.title)}</b><span class="s">${esc(f.intro)}</span></div></a>`:''}
- <div id="playCard"></div>
  <h2>עוד מתכונים <a href="#recipes">לכל המתכונים</a></h2>
- <div class="grid">${s.slice(1,7).map(card).join('')||'<p class="empty">בקרוב עוד מתכונים</p>'}</div>
- <div class="band cpup"><h2>הקופונים שלי <a href="#coupons" style="color:#F2C9AE">לכולם</a></h2><p>הנחות שאסתי מביאה לכם.</p>${cpHTML(COUPONS)}</div>
+ <div class="grid">${s.slice(1,7).map(card).join('')}</div>
+ <div class="band cpup"><h2>הקופונים שלי <a href="#coupons">לכולם</a></h2><p>הנחות שאסתי מביאה לכם.</p>${COUPONS.some(c=>!c.demo)?cpHTML(COUPONS.filter(c=>!c.demo)):'<div class="skrow" aria-hidden="true"><i class="sk skcp"></i><i class="sk skcp"></i></div>'}</div>
  ${w?(wu?`<a class="wk" href="${esc(wu)}" target="_blank" rel="noopener sponsored">${wi}</a>`:`<div class="wk">${wi}</div>`):''}
  ${(RECS.length||SHOWDEMO)?`<section class="sec"><h2>ההמלצות של אסתי</h2><p class="lead" style="margin-top:-6px">מוצרים שאתן מבקשות ממני הכי הרבה.</p><div class="rail recs">${(RECS.length?RECS:RECS_DEMO).map(recH).join('')}</div></section>`:''}
  </div>`;},
@@ -653,7 +695,7 @@ recipes(){const l=R.filter(match).sort((a,b)=>b.date.localeCompare(a.date));
  <form class="srch" id="rs" role="search">${IC.search}<input id="rq" type="search" placeholder="חיפוש מתכון או מצרך" aria-label="חיפוש מתכון" value="${esc(q)}"></form>
  ${chips(['הכול','חלבי','בשרי','פרווה'],kf,'k')}${chips(['הכול',...cats()],cf,'cat')}
  <h2>${l.length} מתכונים</h2><div class="grid" id="rg">${l.map(card).join('')||'<p class="empty">לא מצאתי מתכון כזה. אפשר לנסות מילה אחרת.</p>'}</div></div>`;},
-coupons(){return `<div class="pad"><h1>הקופונים שלי</h1><p class="lead">קוד הנחה, העתקה בלחיצה, ולאתר החנות.</p><div class="note">אלה קופונים לדוגמה. הקופונים האמיתיים של אסתי ייכנסו לכאן.</div>${cpHTML(COUPONS)}</div>`;},
+coupons(){const real=COUPONS.filter(c=>!c.demo);return `<div class="pad"><h1>הקופונים שלי</h1><p class="lead">קוד הנחה, העתקה בלחיצה, ולאתר החנות.</p>${real.length?cpHTML(real):'<div aria-hidden="true"><i class="sk skcpb"></i><i class="sk skcpb"></i></div>'}</div>`;},
 me(){const fv=R.filter(r=>favs().includes(r.id));
  return `<div class="pad"><div class="hello"><span class="av">${IC.me.replace('class="ic"','class="ic" style="width:28px;height:28px"')}</span><div><h1 style="font-size:28px;margin:0">האזור שלי</h1><p style="margin:0;opacity:.8">מועדפים, לייקים ותגובות</p></div></div>
  <div class="join"><p>כאן תהיה כניסה עם מייל, כדי שהמועדפים והתגובות יישמרו בכל מכשיר. בינתיים הם נשמרים בטלפון הזה.</p><button class="btn pri" type="button" data-sign>כניסה עם מייל</button></div>
