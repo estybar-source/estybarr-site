@@ -614,6 +614,8 @@ h2 a{display:inline-block;padding:10px 0;margin:-10px 0}
 #aiF{align-items:center!important}
 #aiF .btn.aisend{box-shadow:none!important;align-self:center}
 #aiF .aisend svg{transform:scaleX(-1) translate(1px,-1px)}
+dialog.aid{overscroll-behavior:contain}
+dialog.aid #aiL{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 </style>
 <meta name="theme-color" content="#B5714F">
 <link rel="stylesheet" href="cook.css?v=2">
@@ -864,11 +866,12 @@ const aiOpen=(m,r)=>{AIm=m;AIr=r;AIh=[];$('#aiL').textContent='';
  $('#aiS').textContent=m==='ask'?'שאלה אחת על "'+r.title+'", ותשובה קצרה לפי המתכון.':'מספרים מה יש לכם במטבח, למי מבשלים ומה מתלבטים, ומתייעצים על "'+r.title+'".';
  $('#aiQ').placeholder=m==='ask'?'למשל: אפשר להכין בלי מיקסר?':'למשל: אין לי שוקולד לבן, מה עושים?';
  const g=$('#aiG');g.textContent='';const own=m==='ask'?(r.qa||[]).filter(x=>x.ok).map(x=>x.q).slice(0,3):[];(own.length?own:SUG[m]).forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.addEventListener('click',()=>{$('#aiQ').value=x;$('#aiQ').focus();});g.append(b);});
- const d=$('#ai');d.showModal?d.showModal():d.setAttribute('open','');aiFit();if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#aiQ').focus(),50);};
+ const d=$('#ai');d.showModal?d.showModal():d.setAttribute('open','');pageLock(true);aiFit();if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#aiQ').focus(),50);};
+const pageLock=on=>{const b=document.body,h=document.documentElement;if(on){if(b.dataset.lk)return;const y=scrollY;b.dataset.lk=String(y);h.style.overflow='hidden';b.style.cssText+=`;position:fixed;top:-${y}px;inset-inline:0;width:100%;overflow:hidden`;}else{if(!b.dataset.lk)return;const y=+b.dataset.lk;delete b.dataset.lk;h.style.overflow='';b.style.position='';b.style.top='';b.style.insetInline='';b.style.width='';b.style.overflow='';scrollTo(0,y);}};
 const aiFit=()=>{const d=$('#ai'),vv=window.visualViewport;if(!d||!vv)return;if(!d.open){d.style.height='';d.style.marginBottom='';return;}const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));d.style.height=Math.round(Math.min(720,(kb?vv.height:innerHeight)*(kb?.96:.88)))+'px';d.style.marginBottom=kb+'px';};
 if(window.visualViewport){visualViewport.addEventListener('resize',aiFit);visualViewport.addEventListener('scroll',aiFit);}
-const aiClose=()=>{setTimeout(aiFit,0);try{AIc?.abort();}catch(e){}AIc=null;AIbusy=false;$('#aiB').disabled=false;const d=$('#ai');d.close?d.close():d.removeAttribute('open');};
-const aiSend=async()=>{const q=$('#aiQ').value.trim();if(!q||AIbusy||!AI||!AIr)return;
+const aiClose=()=>{pageLock(false);setTimeout(aiFit,0);try{AIc?.abort();}catch(e){}AIc=null;AIbusy=false;$('#aiB').disabled=false;const d=$('#ai');d.close?d.close():d.removeAttribute('open');};
+const aiSend=async()=>{const q=$('#aiQ').value.trim();if(!q||AIbusy||!AI||!AIr)return;$('#aiQ').focus();
  if(AIm==='chat'&&AIh.length>=24){aiMsg('a err','ההתייעצות הזאת כבר ארוכה. אפשר לסגור ולפתוח התייעצות חדשה.');return;}
  $('#aiQ').value='';$('#aiG').textContent='';aiMsg('u',q);
  let msgs;if(AIm==='ask'){msgs=[{role:'user',content:q}];}
@@ -882,6 +885,7 @@ const aiSend=async()=>{const q=$('#aiQ').value.trim();if(!q||AIbusy||!AI||!AIr)r
  finally{AIbusy=false;$('#aiB').disabled=false;AIc=null;}};
 $('#aiX').addEventListener('click',aiClose);
 $('#ai').addEventListener('cancel',e=>{e.preventDefault();aiClose();});
+['pointerdown','mousedown'].forEach(t=>$('#aiB').addEventListener(t,e=>{if(document.activeElement===$('#aiQ'))e.preventDefault();}));
 $('#ai').addEventListener('click',e=>{if(e.target.id==='ai')aiClose();});
 $('#aiQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiSend();}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.target.close();});
