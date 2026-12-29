@@ -338,7 +338,7 @@ dialog.aid{height:min(88vh,720px);display:none;flex-direction:column;padding-top
 dialog.aid[open]{display:flex}
 .aih{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .aih .circ{width:38px;height:38px;font-size:22px;line-height:1}
-.aisub{margin:4px 0 10px!important}
+.aisub{margin:4px 0 10px!important}.aipriv{margin:6px 0 6px!important;font-size:12.5px;opacity:.75}.aipriv a{color:inherit}
 .log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 10px;overscroll-behavior:contain}
 .msg{max-width:88%;padding:10px 14px;border-radius:20px;white-space:pre-wrap;font-size:15.5px;line-height:1.55}
 .msg.u{align-self:flex-start;background:var(--acc);color:#fff;border-end-start-radius:6px}
@@ -658,6 +658,7 @@ dialog .gf input,.gf input{margin:0;height:48px;box-sizing:border-box;padding:0 
  <p class="aisub" id="aiS"></p>
  <div class="log" id="aiL" aria-live="polite"></div>
  <div class="sugg" id="aiG"></div>
+ <p class="aipriv">אין להזין מידע אישי או רגיש. השימוש כפוף ל<a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a>.</p>
  <form id="aiF"><textarea id="aiQ" rows="2" aria-label="השאלה שלך" maxlength="600"></textarea><button class="btn pri aisend" type="submit" id="aiB" aria-label="שליחה" title="שליחה"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg></button></form>
  <p class="aidis">את התשובות כאן כותב AI, לא אסתי. כדאי לבדוק אותן, ובמיוחד באלרגיות ובכשרות.</p>
 </dialog>
