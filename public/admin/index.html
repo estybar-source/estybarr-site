@@ -339,7 +339,8 @@ async function earnings(days,fresh){
 // ---------- comments ----------
 function aiNote(c,st){if(st!=='pending'||c.reply)return '';
  const t=c.ai_status==='ok'?'טיוטה מהבינה המלאכותית. אפשר לערוך לפני האישור.':c.ai_status==='working'?'הבינה המלאכותית כותבת תשובה…':c.ai_status==='skip'?'הבינה המלאכותית לא הציעה תשובה. נראה שהתגובה לא קשורה למתכון.':c.ai_status==='error'?'הבינה המלאכותית לא הצליחה לכתוב תשובה. אפשר לנסות שוב.':'';
- return t?`<p class="hint ainote">${t}</p>`:'';}
+ const lk=c.ai_status==='ok'&&/https?:|www\.|\.(com|co|il|net|ly)\b|@|\d{2,3}[- ]?\d{7}/i.test(c.ai_draft||'')?' <b>בטיוטה יש קישור או פרטי קשר. כדאי לבדוק לפני שמאשרים.</b>':'';
+ return t?`<p class="hint ainote">${t}${lk}</p>`:'';}
 async function comments(st){
  st=st||'pending';
  const r=await api('/api/admin/comments?status='+st);const l=r.comments||[];

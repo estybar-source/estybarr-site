@@ -275,7 +275,13 @@
     im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); };
     im.src = u;
   });
-  const clearPhoto = () => { CM.photo = null; const i = $('#cmI'); if (i) { i.hidden = true; i.textContent = ''; } const f = $('#cmF'); if (f) f.value = ''; };
+  const cmReady = () => {
+    const f = $('#cmp'), t = $('#cmT'); if (!f || !t) return;
+    const b = f.querySelector('button[type=submit]'); if (!b || b.dataset.busy) return;
+    b.disabled = t.value.trim().length < 2 && !CM.photo;
+  };
+  window.addEventListener('input', (e) => { if (e.target.id === 'cmT') cmReady(); });
+  const clearPhoto = () => { CM.photo = null; setTimeout(cmReady, 0); const i = $('#cmI'); if (i) { i.hidden = true; i.textContent = ''; } const f = $('#cmF'); if (f) f.value = ''; };
   const setParent = (id, name) => {
     CM.parent = id; CM.parentName = name || '';
     const f = $('#cmp'); if (!f) return;
@@ -293,7 +299,7 @@
     if (!f) { box.hidden = true; return; }
     if (!S.me) { e.target.value = ''; openSheet(); return; }
     try {
-      CM.photo = await shrink(f);
+      CM.photo = await shrink(f); setTimeout(cmReady, 0);
       const im = document.createElement('img'); im.alt = ''; im.src = URL.createObjectURL(CM.photo);
       const x = document.createElement('button'); x.type = 'button'; x.id = 'cmX'; x.textContent = 'הסרה';
       box.append(im, x); box.hidden = false;
@@ -305,10 +311,11 @@
     e.preventDefault();
     e.stopImmediatePropagation();
     if (!S.cfg.comments) { toast('התגובות באתר ייפתחו בקרוב'); return; }
-    if (!S.me) { openSheet(); return; }
     const t = $('#cmT'), n = $('#cmN'), id = curId(), btn = e.target.querySelector('button[type=submit]');
-    if (!t.value.trim() && !CM.photo) { t.focus(); return; }
-    if (btn) btn.disabled = true;
+    // nothing written and no photo: nothing to send, so no sign-in either
+    if (!t || (t.value.trim().length < 2 && !CM.photo)) { if (t) t.focus(); return; }
+    if (!S.me) { openSheet(); return; }
+    if (btn) { btn.disabled = true; btn.dataset.busy = '1'; }
     try {
       let photo;
       if (CM.photo) {
@@ -323,7 +330,7 @@
         toast('התגובה נשלחה. היא תופיע אחרי שאסתי תאשר אותה.');
         if (n) S.me.name = n.value.trim();
       } else toast(r.error === 'slow_down' ? 'יותר מדי תגובות בשעה האחרונה.' : 'לא הצלחתי לשלוח. כדאי לנסות שוב.');
-    } finally { if (btn) btn.disabled = false; }
+    } finally { if (btn) { delete btn.dataset.busy; } cmReady(); }
   }, true);
 
   window.addEventListener('click', (e) => {

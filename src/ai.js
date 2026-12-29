@@ -1,12 +1,17 @@
 // אסתי בר מתכונים: כפתורי ה־AI באתר (הנתיב /api/ai).
 // הדף שולח לכאן שאלה על מתכון, השרת בונה את ההנחיות בעצמו מתוך recipes.json,
 // שואל את Claude ומחזיר תשובה. המפתח נשמר ב־Cloudflare כסוד בשם ANTHROPIC_API_KEY.
-import { getRecipes as getSiteRecipes } from './site.js';
+import { getRecipes as getSiteRecipes, limit as dbLimit, currentUser, sha } from './site.js';
 
 const ALLOWED = ['https://estybarr.com', 'https://www.estybarr.com'];
 const MODEL = 'claude-opus-5-5';
 const LIMIT_MIN = 6;    // שאלות לדקה לכל כתובת IP
-const LIMIT_DAY = 60;   // שאלות ליום לכל כתובת IP
+const LIMIT_HOUR = 10;  // שאלות לשעה לכל מחוברת (לפי החשבון)
+const LIMIT_DAY = 30;   // שאלות ליום לכל מחוברת
+const IP_HOUR = 20;     // לפי רשת (כתובת IP, שמורה מגובבת): נדיב יותר, כי כמה בנות יכולות לחלוק רשת
+const IP_DAY = 60;
+const SITE_DAY = 80;    // תקרה יומית לכל האתר יחד, כדי שהקרדיט לא ייגמר
+const MAX_HIST = 6000;  // אורך כולל מרבי של ההתייעצות (תווים)
 const MAX_Q = 600;      // אורך שאלה מרבי (תווים)
 const MAX_TURNS = 24;   // הודעות מרביות בהתייעצות
 
@@ -26,7 +31,7 @@ const originOk = req => {
 const limited = ip => {
   const now = Date.now(), h = hits.get(ip) || { m: [], d: [] };
   h.m = h.m.filter(t => now - t < 60e3); h.d = h.d.filter(t => now - t < 864e5);
-  if (h.m.length >= LIMIT_MIN || h.d.length >= LIMIT_DAY) { hits.set(ip, h); return true; }
+  if (h.m.length >= LIMIT_MIN || h.d.length >= IP_DAY) { hits.set(ip, h); return true; }
   h.m.push(now); h.d.push(now); hits.set(ip, h);
   if (hits.size > 5000) for (const k of hits.keys()) { hits.delete(k); if (hits.size < 4000) break; }
   return false;
@@ -67,6 +72,21 @@ export async function handleAi(req, env) {
   if (!env.ANTHROPIC_API_KEY) return json({ error: 'not_configured' }, 503);
   const ip = req.headers.get('cf-connecting-ip') || 'x';
   if (limited(ip)) return json({ error: 'rate_limited' }, 429);
+  // counted in the database, so the limits hold across all of Cloudflare's servers
+  if (env.DB) {
+    try {
+      // no cookies needed: the count is kept on the server, by account when signed in, and by network either way
+      const user = await currentUser(req, env).catch(() => null);
+      const net = (await sha('ai-net:' + ip)).slice(0, 24);
+      if (user) {
+        if (!(await dbLimit(env, 'ai:h:u' + user.id, LIMIT_HOUR, 3600))) return json({ error: 'limit_hour' }, 429);
+        if (!(await dbLimit(env, 'ai:d:u' + user.id, LIMIT_DAY, 86400))) return json({ error: 'limit_day' }, 429);
+      }
+      if (!(await dbLimit(env, 'ai:h:n' + net, IP_HOUR, 3600))) return json({ error: 'limit_hour' }, 429);
+      if (!(await dbLimit(env, 'ai:d:n' + net, IP_DAY, 86400))) return json({ error: 'limit_day' }, 429);
+      if (!(await dbLimit(env, 'ai:site', SITE_DAY, 86400))) return json({ error: 'site_day' }, 429);
+    } catch (e) { return json({ error: 'upstream' }, 502); }
+  }
 
   let b; try { b = await req.json(); } catch { return json({ error: 'bad_request' }, 400); }
   const mode = b && b.mode === 'chat' ? 'chat' : 'ask';
@@ -81,6 +101,7 @@ export async function handleAi(req, env) {
     clean.push({ role, content: c });
   }
   if (clean[clean.length - 1].role !== 'user') return json({ error: 'bad_request' }, 400);
+  if (clean.reduce((n, m) => n + m.content.length, 0) > MAX_HIST) return json({ error: 'too_long' }, 400);
 
   let r;
   try { r = (await getRecipes(url.origin, env)).find(x => x.id === b.id); } catch { return json({ error: 'upstream' }, 502); }

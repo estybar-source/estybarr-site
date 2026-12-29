@@ -29,7 +29,7 @@ const COOKIE = '__Host-eb';
 const BOT_RE = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|curl|wget|python|headless/i;
 
 const enc = new TextEncoder();
-async function sha(s) {
+export async function sha(s) {
   const b = await crypto.subtle.digest('SHA-256', enc.encode(s));
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
@@ -94,7 +94,7 @@ function ready(env) {
 }
 
 // fixed-window rate limit: true if allowed
-async function limit(env, key, max, windowSec) {
+export async function limit(env, key, max, windowSec) {
   const win = Math.floor(Date.now() / 1000 / windowSec);
   const row = await env.DB.prepare(
     `INSERT INTO rl (k, win, n) VALUES (?1, ?2, 1)
@@ -230,7 +230,7 @@ function getCookie(req, name) {
   }
   return null;
 }
-async function currentUser(req, env) {
+export async function currentUser(req, env) {
   const t = getCookie(req, COOKIE);
   if (!t || t.length > 100) return null;
   const row = await env.DB.prepare(
@@ -1360,4 +1360,10 @@ export async function cleanEvents(env) {
   await ready(env);
   if (new Date().getUTCHours() !== 1) return; // once a day
   await env.DB.prepare('DELETE FROM events WHERE day < ?').bind(daysAgo(90)).run();
+  // AI question counters: nothing older than a day or two is kept
+  const t = Math.floor(Date.now() / 1000);
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM rl WHERE k LIKE 'ai:h:%' AND win < ?").bind(Math.floor(t / 3600) - 2),
+    env.DB.prepare("DELETE FROM rl WHERE (k LIKE 'ai:d:%' OR k = 'ai:site') AND win < ?").bind(Math.floor(t / 86400) - 1),
+  ]);
 }
