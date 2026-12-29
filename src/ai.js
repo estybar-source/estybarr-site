@@ -1,7 +1,7 @@
 // אסתי בר מתכונים: כפתורי ה־AI באתר (הנתיב /api/ai).
 // הדף שולח לכאן שאלה על מתכון, השרת בונה את ההנחיות בעצמו מתוך recipes.json,
 // שואל את Claude ומחזיר תשובה. המפתח נשמר ב־Cloudflare כסוד בשם ANTHROPIC_API_KEY.
-import { getRecipes as getSiteRecipes, limit as dbLimit, currentUser, sha } from './site.js';
+import { getRecipes as getSiteRecipes, limit as dbLimit, currentUser, sha, ready } from './site.js';
 
 const ALLOWED = ['https://estybarr.com', 'https://www.estybarr.com'];
 const MODEL = 'claude-opus-5-5';
@@ -130,5 +130,15 @@ export async function handleAi(req, env) {
   const out = await res.json();
   if (out.stop_reason === 'refusal') return json({ text: 'על השאלה הזאת אין לי אפשרות לענות כאן. אפשר לשאול משהו אחר על המתכון.' });
   const text = (out.content || []).filter(x => x.type === 'text').map(x => x.text).join('').trim();
+  // kept for Esty's dashboard ("שאלות ל־AI"): the question, the answer and the recipe only,
+  // with no name, email or network address; deleted after 90 days
+  if (text && env.DB) {
+    try {
+      await ready(env);
+      const now = Date.now(), day = new Date(now + 2 * 3600e3).toISOString().slice(0, 10);
+      await env.DB.prepare('INSERT INTO ai_log (ts, day, recipe_id, mode, q, a) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind(now, day, r.id, mode, clean[clean.length - 1].content.slice(0, 600), text.slice(0, 2000)).run();
+    } catch (e) { console.log('ai_log', e && e.message); }
+  }
   return json({ text: text || '' });
 }

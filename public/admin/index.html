@@ -75,6 +75,7 @@ label.f{display:block;margin:10px 0 4px;font-weight:700;font-size:14px;color:var
  <button type="button" data-tab="recipes">מתכונים</button>
  <button type="button" data-tab="coupons">קופונים</button>
  <button type="button" data-tab="beh">התנהגות</button>
+ <button type="button" data-tab="ailog">שאלות ל־AI</button>
  <button type="button" data-tab="aff">שותפים והמלצות</button>
  <button type="button" data-tab="comments">תגובות <span id="pc"></span></button>
  <button type="button" data-tab="settings">הגדרות</button>
@@ -137,7 +138,7 @@ async function start(){
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){location.hash=b.dataset.tab;}};
 addEventListener('hashchange',()=>{if(ME&&ME.admin)go(location.hash.slice(1).split(':')[0]||'stats');});
 function go(t){TAB=t;$$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===t)));scrollTo(0,0);
- ({stats,beh,recipes,coupons,aff,comments,settings,edit}[t]||stats)();}
+ ({stats,beh,ailog,recipes,coupons,aff,comments,settings,edit}[t]||stats)();}
 
 // ---------- overview ----------
 async function stats(days){
@@ -266,6 +267,19 @@ async function coupons(){
 }
 
 // ---------- behaviour (visitors who agreed to cookies) ----------
+async function ailog(days,rid){
+ days=days||+(localStorage.getItem('adm_adays')||30);rid=rid||'';
+ main.innerHTML='<p class="empty">טוען שאלות…</p>';
+ const b=await api('/api/admin/ailog?days='+days+(rid?'&r='+encodeURIComponent(rid):''));if(!b.ok){main.innerHTML='<p>לא הצלחתי לטעון את השאלות.</p>';return;}
+ const sel=`<select id="ad">${[7,30,90].map(d=>`<option value="${d}"${d===b.days?' selected':''}>${d} ימים</option>`).join('')}</select>`;
+ const top=(b.top||[]).map(t=>`<button type="button" class="chip" data-r="${esc(t.key)}">${esc(title(t.key))} · ${t.n}</button>`).join(' ');
+ const list=(b.list||[]).map(x=>`<div class="cm"><small>${esc(title(x.recipe_id))} · ${x.mode==='chat'?'התייעצות':'שאלה מהירה'} · ${new Date(x.ts).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem'})}</small><p><b>שאלה:</b> ${esc(x.q)}</p><p style="white-space:pre-wrap"><b>תשובה:</b> ${esc(x.a)}</p></div>`).join('');
+ main.innerHTML=`<div class="card"><h2>שאלות ל־AI</h2><p class="hint">מה גולשות שאלו את הבינה המלאכותית באתר, ומה היא ענתה. נשמר בלי שם, בלי מייל ובלי כתובת, ונמחק אחרי 90 יום.</p><div class="row">${sel}${rid?` <button type="button" class="btn" id="arAll">כל המתכונים</button>`:''}</div>${top?`<p style="margin-top:10px">הכי הרבה שאלות על: ${top}</p>`:''}</div>
+ <div class="card" style="margin-top:10px">${list||'<p class="empty">עוד אין שאלות בתקופה הזאת.</p>'}</div>`;
+ $('#ad').onchange=e=>{localStorage.setItem('adm_adays',e.target.value);ailog(+e.target.value,rid);};
+ main.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>ailog(days,x.dataset.r));
+ const al=$('#arAll');if(al)al.onclick=()=>ailog(days,'');
+}
 async function beh(days){
  days=days||+(localStorage.getItem('adm_bdays')||30);
  main.innerHTML='<p class="empty">טוען נתונים…</p>';
@@ -373,9 +387,11 @@ async function settings(){
  main.innerHTML=`<h2>הגדרות</h2>
  <div class="card"><div class="row" style="justify-content:space-between"><div><b>תגובות של גולשות באתר</b><p class="hint">תגובה חדשה מופיעה רק אחרי שאת מאשרת אותה.</p></div><button class="sw" id="cmsw" role="switch" aria-checked="${!!s.comments_on}" aria-label="תגובות באתר"></button></div></div>
  <div class="card"><b>כניסה עם מייל</b><p>${s.signin?'שליחת קודים מוגדרת.':'שליחת קודים עוד לא מוגדרת, אז גולשות עוד לא יכולות להתחבר.'}</p></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><div><b>צפיות בכל מתכון לכולן</b><p class="hint">כשזה כבוי, רק את רואה את מספר הצפיות מתחת לכל מתכון, כשאת מחוברת.</p></div><button class="sw" id="vwsw" role="switch" aria-checked="${!!s.views_public}" aria-label="צפיות לכולן"></button></div></div>
  <div class="card"><b>Microsoft Clarity</b><p class="hint">מפות חום והקלטות גלישה, רק אצל גולשות שאישרו עוגיות. מדביקים כאן את ה־Project ID.</p><form id="clf" class="row"><input name="c" dir="ltr" placeholder="Project ID" value="${esc(s.clarity||'')}" style="flex:1"><button class="btn">שמירה</button></form></div>
  <div class="card"><b>מחוברת בתור</b> <span dir="ltr">${esc(ME.email)}</span><p class="hint"><a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></p></div>`;
  $('#clf').onsubmit=async e=>{e.preventDefault();const x=await api('/api/admin/settings',{clarity:new FormData(e.target).get('c')});toast(x.ok?'נשמר':x.error==='bad_clarity'?'המספר לא נראה כמו Project ID':'לא הצלחתי לשמור');};
+ $('#vwsw').onclick=async e=>{const sw=e.currentTarget;const on=sw.getAttribute('aria-checked')!=='true';sw.disabled=true;const x=await api('/api/admin/settings',{views_public:on});sw.disabled=false;if(x.ok){sw.setAttribute('aria-checked',String(on));toast(on?'כולן רואות עכשיו את מספר הצפיות':'רק את רואה את מספר הצפיות');}else toast('לא הצלחתי לשמור');};
  $('#cmsw').onclick=async e=>{const sw=e.currentTarget;const on=sw.getAttribute('aria-checked')!=='true';sw.disabled=true;const x=await api('/api/admin/settings',{comments_on:on});sw.disabled=false;if(x.ok){sw.setAttribute('aria-checked',String(on));toast(on?'התגובות פתוחות באתר':'התגובות סגורות');}else toast('לא הצלחתי לשמור. כדאי לנסות שוב.');};
 }
 const _go=go;go=t=>{main.onclick=null;main.onsubmit=null;main.onchange=null;_go(t);};

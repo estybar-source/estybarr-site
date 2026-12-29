@@ -74,6 +74,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS coupons (id INTEGER PRIMARY KEY AUTOINCREMENT, store TEXT NOT NULL, code TEXT NOT NULL, text TEXT, url TEXT, sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)`,
   `CREATE TABLE IF NOT EXISTS rl (k TEXT PRIMARY KEY, win INTEGER NOT NULL, n INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS ai_log (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, day TEXT NOT NULL, recipe_id TEXT NOT NULL, mode TEXT NOT NULL, q TEXT NOT NULL, a TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS ai_log_ts ON ai_log(ts)`,
   `CREATE TABLE IF NOT EXISTS events (ts INTEGER NOT NULL, day TEXT NOT NULL, vid TEXT NOT NULL, sid TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, val INTEGER)`,
   `CREATE INDEX IF NOT EXISTS events_day ON events (day, kind)`,
   `CREATE INDEX IF NOT EXISTS events_vid ON events (vid, ts)`,
@@ -83,7 +85,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS recs (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, url TEXT NOT NULL, link TEXT, image TEXT, note TEXT, price TEXT, store TEXT, sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS comment_drafts (comment_id INTEGER PRIMARY KEY, text TEXT, status TEXT NOT NULL, created_at TEXT NOT NULL)`,
 ];
-function ready(env) {
+export function ready(env) {
   if (!schemaReady) {
     schemaReady = env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s))).catch((e) => {
       schemaReady = null;
@@ -402,6 +404,13 @@ export async function handleSite(request, env, ctx) {
 
     const user = await currentUser(request, env);
     if (p === '/api/me' && method === 'GET') return me(user, env);
+    // views per recipe: only for Esty, unless she turns on "show views to everyone"
+    if (p === '/api/views' && method === 'GET') {
+      if (!(await getSetting(env, 'views_public', false)) && !(await adminOk(request, env, user))) return err('not_found', 404);
+      const { results } = await env.DB.prepare("SELECT key, SUM(n) AS n FROM hits WHERE kind = 'recipe' GROUP BY key").all();
+      const v = {}; for (const r of results) if (ID_RE.test(r.key)) v[r.key] = r.n;
+      return J({ ok: true, views: v }, 200, { 'cache-control': 'private, no-store' });
+    }
     if (p.startsWith('/api/me/') || (p.startsWith('/api/comments') && method === 'POST')) {
       if (!user) return err('signin_required', 401);
       if (p === '/api/me/toggle' && method === 'POST') return toggle(request, env, user);
@@ -428,12 +437,13 @@ export async function handleSite(request, env, ctx) {
 }
 
 async function config(env) {
-  const [comments, coupons, clarity] = await Promise.all([
+  const [comments, coupons, clarity, viewsPub] = await Promise.all([
     getSetting(env, 'comments_on', false),
     env.DB.prepare('SELECT store, code, text, url FROM coupons WHERE active = 1 ORDER BY sort, id').all(),
     getSetting(env, 'clarity', null),
+    getSetting(env, 'views_public', false),
   ]);
-  return J({ ok: true, signin: canSend(env), comments: !!comments, coupons: coupons.results, clarity: clarity || '' });
+  return J({ ok: true, signin: canSend(env), comments: !!comments, coupons: coupons.results, clarity: clarity || '', ...(viewsPub ? { views: true } : {}) });
 }
 
 // Pictures: covers Esty uploads, and photos visitors attach to comments.
@@ -741,6 +751,17 @@ async function admin(req, env, url, user) {
   const m = req.method;
   if (p === 'stats' && m === 'GET') return stats(env, url);
   if (p === 'behaviour' && m === 'GET') return behaviour(env, url);
+  if (p === 'ailog' && m === 'GET') {
+    const days = Math.min(90, Math.max(1, parseInt(url.searchParams.get('days'), 10) || 30));
+    const rid = clean(url.searchParams.get('r'), 80);
+    const since = Date.now() - days * 864e5;
+    const q = rid && ID_RE.test(rid)
+      ? env.DB.prepare('SELECT ts, recipe_id, mode, q, a FROM ai_log WHERE ts > ? AND recipe_id = ? ORDER BY ts DESC LIMIT 300').bind(since, rid)
+      : env.DB.prepare('SELECT ts, recipe_id, mode, q, a FROM ai_log WHERE ts > ? ORDER BY ts DESC LIMIT 300').bind(since);
+    const [l, top] = await env.DB.batch([q,
+      env.DB.prepare('SELECT recipe_id AS key, COUNT(*) AS n FROM ai_log WHERE ts > ? GROUP BY recipe_id ORDER BY n DESC LIMIT 15').bind(since)]);
+    return J({ ok: true, days, list: l.results, top: top.results });
+  }
   if (p === 'recipes' && m === 'GET') return J({ ok: true, recipes: await getRecipes(env, url.origin, { all: true }) });
   if (p === 'recipe' && m === 'POST') return saveRecipe(req, env, url);
   if (p === 'recipe/hide' && m === 'POST') return hideRecipe(req, env, url);
@@ -764,10 +785,11 @@ async function admin(req, env, url, user) {
     const d = await draftReply(env, parseInt(b.id, 10) || 0, url.origin, true);
     return J({ ok: d.status === 'ok' || d.status === 'skip', ...d });
   }
-  if (p === 'settings' && m === 'GET') return J({ ok: true, comments_on: !!(await getSetting(env, 'comments_on', false)), signin: canSend(env), clarity: (await getSetting(env, 'clarity', null)) || '' });
+  if (p === 'settings' && m === 'GET') return J({ ok: true, comments_on: !!(await getSetting(env, 'comments_on', false)), views_public: !!(await getSetting(env, 'views_public', false)), signin: canSend(env), clarity: (await getSetting(env, 'clarity', null)) || '' });
   if (p === 'settings' && m === 'POST') {
     const b = await body(req, 500);
     if (typeof b.comments_on === 'boolean') await setSetting(env, 'comments_on', b.comments_on);
+    if (typeof b.views_public === 'boolean') await setSetting(env, 'views_public', b.views_public);
     if (typeof b.clarity === 'string') { const c = b.clarity.trim(); if (c && !/^[a-z0-9]{6,20}$/i.test(c)) return err('bad_clarity'); await setSetting(env, 'clarity', c || null); }
     return J({ ok: true });
   }
@@ -1360,6 +1382,7 @@ export async function cleanEvents(env) {
   await ready(env);
   if (new Date().getUTCHours() !== 1) return; // once a day
   await env.DB.prepare('DELETE FROM events WHERE day < ?').bind(daysAgo(90)).run();
+  await env.DB.prepare('DELETE FROM ai_log WHERE ts < ?').bind(Date.now() - 90 * 864e5).run();
   // AI question counters: nothing older than a day or two is kept
   const t = Math.floor(Date.now() / 1000);
   await env.DB.batch([

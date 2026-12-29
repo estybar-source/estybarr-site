@@ -430,8 +430,27 @@
   });
 
 
+  // views per recipe: shown to Esty when she's signed in, or to everyone if she turns it on
+  const VW = { at: 0, v: null, busy: false };
+  const fmtV = (n) => (n || 0).toLocaleString('he-IL') + (n === 1 ? ' צפייה' : ' צפיות');
+  async function showViews() {
+    if (!((S.me && S.me.adminUrl) || (S.cfg && S.cfg.views))) return;
+    if ((!VW.v || Date.now() - VW.at > 60e3) && !VW.busy) {
+      VW.busy = true;
+      try { const r = await fetch('/api/views', { credentials: 'same-origin', cache: 'no-store' }).then((x) => x.ok ? x.json() : null); if (r && r.ok) { VW.v = r.views; VW.at = Date.now(); } } catch (e) {}
+      VW.busy = false;
+    }
+    if (!VW.v) return;
+    const h = location.hash.slice(1);
+    if (h.startsWith('r-')) {
+      const t = document.querySelector('main h1, h1'); const id = h.slice(2);
+      if (t && !t.parentNode.querySelector('.ebv')) t.insertAdjacentHTML('afterend', `<p class="ebv">${fmtV(VW.v[id])}</p>`);
+    }
+    $$('a.card[href^="#r-"]').forEach((a) => { if (a.querySelector('.ebv')) return; const id = a.getAttribute('href').slice(3); const b = a.querySelector('b'); if (b) b.insertAdjacentHTML('afterend', `<small class="ebv">${fmtV(VW.v[id])}</small>`); });
+  }
   function enhance() {
     viewNow();
+    showViews();
     if (cpObs) $$('.cp').forEach((x) => { if (!x.dataset.obs) { x.dataset.obs = '1'; cpObs.observe(x); } });
     if (!CK.get() && !$('#ebCk')) showConsent();
     const h = location.hash.slice(1) || 'home';
@@ -490,7 +509,7 @@
       if (!S.me && !$('#ebAsk')) { const f = $('#cmp'); if (f) f.insertAdjacentHTML('afterbegin', '<button type="button" class="btn pri" id="ebAsk">התחברי לאתר כדי להגיב. נשמח לשמוע איך יצא לך</button>'); }
       if (CM.parent && !$('#cmTo')) setParent(null);
       const row = box.querySelector('.cmrow');
-      if (row && S.me && !$('#cmN')) row.insertAdjacentHTML('afterbegin', `<input id="cmN" maxlength="40" placeholder="השם שיופיע" aria-label="השם שיופיע ליד התגובה" value="${esc(S.me.name || '')}">`);
+      if (row && S.me && !$('#cmN')) row.insertAdjacentHTML('afterbegin', `<input id="cmN" maxlength="40" placeholder="השם שלך" aria-label="השם שיופיע ליד התגובה" value="${esc(S.me.name || '')}">`);
       getj('/api/comments?r=' + encodeURIComponent(id)).then((d) => {
         if (!d || !d.comments || !d.comments.length || curId() !== id) return;
         let list = box.querySelector('.cms.live');
@@ -505,11 +524,11 @@
   const st = document.createElement('style');
   st.textContent = `.sfmsg{color:#9b2c2c;font-weight:700;opacity:1!important}.sfp{font-size:13px!important}.sfp a{color:var(--deep)}
 #sheet input[inputmode=numeric]{text-align:center;letter-spacing:8px;font-size:22px}
-#cmN{flex:1;min-width:0;font:15px Heebo,sans-serif;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff}
+#cmN{flex:1 1 90px;min-width:0;font:16px Heebo,sans-serif;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;transition:flex-basis .2s}#cmN::placeholder{text-overflow:ellipsis}.cmrow:has(#cmN){flex-wrap:wrap}#cmN:focus{flex-basis:100%;order:-1}#cmT{font-size:16px}
 .cpgo{background:var(--deep)!important;text-decoration:none}.cms.live{margin-bottom:12px}
 .cmph{display:block;max-width:100%;max-height:320px;margin-top:8px;border-radius:14px;border:1px solid var(--line)}
 #cmTo{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;color:var(--deep)}#cmTo button{all:unset;cursor:pointer;color:var(--acc)}
-#cmp button[disabled]{opacity:.5}
+#cmp button[disabled]{opacity:.5}.ebv{margin:2px 0 6px;font-size:13px;font-weight:600;color:var(--soft,#6F5148)}a.card .ebv{display:block;padding:0 10px 8px;font-size:12px}
 #ebCk,#ebBar,#ebFav{position:fixed;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;background:#fff;border:1.5px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(59,36,24,.18);padding:12px 14px;display:flex;gap:10px;align-items:center;transform:translateY(20px);opacity:0;transition:transform .35s ease,opacity .35s ease;max-width:560px;margin:auto}
 #ebCk.on,#ebBar.on,#ebFav.on{transform:none;opacity:1}
 #ebCk{flex-direction:column;align-items:stretch}#ebCk p{margin:0;font-size:14px;line-height:1.5}#ebCk p a{color:var(--deep)}#ebCk .row{display:flex;gap:8px;margin-top:10px}#ebCk .btn{flex:1 1 0;padding:10px;min-height:44px;line-height:1.2;margin:0;box-shadow:none;border:1.5px solid transparent;font-weight:600}#ebCk .btn.pri{border-color:var(--acc);font-weight:800}#ebCk .btn.sec{border-color:var(--line)}
