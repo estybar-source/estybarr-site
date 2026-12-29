@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#F8EEE7">
 <title>אסתי בר מתכונים</title>
 <meta name="claude:search" content="A Hebrew recipes website, phone first, built from a cook's own Instagram reels. Readers browse a photo grid of recipes, search, filter by category and by dairy, meat or pareve, and open a recipe page with tick-off ingredients and steps, a cooking mode that keeps the screen on, saving to favorites. Also a coupons tab and a personal area, in apricot and cocoa colors.">
 <style>
@@ -768,7 +773,7 @@ recipe(r){const tk=ls.get('eb_tick_'+r.id,{i:[],s:[]});const n=r.groups.reduce((
  ${r.steps.length?`<h2>אופן ההכנה</h2><p class="hint">אפשר ללחוץ על שלב שסיימת כדי לסמן אותו.</p>`:''}
  <ol class="steps">${(()=>{let n=0;return r.steps.map((s,j)=>typeof s==='object'?(n=0,`<li class="sh"><h3 class="g">${esc(s.h)}</h3></li>`):`<li><button type="button" class="step" data-s="${j}" aria-pressed="${tk.s.includes(j)}"><span class="num">${++n}</span><span>${esc(s)}</span></button></li>`).join('');})()}</ol>
  ${outA(r).map((o,i,a)=>`<p class="outro${a.length>1&&i<a.length-1||o.length>40?' tip':''}">${esc(o)}</p>`).join('')}
- <div class="stack"><a class="btn pri" href="print.html?r=${encodeURIComponent(r.id)}" data-ev="print:${esc(r.id)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v6.5H7z"/></svg>שמירת המתכון כתמונה או PDF</a><button class="btn sec" type="button" id="reset">ניקוי הסימונים</button></div>
+ <div class="stack"><button class="btn sec" type="button" id="reset">ניקוי הסימונים</button></div>
 <section id="ask" hidden><h2>לשאול את ה־AI</h2>
  <div class="aib" hidden><button class="aibt pri" type="button" data-ai="ask"><b>${IC.spark}שאלה מהירה ל־AI</b><span>שאלה אחת על המתכון, ותשובה קצרה ישר לעניין</span></button><button class="aibt" type="button" data-ai="chat"><b>${IC.chat}התייעצות עם AI</b><span>שיחה חופשית: מתאימים את המתכון למה שיש לכם בבית</span></button></div><p class="aiw aib" hidden>את התשובות של ה־AI כותבת תוכנה, לא אסתי.</p></section>
  <section id="comments"><h2>תגובות ושאלות</h2>
