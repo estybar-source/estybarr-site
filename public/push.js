@@ -103,7 +103,7 @@
   }
 
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#pushBtn')) { e.preventDefault(); show(); return; }
+    if (e.target.closest('#pushBtn,[data-push]')) { e.preventDefault(); show(); return; }
     if (!dlg || !dlg.contains(e.target)) return;
     if (e.target.closest('[data-ps]')) subscribe();
     else if (e.target.closest('[data-pu]')) unsubscribe();

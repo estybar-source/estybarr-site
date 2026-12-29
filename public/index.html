@@ -582,6 +582,11 @@ h2 a{display:inline-block;padding:10px 0;margin:-10px 0}
 .lookA .pgame{background:#fff!important;border:1px solid rgba(196,122,87,.18)!important}
 .tiplux.seen .tnot,.tiplux:not(.seen) .tdone{display:none!important}
 .tiplux.seen .tdone{text-decoration:none}
+.tipx{display:grid;gap:8px}
+.tipx .tpush2{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:4px 8px;font-size:13.5px;color:var(--deep);text-align:center}
+.tipx .tpush2 u{color:var(--acc-t);font-weight:700;text-underline-offset:3px}
+.tipx .tpush2 svg{color:var(--acc-t);flex:none}
+.tipx .tpush2:focus-visible{outline:2px solid var(--deep);outline-offset:2px;border-radius:12px}
 </style>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#B5714F">
@@ -703,7 +708,7 @@ home(){if(!R.length)return skHome();const s=[...R].sort((a,b)=>b.date.localeComp
  <form class="srch" id="hs" role="search">${IC.search}<input id="hq" type="search" placeholder="חיפוש מתכון או מצרך" aria-label="חיפוש מתכון"></form>
  <div class="rail chips" role="group" aria-label="קטגוריות">${cs.map(x=>`<button type="button" class="ct cchip" data-cat="${esc(x.c)}" data-ev="chip:cat">${catIc(x.c)}${esc(x.c)}</button>`).join('')}</div></section>
  ${f?`<a class="feat feat2" href="#r-${esc(f.id)}">${IMG(f,'',0)}<div class="ov"><span class="new">${esc(upTxt(f.date)||'חדש')}</span><b>${esc(f.title)}</b><span class="s">${esc(f.intro)}</span></div></a>`:''}
- ${t?`<div class="tipx"><button type="button" class="tiplux${seen?' seen':''}" id="tipBtn" data-ev="tip:open"><span class="tring"><span class="tic" aria-hidden="true">${tipIcon(t)}</span><span class="tbulb" aria-hidden="true">💡</span></span><span class="tbd"><small>טיפ היום</small>${t.title?`<b>${esc(t.title)}</b>`:''}<span class="tgo2 tnot">לחצי לקרוא</span><span class="tgo2 tdone">קראת היום</span>${tipStart()?`<em>הטיפ הבא בעוד <b id="tipCd" dir="ltr">${toMid()}</b></em>`:''}</span></button></div>`:''}
+ ${t?`<div class="tipx"><button type="button" class="tiplux${seen?' seen':''}" id="tipBtn" data-ev="tip:open"><span class="tring"><span class="tic" aria-hidden="true">${tipIcon(t)}</span><span class="tbulb" aria-hidden="true">💡</span></span><span class="tbd"><small>טיפ היום</small>${t.title?`<b>${esc(t.title)}</b>`:''}<span class="tgo2 tnot">לחצי לקרוא</span><span class="tgo2 tdone">קראת היום</span>${tipStart()?`<em>הטיפ הבא בעוד <b id="tipCd" dir="ltr">${toMid()}</b></em>`:''}</span></button><button type="button" class="tpush tpush2" data-push data-ev="tip:push_home"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg> רוצה לקבל את הטיפ היומי בכל בוקר? <u>הפעילי התראה</u></button></div>`:''}
  <div id="playCard"></div>
  ${isThu()&&HOME.shabbat.length?`<section class="shb"><span class="cnd" aria-hidden="true">🕯️</span><h2>מכינים לשבת</h2><p>המתכונים שהכי אוהבים להכין לשבת.</p><div class="rail">${HOME.shabbat.map(id=>R.find(r=>r.id===id)).filter(Boolean).map(rc).join('')}</div></section>`:''}
  <h2>עוד מתכונים <a href="#recipes">לכל המתכונים</a></h2>
