@@ -609,6 +609,8 @@ h2 a{display:inline-block;padding:10px 0;margin:-10px 0}
 .nc b{font-size:12.5px;line-height:1.3;font-weight:700;color:var(--deep);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .nth .nw{bottom:6px;inset-inline-start:6px;font-size:11px}
 .pdlg ul.how{margin:0 0 16px}
+#aiF .btn.aisend{width:48px;height:48px;padding:0;border-radius:50%;flex:none;display:grid;place-items:center}
+#aiF .aisend svg{transform:scaleX(-1)}
 </style>
 <meta name="theme-color" content="#B5714F">
 <link rel="stylesheet" href="cook.css?v=2">
@@ -635,7 +637,7 @@ h2 a{display:inline-block;padding:10px 0;margin:-10px 0}
  <p class="aisub" id="aiS"></p>
  <div class="log" id="aiL" aria-live="polite"></div>
  <div class="sugg" id="aiG"></div>
- <form id="aiF"><textarea id="aiQ" rows="2" aria-label="השאלה שלך" maxlength="600"></textarea><button class="btn pri" type="submit" id="aiB">שליחה</button></form>
+ <form id="aiF"><textarea id="aiQ" rows="2" aria-label="השאלה שלך" maxlength="600"></textarea><button class="btn pri aisend" type="submit" id="aiB" aria-label="שליחה" title="שליחה"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg></button></form>
  <p class="aidis">את התשובות כאן כותב AI, לא אסתי. כדאי לבדוק אותן, ובמיוחד באלרגיות ובכשרות.</p>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
