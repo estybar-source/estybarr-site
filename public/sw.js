@@ -5,8 +5,8 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', (e) => {
   e.waitUntil(self.registration.showNotification('💡 הטיפ היומי', {
     body: 'לחצי כאן כדי לחשוף את הטיפ היומי!',
-    icon: '/img/icon-192.png',
-    badge: '/img/icon-96.png',
+    icon: '/icon-192.png',
+    badge: '/icon-96.png',
     dir: 'rtl',
     lang: 'he',
     tag: 'daily-tip',

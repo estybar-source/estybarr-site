@@ -8,7 +8,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const b64u = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
 
-  const MOCK = `<div class="nmock" aria-hidden="true"><img src="/img/icon-96.png" alt=""><div><div class="nmh"><b>💡 הטיפ היומי</b><span>עכשיו</span></div><div class="nmb">לחצי כאן כדי לחשוף את הטיפ היומי!</div><div class="nms">אסתי בר מתכונים</div></div></div>`;
+  const MOCK = `<div class="nmock" aria-hidden="true"><img src="/icon-96.png" alt=""><div><div class="nmh"><b>💡 הטיפ היומי</b><span>עכשיו</span></div><div class="nmb">לחצי כאן כדי לחשוף את הטיפ היומי!</div><div class="nms">אסתי בר מתכונים</div></div></div>`;
   let dlg;
   function open(html) {
     if (!dlg) {
