@@ -160,7 +160,7 @@
     const sugg = () => {
       const v = norm(q.value); if (v.length < 2) { sg.innerHTML = ''; return; }
       const tried = G().g, hits = EB.R.filter((x) => !tried.includes(x.id) && norm(x.title).includes(v)).slice(0, 5);
-      sg.innerHTML = hits.map((x) => `<button type="button" class="gso" data-id="${esc(x.id)}">${esc(x.title)}</button>`).join('') || '<span class="gsn">לא מצאתי מתכון בשם הזה</span>';
+      sg.innerHTML = hits.map((x) => `<button type="button" class="gso" data-id="${esc(x.id)}">${esc(x.title)}</button>`).join('') || '<span class="gsn">בחרי מתכון מהרשימה שנפתחת כשמקלידים</span>';
     };
     q.addEventListener('input', sugg);
     sg.addEventListener('click', (e) => { const b = e.target.closest('.gso'); if (!b) return; const x = EB.R.find((y) => y.id === b.dataset.id); if (!x) return; q.value = x.title; sg.innerHTML = ''; f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true })); });
@@ -168,7 +168,7 @@
       e.preventDefault(); e.stopPropagation();
       const r = puzzle(), v = norm(d.querySelector('#gQ').value); if (!v) return;
       const hits = EB.R.filter((x) => norm(x.title).includes(v)); const pick = EB.R.find((x) => norm(x.title) === v) || (hits.length === 1 ? hits[0] : null);
-      if (!pick) { toast(hits.length ? 'בחרי אחד מהמתכונים שמופיעים מעל' : 'לא מצאתי מתכון בשם הזה'); sugg(); return; }
+      if (!pick) { toast(hits.length ? 'בחרי אחד מהמתכונים שמופיעים מעל' : 'בחרי מתכון מהרשימה שנפתחת כשמקלידים'); sugg(); return; }
       const s = G(); if (s.done || s.g.includes(pick.id)) { if (s.g.includes(pick.id)) toast('כבר ניחשת את זה'); return; }
       s.g.push(pick.id);
       if (pick.id === r.id) { s.done = true; s.win = true; }
