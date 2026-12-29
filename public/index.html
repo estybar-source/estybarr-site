@@ -505,6 +505,17 @@ header{view-transition-name:hdr}nav{view-transition-name:nav}
 .chips .cchip:hover{background:#FBEDE2;border-color:rgba(196,122,87,.5)}
 .chips .cchip:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 .vch.hasim .vtop,.vch.hasim .vtx{padding-inline-end:96px}
+/* v23: פס כהה בראש דף הבית */
+.hhero{position:relative;margin:0 -18px 20px;padding:22px 18px 16px;background:radial-gradient(120% 90% at 100% 0%,#5A3138 0%,#3F2228 45%,#2B171B 100%);border-radius:0 0 30px 30px;box-shadow:0 18px 30px -24px rgba(43,23,27,.9);overflow:hidden}
+.hhero::after{content:"";position:absolute;inset-inline:18px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(217,164,127,.55),transparent)}
+.hhero h1{color:#FBEDE2}
+.hhero .lead{color:#E9CDB8;opacity:1}
+.hhero .srch{border-color:transparent;box-shadow:0 8px 18px -12px rgba(0,0,0,.6)}
+.hhero .rail.chips{margin-bottom:0!important}
+.hhero .chips .ct.cchip{background:rgba(255,250,246,.08);border-color:rgba(217,164,127,.45);color:#FBEDE2}
+.hhero .chips .cchip .cic{color:#D9A47F}
+.hhero .chips .cchip:hover{background:rgba(255,250,246,.16)}
+.hhero .chips .cchip:focus-visible{outline-color:#FBEDE2}
 </style>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#B5714F">
@@ -617,9 +628,9 @@ home(){const s=[...R].sort((a,b)=>b.date.localeCompare(a.date));const f=s[0];
  const wu=w&&safeU(w.url),st=w&&STORE[w.store]||'';
  const wi=w?`<span class="pi">${w.img?`<img src="${esc(w.img)}" alt="" loading="lazy">`:IC.heart}${w.demo?'<span class="demo">דוגמה</span>':''}</span><span class="bd"><small>מוצר השבוע${st?' · '+st:''}</small><b>${esc(w.title)}</b>${w.text?`<p>${esc(w.text)}</p>`:''}<span class="mini">${st?'לקנייה ב'+st:'לפרטים'}</span></span>`:'';
  return `<div class="pad">
- <h1>מה מבשלים היום?</h1><p class="lead">כל המתכונים מהרילסים, מסודרים במקום אחד.</p>
+ <section class="hhero"><h1>מה מבשלים היום?</h1><p class="lead">כל המתכונים מהרילסים, מסודרים במקום אחד.</p>
  <form class="srch" id="hs" role="search">${IC.search}<input id="hq" type="search" placeholder="חיפוש מתכון או מצרך" aria-label="חיפוש מתכון"></form>
- <div class="rail chips" role="group" aria-label="קטגוריות">${cs.map(x=>`<button type="button" class="ct cchip" data-cat="${esc(x.c)}" data-ev="chip:cat">${catIc(x.c)}${esc(x.c)}</button>`).join('')}</div>
+ <div class="rail chips" role="group" aria-label="קטגוריות">${cs.map(x=>`<button type="button" class="ct cchip" data-cat="${esc(x.c)}" data-ev="chip:cat">${catIc(x.c)}${esc(x.c)}</button>`).join('')}</div></section>
  ${t?`<div class="tipx"><button type="button" class="tiplux${seen?' seen':''}" id="tipBtn" data-ev="tip:open"><span class="tring"><span class="tic" aria-hidden="true">${tipIcon(t)}</span><span class="tbulb" aria-hidden="true">💡</span></span><span class="tbd"><small>טיפ היום</small>${t.title?`<b>${esc(t.title)}</b>`:''}<span class="tgo2">לחצי לחשוף את הטיפ היומי</span>${tipStart()?`<em>הטיפ הבא בעוד <b id="tipCd" dir="ltr">${toMid()}</b></em>`:''}</span></button></div>`:''}
  ${isThu()&&HOME.shabbat.length?`<section class="shb"><span class="cnd" aria-hidden="true">🕯️</span><h2>מכינים לשבת</h2><p>המתכונים שהכי אוהבים להכין לשבת.</p><div class="rail">${HOME.shabbat.map(id=>R.find(r=>r.id===id)).filter(Boolean).map(rc).join('')}</div></section>`:''}
  ${f?`<a class="feat" href="#r-${esc(f.id)}">${IMG(f,'',0)}<div class="ov"><span class="new">חדש</span><b>${esc(f.title)}</b><span class="s">${esc(f.intro)}</span></div></a>`:''}
