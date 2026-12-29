@@ -621,8 +621,8 @@ home(){const s=[...R].sort((a,b)=>b.date.localeCompare(a.date));const f=s[0];
  <div class="rail chips" role="group" aria-label="קטגוריות">${cs.map(x=>`<button type="button" class="ct cchip" data-cat="${esc(x.c)}" data-ev="chip:cat">${catIc(x.c)}${esc(x.c)}</button>`).join('')}</div>
  ${t?`<div class="tipx"><button type="button" class="tiplux${seen?' seen':''}" id="tipBtn" data-ev="tip:open"><span class="tring"><span class="tic" aria-hidden="true">${tipIcon(t)}</span><span class="tbulb" aria-hidden="true">💡</span></span><span class="tbd"><small>טיפ היום</small>${t.title?`<b>${esc(t.title)}</b>`:''}<span class="tgo2">לחצי לחשוף את הטיפ היומי</span>${tipStart()?`<em>הטיפ הבא בעוד <b id="tipCd" dir="ltr">${toMid()}</b></em>`:''}</span></button></div>`:''}
  ${isThu()&&HOME.shabbat.length?`<section class="shb"><span class="cnd" aria-hidden="true">🕯️</span><h2>מכינים לשבת</h2><p>המתכונים שהכי אוהבים להכין לשבת.</p><div class="rail">${HOME.shabbat.map(id=>R.find(r=>r.id===id)).filter(Boolean).map(rc).join('')}</div></section>`:''}
- <div id="playCard"></div>
  ${f?`<a class="feat" href="#r-${esc(f.id)}">${IMG(f,'',0)}<div class="ov"><span class="new">חדש</span><b>${esc(f.title)}</b><span class="s">${esc(f.intro)}</span></div></a>`:''}
+ <div id="playCard"></div>
  <h2>עוד מתכונים <a href="#recipes">לכל המתכונים</a></h2>
  <div class="grid">${s.slice(1,7).map(card).join('')||'<p class="empty">בקרוב עוד מתכונים</p>'}</div>
  <div class="band cpup"><h2>הקופונים שלי <a href="#coupons" style="color:#F2C9AE">לכולם</a></h2><p>הנחות שאסתי מביאה לכם.</p>${cpHTML(COUPONS)}</div>
