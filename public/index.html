@@ -10,631 +10,8 @@
 <meta name="theme-color" content="#F8EEE7">
 <title>אסתי בר מתכונים</title>
 <meta name="claude:search" content="A Hebrew recipes website, phone first, built from a cook's own Instagram reels. Readers browse a photo grid of recipes, search, filter by category and by dairy, meat or pareve, and open a recipe page with tick-off ingredients and steps, a cooking mode that keeps the screen on, saving to favorites. Also a coupons tab and a personal area, in apricot and cocoa colors.">
-<style>
-@font-face{font-family:Heebo;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/heebo-he.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:Heebo;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/heebo-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{color-scheme:light;--bg:#F8EEE7;--card:#F2E1D6;--soft:#FBF5F0;--line:#E3BEAA;--acc:#C47A57;--deep:#3F2228;--ink:#2C1A17;--tag:#EEDBCD;--hc:#C47A57}
-*{box-sizing:border-box;min-width:0}
-html{background:#EADBD0;scroll-padding-top:72px}
-body{margin:0;font:400 16px/1.55 Heebo,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip}
-.app{max-width:520px;margin:0 auto;background:var(--bg);min-height:100vh;padding-bottom:100px;box-shadow:0 0 0 1px rgba(63,34,40,.06),0 10px 40px rgba(63,34,40,.12)}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;background:rgba(248,238,231,.94);backdrop-filter:blur(8px)}
-.logo{width:138px;height:auto;color:var(--deep);overflow:hidden;cursor:pointer}
-.circ{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--deep);flex:none;cursor:pointer;padding:0;text-decoration:none}
-.circ.hide{visibility:hidden}
-.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.pad{padding:8px 18px 0}
-h1{font-size:32px;line-height:1.08;margin:0 0 8px;font-weight:800;color:var(--deep);letter-spacing:-.01em}
-h2{font-size:20px;margin:0 0 10px;color:var(--deep);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-h2 small,h2 a{font-size:14px;font-weight:600;color:var(--acc);text-decoration:none}
-h2 small{color:var(--ink);opacity:.7;font-weight:500}
-.lead{margin:0 0 14px;font-size:16.5px;opacity:.85}
-.srch{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:0 16px;margin-bottom:12px}
-.srch:focus-within{border-color:var(--acc)}
-.srch .ic{color:var(--acc);flex:none}
-.srch input{all:unset;flex:1;font:16px Heebo,sans-serif;padding:12px 0;color:var(--ink)}
-.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;margin:0 -18px 14px;padding-inline:18px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{all:unset;flex:none;scroll-snap-align:start;cursor:pointer;padding:7px 16px;min-height:22px;border-radius:999px;background:var(--tag);font-size:14.5px;font-weight:600;color:var(--deep)}
-.chip[aria-pressed="true"]{background:var(--deep);color:#fff}
-.chip:focus-visible,.act:focus-visible,.card:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
-.feat{display:block;position:relative;border-radius:30px;overflow:hidden;height:46vh;min-height:300px;max-height:460px;margin-bottom:24px;color:#fff;text-decoration:none;background:var(--deep)}
-.feat img{width:100%;height:100%;object-fit:cover;display:block}
-.feat .ov{position:absolute;inset:auto 0 0 0;padding:60px 20px 18px;background:linear-gradient(to top,rgba(44,26,23,.88),rgba(44,26,23,0))}
-.feat .new{display:inline-block;background:var(--acc);border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;margin-bottom:6px}
-.feat b{display:block;font-size:27px;line-height:1.15;font-weight:800}
-.feat span.s{opacity:.85;font-size:14.5px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:26px}
-.card{display:grid;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:24px;overflow:hidden;padding-bottom:12px;text-decoration:none;color:var(--ink);position:relative}
-.card .th{aspect-ratio:4/5;background:var(--card);position:relative}
-.card img{width:100%;height:100%;object-fit:cover;display:block}
-.card .k{position:absolute;top:10px;inset-inline-start:10px}
-.card b{font-size:15px;padding:0 12px;line-height:1.3}
-.card small{padding:0 12px;font-size:13px;opacity:.7}
-.card .fv{position:absolute;top:10px;inset-inline-end:10px;width:32px;height:32px;border-radius:50%;background:rgba(248,238,231,.92);color:var(--acc);display:none;place-items:center}
-.card .fv .ic{width:17px;height:17px;fill:var(--acc);stroke:var(--acc)}
-.card.isfav .fv{display:grid}
-.k{font-size:13px;font-weight:700;padding:3px 12px;border-radius:999px;display:inline-block}
-.k-חלבי{background:#E3EBF3;color:#3E6287}.k-בשרי{background:#F4DEDA;color:#9A3C33}.k-פרווה{background:#E2EBDC;color:#476F3C}
-.cat{background:var(--tag);color:var(--deep)}
-.empty{grid-column:1/-1;text-align:center;padding:30px 10px;opacity:.75}
-.band{background:var(--deep);color:#F8EEE7;border-radius:28px;padding:20px;margin-bottom:24px}
-.band h2{color:#F8EEE7}
-.band p{margin:0 0 14px;opacity:.85}
-.cps{display:grid;gap:12px;margin-bottom:24px}
-.cp{background:var(--soft);border:1px solid var(--line);border-radius:24px;padding:16px;display:grid;gap:8px}
-.band .cp{background:rgba(248,238,231,.1);border-color:rgba(248,238,231,.2)}
-/* דף הקופונים: שוברים אלגנטיים */
-.vchs{gap:34px;padding-top:30px}
-.vch{position:relative;background:linear-gradient(160deg,#FFFDFB 0%,#FBF3EC 100%);border:1px solid rgba(196,122,87,.28);border-radius:28px;padding:22px 22px 18px;gap:6px;box-shadow:0 1px 2px rgba(63,34,40,.06),0 8px 18px -6px rgba(63,34,40,.14),0 26px 40px -20px rgba(63,34,40,.22)}
-.vch::before{content:"";position:absolute;inset:7px;border:1px solid rgba(196,122,87,.18);border-radius:22px;pointer-events:none}
-.vch::after{content:"";position:absolute;top:0;inset-inline:28px;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,transparent,#D9A47F 18%,#B5714F 50%,#D9A47F 82%,transparent)}
-.vch.hasim .vtop,.vch.hasim .vtx{margin-inline-end:112px}.vchs .vch.hasim{padding-inline-end:22px;margin-top:0}
-.vch .cpim{top:-34px;inset-inline-end:14px;width:118px;height:118px}
-.vtop{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.vbr{font-size:14px!important;font-weight:700;letter-spacing:.03em;color:var(--acc)}.vbr.lat{font-size:12.5px!important;letter-spacing:.2em;text-transform:uppercase}
-.vtx{font-size:19px!important;font-weight:700;opacity:1!important;color:var(--deep);line-height:1.4;margin:6px 0 2px!important}.vtx em{font-style:normal;color:var(--acc)}
-.vperf{position:relative;height:1px;margin:12px -22px;border-top:2px dotted rgba(196,122,87,.45)}
-.vperf::before,.vperf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px rgba(196,122,87,.28)}
-.vperf::before{inset-inline-start:-12px}.vperf::after{inset-inline-end:-12px}
-.vch .code{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:1.5px dashed rgba(196,122,87,.7);background:#fff;border-radius:14px;padding:10px}
-.vch .code span{grid-column:1/-1;text-align:center;font-family:Heebo,Arial,sans-serif;font-size:20px;letter-spacing:.1em;color:var(--deep);white-space:nowrap;padding:2px 0 4px;line-height:1.2}
-.vch .code .mini{justify-content:center}.vch .code .cpy:last-child{grid-column:1/-1}
-.vch .mini{box-shadow:0 4px 10px -4px rgba(196,122,87,.7)}
-.mini.cpy.done .ic{animation:cpok .5s ease}
-@keyframes cpok{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-8deg)}100%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.mini.cpy.done .ic{animation:none}}
-.cp{position:relative}
-.cp.hasim{padding-inline-end:118px}
-.cpim{position:absolute;inset-inline-end:10px;top:-22px;width:104px;height:104px;display:grid;place-items:center;animation:cpf 4.2s ease-in-out infinite;pointer-events:none}
-.cpim img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 12px 10px rgba(59,36,24,.28))}
-.cpim.ph{width:92px;height:92px;top:-14px;border:2px dashed #D9B49A;border-radius:22px;background:#FFF8F2;color:#B5714F;align-content:center;gap:2px}
-.cpim.ph small{font-size:11px;font-weight:700}
-.cps .cp.hasim{margin-top:22px}
-@keyframes cpf{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(2deg)}}
-@media(prefers-reduced-motion:reduce){.cpim{animation:none}}
-
-/* דף הבית: הטיפ כעיגול סטורי */
-.sty{margin-bottom:6px;padding-top:4px}
-.tipst .im{display:grid;place-items:center;background:linear-gradient(160deg,#FFFBF6,#F6E5D6) padding-box,conic-gradient(from 200deg,#B5714F,#EBC3A0,#C47A57,#F4D9BF,#B5714F) border-box;border:3px solid transparent;box-shadow:0 0 0 2px var(--bg),0 8px 16px -8px rgba(181,113,79,.75);animation:tglow 3.2s ease-in-out infinite}
-.tipst{color:var(--acc);font-weight:700}
-.tipst.seen .im{background:linear-gradient(160deg,#FFFBF6,#F6E5D6) padding-box,linear-gradient(var(--line),var(--line)) border-box;animation:none;box-shadow:0 0 0 2px var(--bg)}
-.tipst.seen{color:var(--deep);font-weight:600}
-@keyframes tglow{50%{box-shadow:0 0 0 2px var(--bg),0 10px 22px -6px rgba(181,113,79,.95)}}
-.tipln{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 14px;font-size:13px;color:#8A6A5C;margin:2px 0 22px}
-.tipln .tcd b{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acc)}
-.tipln .tpush{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--deep)}
-.tipln .tpush u{color:var(--acc);font-weight:700;text-underline-offset:3px}
-@media(prefers-reduced-motion:reduce){.tipst .im{animation:none}}
-
-/* טיפ היום: כרטיס יוקרתי עם עיגול סטורי, הכותרת גלויה והטיפ נחשף בלחיצה */
-.tipx{margin:14px 0 22px;display:grid;gap:8px}
-.tiplux{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:26px;background:linear-gradient(160deg,#FFFDFB,#FBF1E8);border:1px solid rgba(196,122,87,.26);box-shadow:0 1px 2px rgba(63,34,40,.05),0 14px 30px -18px rgba(63,34,40,.38)}
-.tiplux::after{content:"";position:absolute;top:0;inset-inline:30px;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,transparent,#D9A47F 20%,#B5714F 50%,#D9A47F 80%,transparent)}
-.tring{flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#FFFBF6,#F6E5D6) padding-box,conic-gradient(from 200deg,#B5714F,#EBC3A0,#C47A57,#F4D9BF,#B5714F) border-box;border:3px solid transparent;box-shadow:0 0 0 3px #FFFDFB,0 8px 18px -8px rgba(181,113,79,.8);animation:tglow 3.2s ease-in-out infinite}
-.tiplux.seen .tring{background:linear-gradient(160deg,#FFFBF6,#F6E5D6) padding-box,linear-gradient(var(--line),var(--line)) border-box;animation:none}
-.tbd{display:grid;gap:3px;min-width:0}
-.tbd small{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--acc)}
-.tbd b{font-size:18px;color:var(--deep);line-height:1.3}
-.tgo2{justify-self:start;margin-top:4px;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(135deg,#C47A57,#A35E40);border-radius:999px;padding:7px 14px;box-shadow:0 6px 14px -8px rgba(163,94,64,.9)}
-.tbd em{font-style:normal;font-size:12.5px;color:#8A6A5C;margin-top:2px}.tbd em b{font-size:12.5px;color:var(--acc);font-variant-numeric:tabular-nums}
-.tipx .tpush{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-self:center;font-size:13px;color:var(--deep)}
-.tipx .tpush u{color:var(--acc);font-weight:700;text-underline-offset:3px}
-@keyframes tglow{50%{box-shadow:0 0 0 3px #FFFDFB,0 10px 24px -6px rgba(181,113,79,1)}}
-@media(prefers-reduced-motion:reduce){.tring{animation:none}}
-/* קופונים למעלה: כל הקופונים בשורה */
-.cpup .vchs{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:34px 20px 6px;scrollbar-width:none}
-.cpup .vchs::-webkit-scrollbar{display:none}
-.cpup .vch{flex:0 0 86%;scroll-snap-align:center}
-.cpup .vchs:has(.vch:only-child) .vch{flex-basis:100%}
-/* המשחק: מסלול שלבים בסגנון יוקרתי */
-.pc{position:relative;overflow:hidden;background:linear-gradient(155deg,#3F2228,#2C1A17)!important;color:#F8EEE7;border:1px solid rgba(217,164,127,.35)!important;border-radius:26px!important;padding:18px!important;margin:0 0 26px!important;gap:14px!important;box-shadow:0 18px 36px -20px rgba(44,26,23,.8)!important}
-.pc::before{content:"";position:absolute;inset:-40% -20% auto auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(217,164,127,.25),transparent 70%);pointer-events:none}
-.pch b{color:#F2C9AE!important;font-size:17px!important}.pch span{color:rgba(248,238,231,.7)!important}
-.pcst{display:inline-flex;align-items:center;gap:4px;background:transparent!important;color:#F2C9AE!important;border:1px solid rgba(242,201,174,.4);font-size:13px!important;padding:3px 10px!important}
-.ppath{position:relative;display:flex;justify-content:space-between;align-items:center;padding:6px 4px}
-.ppath::before{content:"";position:absolute;inset-inline:12px;top:50%;height:2px;margin-top:-1px;background:rgba(242,201,174,.25)}
-.ppath::after{content:"";position:absolute;inset-inline-start:12px;top:50%;height:2px;margin-top:-1px;width:calc((100% - 24px) * var(--pp));background:linear-gradient(90deg,#B5714F,#F2C9AE)}
-.ppath i{position:relative;z-index:1;width:14px;height:14px;border-radius:50%;background:#2C1A17;border:2px solid rgba(242,201,174,.4)}
-.ppath i.on{background:#D9A47F;border-color:#F2C9AE}
-.ppath i.cur{width:22px;height:22px;background:radial-gradient(circle at 35% 35%,#FCE3CC,#C47A57);border-color:#FCE3CC;box-shadow:0 0 0 4px rgba(242,201,174,.18),0 0 16px rgba(242,201,174,.55);animation:pshine 2.6s ease-in-out infinite}
-@keyframes pshine{50%{box-shadow:0 0 0 6px rgba(242,201,174,.12),0 0 22px rgba(242,201,174,.8)}}
-.pbar{display:none!important}
-.pgame{background:#FBF3EC!important;color:var(--ink)!important;border:0!important;border-radius:18px!important;padding:12px 14px!important;box-shadow:none!important}
-.pgame b{color:var(--deep)!important}.pgame small{color:#8A6A5C!important}
-.pgq{display:grid!important;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(196,122,87,.45);color:var(--acc);font-size:inherit!important}
-.pmore{color:#F2C9AE!important}
-@media(prefers-reduced-motion:reduce){.ppath i.cur{animation:none}}
-/* נקודות */
-
-/* v19: פחות עומס, סגנון אחד */
-.pc{padding:12px 14px!important;gap:8px!important;margin:0 0 30px!important;border-radius:22px!important}
-.pch b{font-size:15px!important}.pch span{font-size:12px!important}
-.pgame{padding:8px 12px!important;border-radius:14px!important}.pgame b{font-size:14.5px!important}.pgame small{display:none}
-.pc::before{display:none}
-.ppath i.cur{animation:none!important}
-.feat .s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.hm2 .sty{margin-bottom:4px}
-.tipx{margin:18px 0 26px!important}
-.tiplux{padding:14px 16px!important;box-shadow:0 10px 24px -20px rgba(63,34,40,.45)!important}
-.tiplux::after{display:none}
-.tring{width:60px!important;height:60px!important;box-shadow:0 0 0 3px #FFFDFB!important;animation:none!important}
-.tic{font-size:27px}
-.tbd small{font-size:11.5px;letter-spacing:.02em;font-weight:600;opacity:.85}
-.tbd>b{font-size:17px!important}.tbd em b{font-size:12.5px!important}
-.tgo2{background:none!important;box-shadow:none!important;color:var(--acc)!important;padding:0!important;font-size:14px;text-decoration:underline;text-underline-offset:3px}
-
-.tipd .tpush{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;padding:10px;border-radius:14px;background:#FBF3EC;font-size:14px;color:var(--deep)}
-.tipd .tpush u{color:var(--acc);font-weight:700;text-underline-offset:3px}
-
-/* טיפ: אייקון לפי נושא הטיפ ונורה שמרחפת */
-.tring{position:relative}
-.tic{font-size:30px;line-height:1}
-.tbulb{position:absolute;top:-12px;inset-inline-end:-8px;font-size:20px;filter:drop-shadow(0 4px 6px rgba(181,113,79,.45));animation:tfloat 3.4s ease-in-out infinite}
-@keyframes tfloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-6px) rotate(6deg)}}
-@media(prefers-reduced-motion:reduce){.tbulb{animation:none}}
-/* המשחק בגרסה קטנה */
-.ppath{padding:2px 4px}.ppath i{width:10px;height:10px;border-width:1.5px}.ppath i.cur{width:16px;height:16px}
-.pgq{width:30px!important;height:30px!important}
-.pmore{display:none!important}
-.ptsb{background:#FFFBF6!important;border-color:rgba(196,122,87,.35)!important;font-size:14px!important;color:var(--deep)!important;gap:5px!important}
-.band .vch{background:linear-gradient(160deg,#FFFDFB 0%,#FBF3EC 100%);border-color:rgba(196,122,87,.28)}
-.band .vperf::before,.band .vperf::after{background:var(--deep)}
-.band .vchs{padding-top:34px;margin-bottom:0}
-.cp .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.cp b{font-size:18px}
-.cp p{margin:0;font-size:15px;opacity:.85}
-.code{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px dashed var(--acc);border-radius:16px;padding:6px 6px 6px 14px;padding-inline-start:14px}
-.code span{font:800 18px Heebo,sans-serif;letter-spacing:.04em;direction:ltr;font-variant:normal;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1,"onum" 0,"smcp" 0,"c2sc" 0}
-.mini{all:unset;cursor:pointer;display:flex;gap:6px;align-items:center;background:var(--acc);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;min-height:28px}
-.mini .ic{width:17px;height:17px}
-.note{background:#FFF8E6;border:1px solid #EBC98A;color:#6B4A12;border-radius:18px;padding:10px 14px;font-size:14px;margin-bottom:16px}
-.media{position:relative;height:34vh;min-height:230px;max-height:360px;margin:6px 18px 0;border-radius:28px;overflow:hidden;background:var(--deep)}
-.media img{width:100%;height:100%;object-fit:cover;display:block}
-.vid{position:relative;width:100%;aspect-ratio:16/9;max-height:34vh;min-height:190px;margin:6px 0 0;background:#000;overflow:hidden}
-.vid video,.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#000;display:block}
-.media video{width:100%;height:100%;object-fit:contain;display:block;background:#2C1A17}
-.media .play{all:unset;cursor:pointer;position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:linear-gradient(to top,rgba(44,26,23,.55),rgba(44,26,23,.05) 55%)}
-.media .pb{width:72px;height:72px;border-radius:50%;background:rgba(248,238,231,.94);color:var(--acc);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.28)}
-.media .pb .ic{width:30px;height:30px;stroke:none}
-.media .lbl{position:absolute;bottom:14px;inset-inline-start:14px;font-size:13.5px;font-weight:600;background:rgba(0,0,0,.4);padding:4px 12px;border-radius:999px}
-.acts{display:flex;align-items:center;gap:4px;padding:10px 12px 0}
-.act{all:unset;display:flex;gap:6px;align-items:center;padding:10px;border-radius:999px;cursor:pointer;font-weight:600;font-size:14.5px;color:var(--deep);min-height:24px}
-.act .ic{width:25px;height:25px}
-.act[aria-pressed="true"] .ic{fill:var(--acc);stroke:var(--acc)}
-.acts .sp{flex:1}
-.iglink{margin:0;padding:0 22px 4px;font-size:14px}
-.iglink a{color:var(--acc);font-weight:600}
-.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.intro{margin:0 0 12px;font-size:16.5px;opacity:.88}
-.spons{font-size:13.5px;opacity:.7;margin:0 0 14px}
-.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
-.meta div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px 12px;display:flex;gap:10px;align-items:center}
-.meta .ic{color:var(--acc);flex:none}
-.meta b{display:block;font-size:15px}
-.meta span{font-size:12.5px;opacity:.75}
-.cook{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--deep);color:#F8EEE7;border-radius:24px;padding:12px 16px;margin-bottom:26px}
-.cook p{margin:0;font-size:13px;opacity:.8}
-.cook strong{font-size:15.5px}
-.sw{width:54px;height:32px;border-radius:999px;background:rgba(248,238,231,.25);border:0;position:relative;cursor:pointer;flex:none}
-.sw::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#F8EEE7;transition:transform .2s}
-.sw[aria-checked="true"]{background:var(--acc)}
-.sw[aria-checked="true"]::after{transform:translateX(-22px)}
-.sw.lt{background:var(--line)}
-h3.g{font-size:16px;margin:0 0 8px;color:var(--acc)}
-ul.ing,ol.steps{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:8px}
-.ing label{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:12px 14px;cursor:pointer}
-.ing input{position:absolute;opacity:0;pointer-events:none}
-.box{width:22px;height:22px;border-radius:8px;border:2px solid var(--acc);flex:none;margin-top:2px;display:grid;place-items:center}
-.ing input:checked+.box{background:var(--acc)}
-.ing input:checked+.box::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
-.ing input:checked~.it{opacity:.45;text-decoration:line-through}
-.ing input:focus-visible+.box{outline:3px solid var(--deep);outline-offset:2px}
-.step{all:unset;box-sizing:border-box;width:100%;display:flex;gap:14px;align-items:flex-start;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:14px;cursor:pointer;font:inherit;line-height:1.6}
-.step:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
-.num{width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
-.step[aria-pressed="true"]{background:var(--card)}
-.step[aria-pressed="true"] .num{background:var(--deep)}
-.step[aria-pressed="true"] span:last-child{opacity:.5}
-.hint{font-size:13px;opacity:.7;margin:-4px 0 10px}
-.outro{font-size:18px;font-weight:700;color:var(--deep);margin:0 0 18px}
-.outro.tip{font-size:15.5px;font-weight:500;background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:10px 14px;margin:0 0 10px}
-.ph{width:100%;height:100%;display:grid;place-items:center;align-content:center;gap:10px;padding:16px;box-sizing:border-box;text-align:center;background:linear-gradient(150deg,var(--tag),var(--card));color:var(--acc)}
-.ph .ic{width:34px;height:34px;fill:var(--acc);stroke:var(--acc);opacity:.85}
-.ph b{font-size:15px;line-height:1.3;color:var(--deep);font-weight:700}
-.feat .ph{background:linear-gradient(150deg,var(--acc),var(--deep));color:#fff}.feat .ph .ic{fill:#F8EEE7;stroke:#F8EEE7;width:56px;height:56px;margin-bottom:90px}
-.media .ph .ic{width:52px;height:52px}
-li.sh{list-style:none}li.sh h3.g{margin:8px 0 0}
-.yld{font-size:14.5px;margin:-4px 0 16px;color:var(--deep)}
-.k-{display:none}
-.btn{display:flex;gap:8px;align-items:center;justify-content:center;border-radius:999px;padding:13px;font:700 15px Heebo,sans-serif;border:0;cursor:pointer;text-decoration:none;width:100%}
-.btn.pri{background:var(--acc);color:#fff;box-shadow:0 3px 0 #9E5C3E}
-.btn.sec{background:var(--card);color:var(--deep);border:1px solid var(--line)}
-.btn .ic{width:18px;height:18px}
-.btn.pri .ic{stroke:none}
-.stack{display:grid;gap:10px;margin-bottom:26px}
-#comments{padding-top:22px;border-top:1px solid var(--line);margin-bottom:24px}
-.join{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;display:grid;gap:10px;margin-bottom:16px}
-.join p{margin:0;font-size:14.5px}
-.hello{display:flex;gap:14px;align-items:center;margin:4px 0 16px}
-.av{width:58px;height:58px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:24px;flex:none}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
-.stats div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px;text-align:center}
-.stats b{display:block;font-size:22px;color:var(--deep)}
-.stats span{font-size:13px;opacity:.75}
-.set{background:var(--soft);border:1px solid var(--line);border-radius:22px;margin-bottom:20px}
-.set .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
-.set .row:last-child{border:0}
-.set .row span{opacity:.8}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);background:rgba(248,238,231,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:6}
-.tab{display:grid;justify-items:center;gap:2px;color:var(--deep);opacity:.6;text-decoration:none;font-size:12px;font-weight:600;padding:6px 0;border-radius:999px}
-.tab.on{opacity:1;background:var(--card)}
-.tab.on .ic{color:var(--acc)}
-dialog{border:0;border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));width:min(100%,520px);max-width:100%;margin:auto auto 0;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgba(44,26,23,.45)}
-dialog h3{margin:0 0 4px;font-size:20px;color:var(--deep)}
-dialog p{margin:0 0 12px;font-size:14.5px;opacity:.85}
-dialog input{width:100%;font:16px Heebo,sans-serif;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:#fff;margin-bottom:12px;direction:ltr;text-align:right}
-.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:999px;padding:8px 16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
-.toast.on{opacity:1}
-.cmp{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;display:grid;gap:10px;margin-bottom:20px}
-.cmp p{margin:0;font-size:14.5px;font-weight:600;color:var(--deep)}
-.cmp textarea{font:15.5px/1.5 Heebo,sans-serif;padding:11px 14px;border-radius:16px;border:1.5px solid var(--line);background:#fff;resize:vertical;color:var(--ink);width:100%}
-.cmrow{display:flex;align-items:center;gap:8px}
-.cmrow .sp{flex:1}
-.mini.ghost{background:var(--soft);color:var(--deep);border:1px solid var(--line)}
-.mini .ic{stroke:currentColor}
-.cmimg{display:flex;align-items:center;gap:10px;font-size:13.5px}
-.cmimg[hidden]{display:none}
-.cmimg img{width:64px;height:64px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
-.cmimg button{all:unset;cursor:pointer;color:var(--acc);font-weight:700}
-.soonc{font-size:12.5px!important;font-weight:400!important;opacity:.65}
-.cms{display:grid;gap:18px;margin-bottom:16px}
-.cmq{display:flex;gap:10px;align-items:flex-start}
-.av3{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none;background:var(--tag);color:var(--acc)}
-.av3.e{background:var(--acc);color:#fff}
-.av3.me{width:28px;height:28px;background:var(--soft);border:1px solid var(--line);color:var(--deep)}
-.av3.me .ic{width:16px;height:16px}
-.cmc{flex:1;display:grid;gap:3px}
-.cmbub{justify-self:start;max-width:100%;background:var(--soft);border:1px solid var(--line);border-radius:18px;border-start-start-radius:6px;padding:8px 13px}
-.cmbub.e{background:var(--card)}
-.cmbub b{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--deep)}
-.cmbub p{margin:2px 0 0;font-size:15px;line-height:1.55}
-.badge{font-size:11px;font-weight:700;color:var(--acc);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 7px}
-.cma{display:flex;gap:14px;padding-inline-start:12px}
-.lk{all:unset;cursor:pointer;font-size:13px;font-weight:700;color:var(--deep);opacity:.7;display:flex;align-items:center;gap:6px;min-height:24px}
-.lk:focus-visible{outline:3px solid var(--deep);outline-offset:2px;border-radius:6px}
-.lk.tg{color:var(--acc);opacity:1}
-.lk.tg::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
-.lk.tg[aria-expanded="true"]::after{transform:rotate(-135deg)}
-.cmr{margin:8px 0 0;margin-inline-start:16px;padding-inline-start:20px;border-inline-start:2px solid var(--line);display:grid;gap:10px}
-.cmr[hidden]{display:none}
-.aiq[hidden]{display:none}.lk .ic{width:15px;height:15px;flex:none}
-.cms+.cmp{margin-top:16px}
-.cont{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px;opacity:.75;padding:2px 0}
-.cont:focus-visible{outline:3px solid var(--deep);outline-offset:2px;border-radius:8px}
-#ask{padding-top:22px;border-top:1px solid var(--line);margin-bottom:24px}
-#ask .sub{font-size:13.5px;opacity:.75;margin:-6px 0 12px}
-.faq{margin-bottom:18px;border-top:1px solid var(--line)}
-.faq details{border-bottom:1px solid var(--line);padding:0 4px}
-.faq summary{cursor:pointer;list-style:none;padding:13px 0;font-weight:600;font-size:15.5px;color:var(--deep);display:flex;justify-content:space-between;gap:12px;align-items:center}
-.faq summary:focus-visible{outline:3px solid var(--deep);outline-offset:2px;border-radius:8px}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"";width:8px;height:8px;border:solid var(--acc);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);flex:none;transition:transform .2s}
-.faq details[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
-.faq details p{margin:0 0 14px;font-size:15px;opacity:.9;line-height:1.6}
-.faq .by{display:inline-block;font-size:12.5px;font-weight:700;color:var(--acc);margin-inline-end:6px}
-.aib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.aibt{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;align-content:start;border-radius:22px;padding:14px;background:var(--soft);border:1px solid var(--line);color:var(--deep)}
-.aibt.pri{background:var(--deep);border-color:var(--deep);color:#F8EEE7}
-.aibt b{display:flex;gap:6px;align-items:center;font-size:15.5px}
-.aibt b .ic{width:19px;height:19px;flex:none}
-.aibt span{font-size:13px;line-height:1.45;opacity:.8}
-.aibt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-p.aiw{display:block;font-size:12.5px;opacity:.65;margin:8px 0 0}
-.aib[hidden]{display:none}
-.btn .spk{stroke:none;fill:currentColor}
-dialog.aid{height:min(88vh,720px);display:none;flex-direction:column;padding-top:16px}
-dialog.aid[open]{display:flex}
-.aih{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.aih .circ{width:38px;height:38px;font-size:22px;line-height:1}
-.aisub{margin:4px 0 10px!important}.aipriv{margin:6px 0 6px!important;font-size:12.5px;opacity:.75}.aipriv a{color:inherit}
-.log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 10px;overscroll-behavior:contain}
-.msg{max-width:88%;padding:10px 14px;border-radius:20px;white-space:pre-wrap;font-size:15.5px;line-height:1.55}
-.msg.u{align-self:flex-start;background:var(--acc);color:#fff;border-end-start-radius:6px}
-.msg.a{align-self:flex-end;background:var(--soft);border:1px solid var(--line);border-end-end-radius:6px}
-.msg.a .who{display:block;font-size:12px;font-weight:700;color:var(--acc);margin-bottom:2px}
-.msg.err{background:#FFF3F0;border-color:#E5B3A6}
-.sugg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.sugg button{all:unset;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:600;color:var(--deep)}
-.sugg button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
-#aiF{display:flex;gap:8px;align-items:flex-end}
-#aiF textarea{flex:1;font:16px/1.4 Heebo,sans-serif;padding:11px 14px;border-radius:18px;border:1.5px solid var(--line);background:#fff;resize:none;color:var(--ink)}
-#aiF .btn{width:auto;padding:12px 18px;flex:none}
-#aiF .btn[disabled]{opacity:.55;cursor:default}
-.aidis{font-size:12.5px!important;opacity:.7!important;margin:8px 0 0!important}
-
-/* ===== home v2 ===== */
-.shb{display:block;position:relative;border-radius:28px;background:linear-gradient(135deg,#C47A57,#8E4A35);color:#fff;padding:16px 18px;margin-bottom:22px;overflow:hidden}
-.shb h2{color:#fff;margin:0 0 2px}
-.shb p{margin:0 0 12px;font-size:14.5px;opacity:.92}
-.shb .rail{margin:0 -18px;padding-inline:18px}
-.shb .rc{color:#fff}.shb .rc .th{box-shadow:0 4px 14px rgba(0,0,0,.18)}
-.shb .cnd{position:absolute;top:12px;inset-inline-end:16px;font-size:26px;opacity:.9}
-.day{display:grid;gap:12px;margin-bottom:26px}
-.tip{width:100%;font:inherit;text-align:start;cursor:pointer;display:flex;gap:12px;align-items:center;background:#FFF8EE;border:1px solid #EBC98A;border-radius:24px;padding:14px 16px;text-decoration:none;color:var(--ink)}
-.tipbox{background:#FFF8EE;border:1px solid #EBC98A;border-radius:24px;overflow:hidden}.tipbox .tip{background:none;border:0;border-radius:0;padding:14px 16px 8px}
-.pushd p{line-height:1.6;margin:0 0 10px}.pushd .psteps{margin:0 0 6px;padding-inline-start:22px;line-height:1.8}.pushd .pbtns{display:flex;flex-direction:column;gap:8px;margin-top:6px}.pushd .psm{font-size:13.5px;color:var(--mut,#7a6a60)}.pushd .pok{font-weight:700;color:#3E7A3E}.pushd .pmsg{min-height:1.2em;font-size:14px;font-weight:600;color:#9A6A12;margin-top:8px}.pushd .btn.ghost{background:none;color:var(--acc);border:1.5px solid var(--acc);box-shadow:none}
-.nmock{display:flex;gap:10px;align-items:flex-start;background:#F2F2F4;border-radius:18px;padding:12px;margin:4px 0 12px;box-shadow:0 2px 10px rgba(0,0,0,.08);direction:rtl}.nmock img{width:38px;height:38px;border-radius:9px;flex:none}.nmock>div{flex:1;min-width:0}.nmh{display:flex;justify-content:space-between;gap:8px;font-size:14.5px}.nmh span{font-size:12px;color:#8a8a8e}.nmb{font-size:14px;margin-top:2px}.nms{font-size:11.5px;color:#8a8a8e;margin-top:3px}
-.tpush{width:100%;font:inherit;font-size:14px;font-weight:600;color:#7A5410;background:#FBEBCB;border:0;border-top:1px dashed #E3C389;padding:10px 16px;text-align:start;cursor:pointer}.tpush u{color:var(--acc);font-weight:800;text-underline-offset:3px}
-.tip .bulb{width:40px;height:40px;border-radius:50%;background:#F6E1B6;display:grid;place-items:center;flex:none;font-size:20px}
-.tip small{display:block;font-size:12.5px;font-weight:700;color:#9A6A12;margin-bottom:2px}
-.tip .tt{display:block;font-size:16px;margin:1px 0 4px}.tip .tgo{display:inline-block;background:var(--acc);color:#fff;font-weight:700;font-size:14.5px;border-radius:999px;padding:8px 14px;box-shadow:0 3px 0 #9E5C3E}.tip .bulb{animation:tglow 2.4s ease-in-out infinite}@keyframes tglow{50%{box-shadow:0 0 0 8px rgba(231,169,58,.18)}}.tipd .tdt{margin:10px 0 4px;font-size:19px}.tipd .tdp{font-size:17px;line-height:1.65;margin:8px 0}.tipd .tdn{font-size:13.5px;color:#9A6A12;margin:10px 0 0}.tipd .tdn b{font-variant-numeric:tabular-nums}@media (prefers-reduced-motion:reduce){.tip .bulb{animation:none}}
-.tip em{display:block;font-style:normal;font-size:13px;color:#9A6A12;font-weight:600;margin-top:6px}.tip em b{font-variant-numeric:tabular-nums;font-weight:800;color:var(--acc)}
-.wk{display:grid;grid-template-columns:118px 1fr;background:var(--soft);border:1px solid var(--line);border-radius:24px;overflow:hidden;text-decoration:none;color:var(--ink);position:relative}
-.wk .pi{background:linear-gradient(150deg,var(--tag),var(--card));display:grid;place-items:center;color:var(--acc);position:relative;min-height:130px}
-.wk .pi img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
-.wk .pi .ic{width:38px;height:38px;opacity:.7}
-.wk .bd{padding:12px 14px;display:grid;gap:4px;align-content:center}
-.wk small{font-size:12.5px;font-weight:700;color:var(--acc)}
-.wk b{font-size:16px;color:var(--deep);line-height:1.3}
-.wk p{margin:0;font-size:13.5px;opacity:.8}
-.wk .mini{justify-self:start;margin-top:4px}
-
-.hm{padding:6px 18px 0}
-.hero{position:relative;border-radius:32px;overflow:hidden;background:var(--deep);color:#F8EEE7;padding:22px 20px 20px;margin-bottom:18px;isolation:isolate}
-.hero .bg{position:absolute;inset:0;z-index:-1;display:grid;grid-template-columns:repeat(3,1fr);opacity:.42}
-.hero .bg img{width:100%;height:100%;object-fit:cover;display:block}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(160deg,rgba(63,34,40,.55),rgba(44,26,23,.92) 70%)}
-.hero .hi{display:inline-flex;align-items:center;gap:6px;background:rgba(248,238,231,.16);border:1px solid rgba(248,238,231,.25);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
-.hero h1{color:#fff;font-size:34px;margin:0 0 6px}
-.hero p{margin:0 0 16px;font-size:16px;opacity:.9;max-width:30ch}
-.hero .srch{margin:0;border-color:transparent;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-.hero .nums{display:flex;gap:18px;margin-top:14px;font-size:13.5px;opacity:.9}
-.hero .nums b{display:block;font-size:20px;font-weight:800;color:#F2C9AE}
-.kq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
-.kq button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border-radius:20px;padding:12px 6px;font-weight:700;font-size:15px;display:grid;gap:2px}
-.kq button span{font-size:12px;font-weight:500;opacity:.75}
-.kq .k-חלבי{background:#E3EBF3;color:#3E6287}.kq .k-בשרי{background:#F4DEDA;color:#9A3C33}.kq .k-פרווה{background:#E2EBDC;color:#476F3C}
-.kq button:focus-visible,.ct:focus-visible,.rc:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
-.sec{margin-bottom:26px}
-.sec>h2{margin-bottom:12px}
-.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:2px 18px 6px;scrollbar-width:none}
-.rail::-webkit-scrollbar{display:none}
-.rail>*{scroll-snap-align:start;flex:none}
-.ct{all:unset;box-sizing:border-box;cursor:pointer;width:86px;display:grid;justify-items:center;gap:6px;text-align:center;font-size:13px;font-weight:600;color:var(--deep);line-height:1.25}
-.ct .im{width:76px;height:76px;border-radius:50%;overflow:hidden;border:3px solid var(--soft);box-shadow:0 0 0 2px var(--line);background:var(--card)}
-.ct .im img{width:100%;height:100%;object-fit:cover;display:block}
-.rc{width:150px;display:grid;gap:6px;text-decoration:none;color:var(--ink)}
-.rc .th{aspect-ratio:4/5;border-radius:22px;overflow:hidden;background:var(--card);position:relative}
-.rc .th img{width:100%;height:100%;object-fit:cover;display:block}
-.rc .k{position:absolute;top:8px;inset-inline-start:8px;font-size:12px;padding:2px 10px}
-.rc b{font-size:14.5px;line-height:1.3}
-.hm .feat{margin-bottom:26px}
-.feat .ov .tm{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.feat .ov .tm span{font-size:12.5px;background:rgba(248,238,231,.18);border-radius:999px;padding:2px 10px}
-.recs{display:flex;gap:12px}
-.rec{width:230px;background:var(--soft);border:1px solid var(--line);border-radius:24px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;text-decoration:none;color:var(--ink)}
-.rec .pi{aspect-ratio:4/3;background:linear-gradient(150deg,var(--tag),var(--card));display:grid;place-items:center;color:var(--acc);position:relative}
-.rec .pi img{width:100%;height:100%;object-fit:cover;display:block}
-.rec .pi .ic{width:40px;height:40px;opacity:.7}
-.rec .bd{padding:12px 14px 14px;display:grid;gap:6px;align-content:start}
-.rec b{font-size:16px;line-height:1.3;color:var(--deep)}
-.rec p{margin:0;font-size:14px;opacity:.8;line-height:1.5}
-.rec .q{font-size:14.5px;font-style:italic;opacity:.9}
-.rec .go{justify-self:start;margin-top:4px}
-.st{position:absolute;bottom:8px;inset-inline-start:8px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:#fff;color:var(--deep)}
-.st-aliexpress{background:#FFE9E2;color:#B8361B}.st-shein{background:#222;color:#fff}
-.rec .rd{font-size:12px;opacity:.6}
-.demo{position:absolute;top:8px;inset-inline-end:8px;font-size:11.5px;font-weight:700;background:#FFF8E6;color:#6B4A12;border:1px solid #EBC98A;border-radius:999px;padding:1px 9px}
-.cpz{display:flex;gap:12px}
-.cpz{padding-top:26px}
-.band .tk.hasim{width:300px}
-.band .tk{width:260px;position:relative;border:0;background:#F8EEE7;color:var(--ink);border-radius:20px;padding:14px 16px;display:grid;gap:8px}
-.tk::before,.tk::after{content:"";position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--deep)}
-.tk::before{inset-inline-start:-9px}.tk::after{inset-inline-end:-9px}
-.tk .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.tk b{font-size:17px;color:var(--deep)}
-.tk p{margin:0;font-size:14px;opacity:.8}
-.tk .code{border-color:var(--acc);background:#fff}
-.tk .lnk{font-size:13.5px;font-weight:700;color:var(--acc);text-decoration:none}
-.band .tk .k{font-size:11.5px}
-.band .rail{margin:0 -20px;padding-inline:20px}
-.ig{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px;margin-bottom:26px;text-decoration:none;color:var(--deep)}
-.ig .av{width:52px;height:52px;font-size:20px}
-.ig b{display:block;font-size:16px}
-.ig span{font-size:13.5px;opacity:.75}
-.ig .mini{margin-inline-start:auto}
-.rec .pr{font-weight:800;color:var(--ink);margin:2px 0 0}
-/* ===== play ===== */
-.hdr-r{display:flex;gap:8px;align-items:center}
-.ptsb{display:flex;align-items:center;gap:4px;height:40px;padding:0 12px;border-radius:999px;border:1px solid #EBC98A;background:#FFF8EE;color:var(--ink);font:inherit;font-weight:800;font-size:15px;cursor:pointer;font-variant-numeric:tabular-nums}
-.ptsb.pop{animation:ppop .5s ease}
-@keyframes ppop{40%{transform:scale(1.25)}}
-.pplus{position:fixed;z-index:9999;transform:translate(-50%,-50%);font-weight:900;font-size:22px;color:#C9861A;text-shadow:0 1px 0 #fff;pointer-events:none;animation:pup 1.1s ease forwards}
-@keyframes pup{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}
-.pstar{position:fixed;z-index:9998;pointer-events:none;font-size:18px;color:#E7A93A;transform:translate(-50%,-50%);animation:pfly .9s cubic-bezier(.2,.7,.3,1) forwards}
-@keyframes pfly{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3) rotate(160deg);opacity:0}}
-.pc{background:linear-gradient(135deg,#FFF3DE,#FCE4EA);border:1px solid #EBC98A;border-radius:24px;padding:14px 16px;margin:14px 16px 0;display:grid;gap:10px}
-.pch{display:flex;align-items:center;gap:10px}.pch>div{flex:1}.pch b{display:block;font-size:16px}.pch span{font-size:13px;color:var(--mut)}
-.pclv{font-size:30px;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
-.pcst{font-weight:800;font-size:15px!important;color:var(--ink)!important;background:#fff;border-radius:999px;padding:4px 10px}
-.pbar{height:8px;border-radius:99px;background:#fff;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#E7A93A,#D9667F);border-radius:99px;transition:width .6s}
-.pgame{display:flex;gap:12px;align-items:center;text-align:start;background:#fff;border:0;border-radius:18px;padding:12px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 2px 10px rgba(80,40,20,.08)}
-.pgame b{display:block;font-size:16px}.pgame small{font-size:13px;color:var(--mut)}.pgq{font-size:28px}
-.pmore{background:none;border:0;font:inherit;font-weight:700;color:var(--acc);cursor:pointer;padding:2px;justify-self:start;text-decoration:underline}
-.pdlg{border:0;border-radius:24px;padding:16px;width:min(440px,94vw);max-height:90vh;overflow:auto;color:var(--ink);background:#fff}
-.pdlg::backdrop{background:rgba(40,20,10,.45)}
-.gimg{border-radius:18px;overflow:hidden;aspect-ratio:4/3;background:#F4EDE4}.gimg img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:filter .6s}
-.gimg.shake{animation:gsh .4s}@keyframes gsh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.gh{margin:12px 0 6px;font-size:14px;color:var(--mut)}
-.gits{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}.gits li{background:#FFF3DE;border-radius:999px;padding:4px 10px;font-size:14px}.gits li.hid{background:#eee;color:var(--mut)}
-.gtr{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;font-size:14px}.gtr .no{color:#B4443C}.gtr .ok{color:#2F7D4F;font-weight:800}
-.gf{display:flex;gap:8px;margin-top:12px}.gf input{flex:1;min-width:0;height:44px;border-radius:14px;border:1px solid var(--line);padding:0 12px;font:inherit;font-size:16px}
-.gf .btn{width:auto;flex:none;padding:10px 18px}
-.gleft{font-size:13px;color:var(--mut);margin:6px 0 0}
-.gend{margin-top:12px;border-radius:18px;padding:12px;display:grid;gap:4px}.gend.w{background:#E6F4EA}.gend.l{background:#FFF3DE}.gend span{font-size:14px;color:var(--mut)}
-.grow{display:flex;gap:8px;margin-top:6px}.mini.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.stats div{background:#FFF8EE;border-radius:16px;padding:10px 4px}.stats b{display:block;font-size:22px}.stats span{font-size:12.5px;color:var(--mut)}
-.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}.bdg div{text-align:center;border-radius:16px;padding:8px 4px;background:#f4f1ee;opacity:.45;filter:grayscale(1)}.bdg div.on{opacity:1;filter:none;background:#FFF3DE}.bdg span{font-size:26px;display:block}.bdg small{font-size:12px}
-.how{margin:0;padding-inline-start:20px;font-size:14px;line-height:1.7}
-@media (prefers-reduced-motion:reduce){.ptsb.pop,.gimg.shake,.pplus{animation:none}.pplus{display:none}}
-footer{text-align:center;font-size:13px;opacity:.65;padding:6px 18px 20px}
-.logo .pop{transform-box:fill-box;transform-origin:50% 60%}
-.logo .liq{transform:translate(-60px,205px)}
-.logo.run .pop{animation:popin .5s cubic-bezier(.3,1.4,.5,1) both}
-.logo.run .liq{animation:pour9 .95s .32s cubic-bezier(.2,.55,.35,1) both}
-@keyframes popin{from{transform:scale(.3);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
-@keyframes pour9{from{transform:translate(0,320px)}to{transform:translate(-60px,205px)}}
-@media(prefers-reduced-motion:reduce){.logo.run *{animation:none!important}.sw::after{transition:none}}
-
-/* smooth transitions (view transitions) */
-@media (prefers-reduced-motion:no-preference){
-header{view-transition-name:hdr}nav{view-transition-name:nav}
-::view-transition-group(hdr),::view-transition-group(nav){animation:none}
-::view-transition-old(root){animation:vtOut .22s ease-in both}
-::view-transition-new(root){animation:vtIn .46s cubic-bezier(.2,.8,.2,1) both}
-@keyframes vtOut{to{opacity:0;transform:scale(.985)}}
-@keyframes vtIn{from{opacity:0;transform:translateY(22px)}}
-::view-transition-group(hero){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1);border-radius:24px;overflow:hidden;z-index:3}
-::view-transition-image-pair(hero){isolation:isolate}
-::view-transition-old(hero),::view-transition-new(hero){height:100%;width:100%;object-fit:cover;animation-duration:.5s}
-.card{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s}
-.card:active{transform:scale(.965)}
-@media (hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(63,34,40,.12)}}
-}
-/* v21: צ'יפים עדינים לקטגוריות */
-.rail.chips{gap:8px!important;margin-top:2px!important;margin-bottom:18px!important;padding-top:0!important;padding-bottom:4px!important}
-.chips .ct.cchip{all:unset;box-sizing:border-box;flex:none;scroll-snap-align:start;cursor:pointer;display:inline-flex!important;align-items:center;gap:6px;width:auto!important;padding:7px 14px 7px 12px;border-radius:999px;background:#FFFAF6;border:1px solid rgba(196,122,87,.28);color:var(--deep);font-size:13.5px;font-weight:600;line-height:1;white-space:nowrap;transition:background .15s,border-color .15s}
-.chips .cchip .cic{width:16px;height:16px;color:var(--acc);flex:none}
-.chips .cchip:hover{background:#FBEDE2;border-color:rgba(196,122,87,.5)}
-.chips .cchip:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
-.vch.hasim .vtop,.vch.hasim .vtx{padding-inline-end:96px}
-/* v23b: פס עדין בראש דף הבית */
-.hhero{position:relative;margin:2px 0 20px;padding:18px 16px 14px;background:linear-gradient(160deg,#7A5058 0%,#5E3A41 55%,#4E2F35 100%);border-radius:26px;box-shadow:0 10px 22px -18px rgba(63,34,40,.55);overflow:hidden}
-.hhero::after{content:"";position:absolute;inset-inline:22px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(242,201,174,.4),transparent)}
-.hhero h1{color:#FDF3EC;font-size:29px}
-.hhero .lead{color:#EFD6C5;opacity:1;font-size:15.5px;margin-bottom:12px}
-.hhero .srch{border-color:transparent;box-shadow:none}
-.hhero .rail.chips{margin:0 -16px!important;padding-inline:16px!important}
-.hhero .chips .ct.cchip{background:rgba(255,250,246,.1);border-color:rgba(242,201,174,.35);color:#FDF3EC}
-.hhero .chips .cchip .cic{color:#F2C9AE}
-.hhero .chips .cchip:hover{background:rgba(255,250,246,.18)}
-.hhero .chips .cchip:focus-visible{outline-color:#FDF3EC}
-/* חידה: הצעות שעובדות גם באייפון */
-.gsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.gsug:empty{display:none}
-.gso{all:unset;box-sizing:border-box;cursor:pointer;max-width:100%;padding:8px 12px;border-radius:12px;background:#FFF4EC;border:1px solid rgba(196,122,87,.35);color:var(--deep);font-size:14px;font-weight:600;line-height:1.3}
-.gso:active{background:#F8E3D4}
-.gso:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
-.gsn{font-size:13px;color:#8A6A5C;padding:4px 2px}
-/* v26: בהיר, וגוש כהה אחד בלבד (המשחק) */
-:root{--acc-t:#9E5A3A}
-.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.hhero{margin:2px 0 18px!important;padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
-.hhero::after{display:none!important}
-.hhero .srch{border-color:var(--line)!important}
-.hhero .rail.chips{margin:0 -18px!important;padding-inline:18px!important}
-.hhero .chips .ct.cchip{background:#FFFAF6!important;border-color:rgba(196,122,87,.28)!important;color:var(--deep)!important;min-height:40px}
-.hhero .chips .cchip .cic{color:var(--acc-t)!important}
-.feat.feat2{height:auto;min-height:0;max-height:none;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
-.feat.feat2 img,.feat.feat2 .ph{height:clamp(170px,26vh,230px);width:100%;object-fit:cover;display:block}
-.feat.feat2 .ov{position:static;padding:14px 16px 16px;background:none}
-.feat.feat2 .new{background:var(--acc-t);color:#fff}
-.feat.feat2 b{font-size:20px;color:var(--deep)}
-.feat.feat2 .ov{padding:12px 16px 14px!important}
-.feat.feat2 span.s{-webkit-line-clamp:1!important}
-.feat.feat2 span.s{opacity:1;color:#6E5A5C}
-.band.cpup{background:transparent;color:var(--ink);padding:0}
-.band.cpup h2{color:var(--deep)}
-.band.cpup p{opacity:1;color:#6E5A5C}
-.band .vperf::before,.band .vperf::after{background:var(--bg,#F8EEE7)}
-.cpup .vchs{margin:0 -18px;padding-inline:18px}
-h2 a,.tgo2,#tipCd,.tbd small,.vbr,.vtx em{color:var(--acc-t)!important}
-.tgo2{min-height:24px}
-.mini.cpy,.vch .mini.cpy,.gend .mini:not(.ghost){background:var(--acc-t)}
-.nw{position:absolute;bottom:8px;inset-inline-start:8px;background:var(--acc-t);color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px}
-.tab{color:#6E5A5C;opacity:1}
-.tab.on{color:var(--deep)}
-h2 a{display:inline-block;padding:10px 0;margin:-10px 0}
-.sk{display:block;border-radius:18px;background:linear-gradient(90deg,#F1E4DA 25%,#F7ECE4 50%,#F1E4DA 75%);background-size:200% 100%;animation:skm 1.4s ease-in-out infinite}
-@keyframes skm{to{background-position:-200% 0}}
-@media(prefers-reduced-motion:reduce){.sk{animation:none}}
-.skrow{display:flex;gap:10px;overflow:hidden;margin-top:10px}
-.sksr{height:48px;border-radius:999px}
-.skch{width:96px;height:38px;border-radius:999px;flex:none}
-.skft{height:300px;border-radius:30px;margin-bottom:20px}
-.skpc{height:110px;border-radius:22px;margin-bottom:24px}
-.skcd{height:220px;border-radius:24px}
-.skcp{flex:0 0 86%;height:200px;border-radius:24px}
-.skcpb{height:220px;border-radius:24px;margin-top:40px}
-/* v27 גרסה א: הטיפ הוא הכרטיס הכהה, המשחק בהיר */
-.lookA .tiplux{background:linear-gradient(155deg,#3F2228,#2C1A17)!important;border:1px solid rgba(217,164,127,.35)!important;box-shadow:0 14px 28px -20px rgba(44,26,23,.8)!important}
-.lookA .tbd small{color:#F2C9AE!important}
-.lookA .tbd>b{color:#FDF3EC!important}
-.lookA .tgo2{color:#F2C9AE!important;text-decoration-color:rgba(242,201,174,.6)}
-.lookA .tbd em{color:rgba(253,243,236,.75)!important}
-.lookA .tbd em b,.lookA #tipCd{color:#F2C9AE!important}
-.lookA .tring{background:#FDF3EC!important;box-shadow:0 0 0 1.5px rgba(242,201,174,.7),0 0 0 6px rgba(242,201,174,.12)!important}
-.lookA .pc{background:linear-gradient(160deg,#FFFDFB,#FBF1E8)!important;color:var(--ink)!important;border:1px solid rgba(196,122,87,.22)!important;box-shadow:0 10px 24px -20px rgba(63,34,40,.45)!important}
-.lookA .pch b{color:var(--deep)!important}.lookA .pch span{color:#6E5A5C!important}
-.lookA .pcst{color:var(--acc-t)!important;border-color:rgba(196,122,87,.35)!important}
-.lookA .ppath::before{background:rgba(196,122,87,.2)!important}
-.lookA .ppath::after{background:linear-gradient(90deg,#C47A57,#D9A47F)!important}
-.lookA .ppath i{background:#FFFDFB!important;border-color:rgba(196,122,87,.4)!important}
-.lookA .ppath i.on{background:#D9A47F!important;border-color:#C47A57!important}
-.lookA .ppath i.cur{background:radial-gradient(circle at 35% 35%,#FCE3CC,#C47A57)!important;border-color:#fff!important;box-shadow:0 0 0 3px rgba(196,122,87,.18)!important}
-.lookA .pgame{background:#fff!important;border:1px solid rgba(196,122,87,.18)!important}
-.tiplux.seen .tnot,.tiplux:not(.seen) .tdone{display:none!important}
-.tiplux.seen .tdone{text-decoration:none}
-.tipx{display:grid;gap:8px}
-.tipx .tpush2{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:4px 8px;font-size:13.5px;color:var(--deep);text-align:center}
-.tipx .tpush2 u{color:var(--acc-t);font-weight:700;text-underline-offset:3px}
-.tipx .tpush2 svg{color:var(--acc-t);flex:none}
-.tipx .tpush2:focus-visible{outline:2px solid var(--deep);outline-offset:2px;border-radius:12px}
-/* v30: וידאו במתכון הראשי, "חדש השבוע" */
-.fmed{position:relative;overflow:hidden}
-.feat.feat2 .fmed img,.feat.feat2 .fmed .ph{height:clamp(140px,18vh,160px)!important}
-.hv2{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
-.hv2.on{opacity:1}
-.fplay{position:absolute;bottom:10px;inset-inline-end:10px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,250,246,.9);color:var(--deep);box-shadow:0 4px 12px -4px rgba(44,26,23,.5)}
-.fplay svg{margin-inline-start:2px}
-.feat.feat2{margin-bottom:16px!important}
-.nwk{margin:0 0 18px}
-.nwk h2{margin:0 0 6px;font-size:16px}
-.nrow{gap:10px!important}
-.nc{flex:0 0 29%!important;display:grid;gap:6px;text-decoration:none;color:var(--ink)}
-.nth{position:relative;display:block;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:var(--soft);border:1px solid var(--line)}
-.nth img,.nth .ph{width:100%;height:100%;object-fit:cover;display:block}
-.nc b{font-size:12.5px;line-height:1.3;font-weight:700;color:var(--deep);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.nth .nw{bottom:6px;inset-inline-start:6px;font-size:11px}
-.pdlg ul.how{margin:0 0 16px}
-#aiF .btn.aisend{width:48px;height:48px;padding:0;border-radius:50%;flex:none;display:grid;place-items:center}
-#aiF .aisend svg{transform:scaleX(-1)}
-#aiF{align-items:center!important}
-#aiF .btn.aisend{box-shadow:none!important;align-self:center}
-#aiF .aisend svg{transform:scaleX(-1) translate(1px,-1px)}
-dialog.aid{overscroll-behavior:contain}
-dialog.aid #aiL{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-/* יישור כפתורים אחיד */
-.btn,.mini,.act,.circ,.chip,.ptsb,.cchip,.aibt{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-.btn{min-height:48px;padding-block:0;line-height:1.2;border:1.5px solid transparent}
-.btn.pri,.btn.sec,.btn.ghost{box-shadow:none}
-.btn.sec{border-color:var(--line)}
-.btn.ghost{border-color:var(--acc)}
-.mini,.vch .mini{min-height:40px;padding:0 16px;line-height:1.2;border:1px solid transparent;box-shadow:none;justify-content:center}
-.mini.ghost{border-color:var(--line)}
-.btn svg,.mini svg,.act svg,.circ svg,.ptsb svg,.cchip svg,.aibt svg,.lk svg,.fplay svg{display:block;flex:none}
-.circ{line-height:1}
-.gf{align-items:center}
-dialog .gf input,.gf input{margin:0;height:48px;box-sizing:border-box;padding:0 14px;direction:rtl;text-align:right}
-.gf .btn{height:48px;min-height:0;padding-block:0}
-.stack>*{margin:0!important}
-.set .row .mini{min-width:84px}
-.stack:has(#ebMade){grid-template-columns:1fr 1fr}
-dialog{overscroll-behavior:contain}
-</style>
-<meta name="theme-color" content="#B5714F">
+<link rel="preload" href="fonts/heebo-he.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css?v=1">
 <link rel="stylesheet" href="cook.css?v=2">
 </head>
 <body>
@@ -666,12 +43,13 @@ dialog{overscroll-behavior:contain}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
-const IC={cam:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2h5.6l1.5 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg>',send:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 9.5 14.5M20 4l-6.5 16-4-5.5L4 10.5z"/></svg>',spark:'<svg class="ic spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>',home:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>',book:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19"/></svg>',ticket:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4zM14.5 6.5v2M14.5 11v2M14.5 15.5v2"/></svg>',me:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5"/></svg>',back:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',share:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg>',play:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',heart:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-8.6-8.6C2.3 8.3 4.2 5 7.3 5c1.9 0 3.4 1.1 4.7 2.8C13.3 6.1 14.8 5 16.7 5c3.1 0 5 3.3 3.9 6.4C19 15.6 12 20 12 20z"/></svg>',chat:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',bookmark:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>',clock:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg>',snow:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>',search:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>',copy:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></svg>'};
+const IC={cam:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2h5.6l1.5 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg>',send:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 9.5 14.5M20 4l-6.5 16-4-5.5L4 10.5z"/></svg>',spark:'<svg class="ic spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>',home:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>',book:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19"/></svg>',ticket:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4zM14.5 6.5v2M14.5 11v2M14.5 15.5v2"/></svg>',me:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5"/></svg>',back:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',share:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg>',play:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',heart:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-8.6-8.6C2.3 8.3 4.2 5 7.3 5c1.9 0 3.4 1.1 4.7 2.8C13.3 6.1 14.8 5 16.7 5c3.1 0 5 3.3 3.9 6.4C19 15.6 12 20 12 20z"/></svg>',chat:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',bookmark:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>',clock:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg>',snow:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>',search:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>',copy:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></svg>',x:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',users:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14a7 7 0 0 1-14 0zM3.5 11h17M9 7.5c0-1 .8-1.4.8-2.5M12.5 7.5c0-1 .8-1.4.8-2.5"/></svg>',print:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v6.5H7z"/></svg>',term:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>'};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000);};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-let R=[],q='',kf='הכול',cf='הכול',lock=null;
+let R=[],q='',kf='הכול',cf='הכול',col='',lock=null,COLS=[];
+fetch('collections.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.collections)){COLS=d.collections;const h=location.hash.slice(1)||'home';if(h==='home'||h==='recipes')route();}}).catch(()=>{});
 const favs=()=>ls.get('eb_fav',[]),likes=()=>ls.get('eb_like',[]);
 const tog=(k,id)=>{const a=ls.get(k,[]);const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);ls.set(k,a);return i<0;};
 const logo=$('.logo');const runL=()=>{logo.classList.remove('run');void logo.getBoundingClientRect();logo.classList.add('run');};
@@ -679,13 +57,18 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches) runL();
 logo.addEventListener('click',()=>{location.hash='home';runL();});
 const cats=()=>[...new Set(R.map(r=>r.cat))];
 const PH=(r,t)=>`<div class="ph" role="img" aria-label="${esc(r.title)}">${IC.heart}${t?`<b>${esc(r.title)}</b>`:''}</div>`;
-const IMG=(r,a,t)=>r.img?`<img src="${esc(r.img)}" alt="${a}"${t?' loading="lazy"':''}${r.imgPos?` style="object-position:${esc(r.imgPos)}"`:''}>`:PH(r,t);
+const IMG=(r,a,t)=>r.img?`<img src="${esc(r.img)}" alt="${a}"${t?' loading="lazy" decoding="async"':''}${r.imgPos?` style="object-position:${esc(r.imgPos)}"`:''}>`:PH(r,t);
 const kb=k=>k?`<span class="k k-${esc(k)}">${esc(k)}</span>`:'';
 const outA=r=>Array.isArray(r.outro)?r.outro:(r.outro?[r.outro]:[]);
-const skHome=()=>`<div class="pad" aria-busy="true"><section class="hhero"><h1 class="vh">מה מבשלים היום?</h1><i class="sk sksr"></i><div class="skrow"><i class="sk skch"></i><i class="sk skch"></i><i class="sk skch"></i></div></section><i class="sk skft"></i><i class="sk skpc"></i><div class="grid"><i class="sk skcd"></i><i class="sk skcd"></i><i class="sk skcd"></i><i class="sk skcd"></i></div></div>`;
-const card=r=>`<a class="card${favs().includes(r.id)?' isfav':''}" href="#r-${esc(r.id)}"><div class="th">${IMG(r,'',1)}${kb(r.kosher)}${isNew(r)?'<span class="nw">חדש</span>':''}<span class="fv">${IC.heart}</span></div><b>${esc(r.title)}</b><small>${esc(r.cat)}</small></a>`;
+const skHome=()=>`<div class="pad home" aria-busy="true"><section class="hsearch"><h1 class="vh">מה מבשלים היום?</h1><i class="sk sksr"></i><div class="skrow"><i class="sk skch"></i><i class="sk skch"></i><i class="sk skch"></i><i class="sk skch"></i></div></section><i class="sk skft"></i><div class="grid"><i class="sk skcd"></i><i class="sk skcd"></i><i class="sk skcd"></i><i class="sk skcd"></i></div></div>`;
+const card=r=>{const f=favs().includes(r.id);return `<div class="cw"><a class="card${f?' isfav':''}" href="#r-${esc(r.id)}"><span class="th">${IMG(r,'',1)}${kb(r.kosher)}</span><b>${esc(r.title)}</b><small>${esc(r.cat)}</small></a><button type="button" class="fvb" data-fav="${esc(r.id)}" aria-pressed="${f}" aria-label="שמירה למועדפים: ${esc(r.title)}">${IC.heart}</button></div>`;};
 const chips=(list,cur,attr)=>`<div class="chips" role="group">${list.map(c=>`<button class="chip" type="button" data-${attr}="${esc(c)}" aria-pressed="${c===cur}">${esc(c)}</button>`).join('')}</div>`;
-const match=r=>{const t=q.trim();return(!t||(r.title+' '+r.intro+' '+r.groups.map(g=>g.items.join(' ')).join(' ')+' '+r.cat+' '+r.tags.join(' ')).includes(t))&&(kf==='הכול'||r.kosher===kf)&&(cf==='הכול'||r.cat===cf||r.tags.includes(cf));};
+const SYN=[['שוקולד','שוקו','קקאו','נוטלה'],['עוף','פרגיות','חזה עוף','שניצל','כרעיים','עופות'],['בשר','אסאדו','צלי','בקר','טחון','נקניק','נקניקיות'],['גבינה','גבינות','מוצרלה','בולגרית','פטה','חלומי','ריקוטה','צפתית','קוטג','שמנת'],['פסטה','ספגטי','פנה','פתיתים','רביולי','פטוצ׳יני'],['בלי אפייה','ללא אפייה','בלי תנור'],['דג','דגים','סלמון','טונה','אנשובי'],['עוגיות','עוגיה'],['עוגה','עוגות'],['לוטוס','ביסקוף'],['בצק עלים','פילו'],['תפוחי אדמה','תפוח אדמה','תפו״א','פירה','צ׳יפס'],['מיקרו','מיקרוגל'],['טורטיה','טורטיות'],['חלה','חלות'],['קינוח','קינוחים']];
+const nrm=t=>String(t||'').replace(/[\u0591-\u05C7]/g,'').replace(/[׳'’`]/g,'׳').replace(/[״"]/g,'״').replace(/[-–—,.:;!?()]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+const hay=r=>r._h||(r._h=nrm(r.title+' '+r.intro+' '+r.groups.map(g=>g.items.join(' ')).join(' ')+' '+r.cat+' '+r.tags.join(' ')+' '+(r.kosher||'')));
+const alts=w=>{const g=SYN.find(g=>g.some(x=>nrm(x)===w));return g?g.map(nrm):[w];};
+const qMatch=(r,t)=>{t=nrm(t);if(!t)return true;const h=hay(r);const whole=SYN.find(g=>g.some(x=>nrm(x)===t));if(whole)return whole.some(x=>h.includes(nrm(x)));return t.split(' ').every(w=>alts(w).some(x=>h.includes(x)));};
+const match=r=>qMatch(r,q)&&(kf==='הכול'||r.kosher===kf)&&(cf==='הכול'||r.cat===cf||r.tags.includes(cf))&&(!col||colIds(COLS.find(c=>c.id===col)).includes(r.id));
 const COUPONS=[
  {s:'Kenwood Cooking Chef',c:'ESTI10',t:'כאן יופיע הסבר קצר על המוצר ועל ההנחה.',img:'img/coupons/cooking-chef.png',demo:1},
  {s:'Food Appeal',c:'ESTIBAR',t:'כאן יופיע הסבר קצר על המוצר ועל ההנחה.',img:'img/coupons/food-appeal.png',demo:1},
@@ -697,7 +80,7 @@ const cpImg=c=>c.img||((CP_IMG.find(([m])=>m.test(c.s||''))||[])[1]||'');
 const cpIm=c=>cpImg(c)?`<span class="cpim" aria-hidden="true"><img src="${esc(cpImg(c))}" alt="" loading="lazy"></span>`:(c.demo?`<span class="cpim ph" aria-hidden="true"><svg viewBox="0 0 64 64" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="44" height="36" rx="8"/><circle cx="24" cy="28" r="5"/><path d="M12 46l13-12 9 8 8-6 10 9"/></svg><small>תמונת המוצר</small></span>`:'');
 // מספר ההנחה הגדול נלקח מהטקסט של הקופון עצמו (20%, 1000 שקלים וכו׳)
 const cpLine=t=>{const e=esc(t||'');return e.replace(/(\d[\d,]*\s*(?:%|₪|ש["״]ח|שקלים|שקל)(?:\s*הנחה)?)/,'<em>$1</em>');};
-const cpHTML=(list)=>`<div class="cps vchs">${list.map(c=>{const im=cpIm(c);return `<div class="cp vch${im?' hasim':''}">${im}<div class="vtop"><b class="vbr${/[A-Za-z]/.test(c.s||'')?' lat':''}">${esc(c.s)}</b><span class="k cat">דוגמה</span></div><p class="vtx">${cpLine(c.t)}</p><div class="vperf" aria-hidden="true"></div><div class="code"><span>${esc(c.c)}</span><button class="mini cpy" type="button" data-c="${esc(c.c)}" data-ev="coupon_copy:${esc((c.c||'').replace(/[^A-Za-z0-9_-]/g,''))}">${IC.copy}העתקה</button></div></div>`;}).join('')}</div>`;
+const cpHTML=(list)=>`<div class="cps">${list.map(c=>{const im=cpIm(c);return `<div class="cp${im?'':' noim'}">${im}<div class="cpb"><b class="vbr${/[A-Za-z]/.test(c.s||'')?' lat':''}">${esc(c.s)}</b>${c.demo?'<span class="k cat">דוגמה</span>':''}<p class="vtx">${cpLine(c.t)}</p><div class="code"><span>${esc(c.c)}</span><button class="mini cpy" type="button" data-c="${esc(c.c)}" data-ev="coupon_copy:${esc((c.c||'').replace(/[^A-Za-z0-9_-]/g,''))}">${IC.copy}העתקה</button></div></div></div>`;}).join('')}</div>`;
 
 const rc=r=>`<a class="rc" href="#r-${esc(r.id)}"><span class="th">${IMG(r,'',1)}${kb(r.kosher)}</span><b>${esc(r.title)}</b></a>`;
 // ההמלצות של אסתי: נטענות מלוח הניהול (/api/recommendations). כל עוד אין המלצות מוצגות דוגמאות מסומנות.
@@ -750,59 +133,78 @@ const CAT_IC={
  leaf:'<path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7"/>'};
 const catIc=c=>{const k=/סלט/.test(c)?'bowl':/עיקרי|בשר|עוף|דג/.test(c)?'pot':/מאפ|לחם|חל/.test(c)?'bread':/עוג/.test(c)?'cake':/מתוק/.test(c)?'candy':/מלוח/.test(c)?'salt':/קינוח/.test(c)?'cup':'leaf';
  return `<svg class="cic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${CAT_IC[k]}</svg>`;};
+const srchHTML=(fid,iid,val)=>`<form class="srch" id="${fid}" role="search">${IC.search}<input id="${iid}" type="search" placeholder="חיפוש מתכון או מצרך" aria-label="חיפוש מתכון" value="${esc(val)}" autocomplete="off" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${iid}L"><button type="button" class="sclr" aria-label="ניקוי החיפוש"${val?'':' hidden'}>${IC.x}</button><ul class="sugl" id="${iid}L" role="listbox" aria-label="הצעות" hidden></ul></form>`;
+const colIds=c=>(c&&c.ids||[]).filter(id=>R.some(r=>r.id===id));
+const colsH=()=>{const L=COLS.filter(c=>colIds(c).length>=3);if(!L.length)return '';
+ return `<section class="sec"><h2>אוספי מתכונים</h2><div class="cols">${L.map(c=>{const ids=colIds(c);const r=R.find(x=>x.id===(c.cover&&ids.includes(c.cover)?c.cover:ids[0]));return `<button type="button" class="col" data-col="${esc(c.id)}" data-ev="col:${esc(c.id)}">${r&&r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" decoding="async">`:''}<b>${esc(c.name)}</b></button>`;}).join('')}</div></section>`;};
+const emptyH=()=>`<div class="empty"><p>לא מצאתי מתכון כזה. אפשר לנסות מילה אחרת.</p><button type="button" class="btn sec" data-reset>איפוס הסינונים</button></div>`;
+const related=r=>{const sc=x=>(x.cat===r.cat?2:0)+(x.kosher===r.kosher?1:0)+(x.tags.some(t=>r.tags.includes(t))?1:0);
+ return R.filter(x=>x.id!==r.id&&x.img).map(x=>[sc(x),x]).filter(a=>a[0]>=2).sort((a,b)=>b[0]-a[0]||b[1].date.localeCompare(a[1].date)).slice(0,4).map(a=>a[1]);};
 const V={
 home(){if(!R.length)return skHome();const s=[...R].sort((a,b)=>b.date.localeCompare(a.date));const f=s[0];
- const cs=cats().map(c=>({c,r:s.find(r=>r.cat===c&&r.img)}));
  const t=tipNow(),w=weekPick(),seen=ls.get('eb_tip_seen','')===ilISO();
  const wu=w&&safeU(w.url),st=w&&STORE[w.store]||'';
  const wi=w?`<span class="pi">${w.img?`<img src="${esc(w.img)}" alt="" loading="lazy">`:IC.heart}${w.demo?'<span class="demo">דוגמה</span>':''}</span><span class="bd"><small>מוצר השבוע${st?' · '+st:''}</small><b>${esc(w.title)}</b>${w.text?`<p>${esc(w.text)}</p>`:''}<span class="mini">${st?'לקנייה ב'+st:'לפרטים'}</span></span>`:'';
- return `<div class="pad${LOOK==='a'?' lookA':''}">
- <section class="hhero"><h1 class="vh">מה מבשלים היום?</h1>
- <form class="srch" id="hs" role="search">${IC.search}<input id="hq" type="search" placeholder="חיפוש מתכון או מצרך" aria-label="חיפוש מתכון"></form>
- <div class="rail chips" role="group" aria-label="קטגוריות">${cs.map(x=>`<button type="button" class="ct cchip" data-cat="${esc(x.c)}" data-ev="chip:cat">${catIc(x.c)}${esc(x.c)}</button>`).join('')}</div></section>
- ${f?`<a class="feat feat2" href="#r-${esc(f.id)}"><div class="fmed">${IMG(f,'',0)}${heroOk(f)?`<video class="hv2" muted loop playsinline webkit-playsinline preload="none" aria-hidden="true" data-hv="${esc(f.embed)}"></video>`:''}<span class="fplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></div><div class="ov"><span class="new">${esc(upTxt(f.date)||'חדש')}</span><b>${esc(f.title)}</b><span class="s">${esc(f.intro)}</span></div></a>`:''}
- ${s.length>2?`<section class="nwk"><h2>חדש השבוע</h2><div class="rail nrow">${s.slice(1,5).map(r=>`<a class="nc" href="#r-${esc(r.id)}"><span class="nth">${IMG(r,'',1)}${isNew(r)?'<span class="nw">חדש</span>':''}</span><b>${esc(r.title)}</b></a>`).join('')}</div></section>`:''}
- ${t?`<div class="tipx"><button type="button" class="tiplux${seen?' seen':''}" id="tipBtn" data-ev="tip:open"><span class="tring"><span class="tic" aria-hidden="true">${tipIcon(t)}</span><span class="tbulb" aria-hidden="true">💡</span></span><span class="tbd"><small>טיפ היום</small>${t.title?`<b>${esc(t.title)}</b>`:''}<span class="tgo2 tnot">לחצי לקרוא</span><span class="tgo2 tdone">קראת היום</span>${tipStart()?`<em>הטיפ הבא בעוד <b id="tipCd" dir="ltr">${toMid()}</b></em>`:''}</span></button><button type="button" class="tpush tpush2" data-push data-ev="tip:push_home"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg> רוצה לקבל את הטיפ היומי בכל בוקר? <u>הפעילי התראה</u></button></div>`:''}
- <div id="playCard"></div>
- ${isThu()&&HOME.shabbat.length?`<section class="shb"><span class="cnd" aria-hidden="true">🕯️</span><h2>מכינים לשבת</h2><p>המתכונים שהכי אוהבים להכין לשבת.</p><div class="rail">${HOME.shabbat.map(id=>R.find(r=>r.id===id)).filter(Boolean).map(rc).join('')}</div></section>`:''}
- <h2>עוד מתכונים <a href="#recipes">לכל המתכונים</a></h2>
- <div class="grid">${s.slice(5,11).map(card).join('')}</div>
- <div class="band cpup"><h2>הקופונים שלי <a href="#coupons">לכל הקופונים</a></h2><p>ההנחות שלי בשבילך.</p>${COUPONS.some(c=>!c.demo)?cpHTML(COUPONS.filter(c=>!c.demo)):'<div class="skrow" aria-hidden="true"><i class="sk skcp"></i><i class="sk skcp"></i></div>'}</div>
+ const tipH=t?`<div class="tipx"><button type="button" class="tiplux${seen?' seen':''}" id="tipBtn" data-ev="tip:open"><span class="tring"><span class="tic" aria-hidden="true">${tipIcon(t)}</span><span class="tbulb" aria-hidden="true">💡</span></span><span class="tbd"><small>טיפ היום</small>${t.title?`<b>${esc(t.title)}</b>`:''}<span class="tgo2 tnot">לחצי לקרוא</span><span class="tgo2 tdone">קראת היום</span>${tipStart()?`<em>הטיפ הבא בעוד <b id="tipCd" dir="ltr">${toMid()}</b></em>`:''}</span></button><button type="button" class="tpush tpush2" data-push data-ev="tip:push_home"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg> רוצה לקבל את הטיפ היומי בכל בוקר? <u>הפעילי התראה</u></button></div>`:'';
+ return `<div class="pad home">
+ <section class="hsearch"><h1 class="vh">מה מבשלים היום?</h1>${srchHTML('hs','hq','')}
+ <div class="chips" role="group" aria-label="קטגוריות">${cats().map(c=>`<button type="button" class="ct cchip" data-cat="${esc(c)}" data-ev="chip:cat">${catIc(c)}${esc(c)}</button>`).join('')}</div></section>
+ ${f?`<a class="feat" href="#r-${esc(f.id)}"><div class="fmed">${IMG(f,'',0)}${heroOk(f)?`<video class="hv2" muted loop playsinline webkit-playsinline preload="none" aria-hidden="true" data-hv="${esc(f.embed)}"></video>`:''}<span class="fplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></div><div class="ov"><span class="new">${esc(upTxt(f.date)||'חדש')}</span><b>${esc(f.title)}</b><span class="s">${esc(f.intro)}</span></div></a>`:''}
+ ${s.length>2?`<section class="nwk"><h2>חדש השבוע</h2><div class="rail r4">${s.slice(1,5).map(card).join('')}</div></section>`:''}
+ <div class="daily">${tipH}<div id="playCard"></div></div>
+ ${isThu()&&HOME.shabbat.length?`<section class="shb"><span class="cnd" aria-hidden="true">🕯️</span><h2>מכינים לשבת</h2><p>המתכונים שהכי אוהבים להכין לשבת.</p><div class="rail">${HOME.shabbat.map(id=>R.find(r=>r.id===id)).filter(Boolean).map(card).join('')}</div></section>`:''}
+ ${colsH()}
+ <section class="sec"><h2>עוד מתכונים <a href="#recipes">לכל המתכונים</a></h2><div class="mag">${s.slice(5,12).map(card).join('')}</div></section>
+ <section class="band cpup"><h2>הקופונים שלי <a href="#coupons">לכל הקופונים</a></h2><p class="sub">ההנחות שלי בשבילך.</p>${COUPONS.some(c=>!c.demo)?cpHTML(COUPONS.filter(c=>!c.demo)):'<div class="skrow" aria-hidden="true"><i class="sk skcp"></i><i class="sk skcp"></i></div>'}</section>
  ${w?(wu?`<a class="wk" href="${esc(wu)}" target="_blank" rel="noopener sponsored">${wi}</a>`:`<div class="wk">${wi}</div>`):''}
  ${(RECS.length||SHOWDEMO)?`<section class="sec"><h2>ההמלצות של אסתי</h2><p class="lead" style="margin-top:-6px">מוצרים שאתן מבקשות ממני הכי הרבה.</p><div class="rail recs">${(RECS.length?RECS:RECS_DEMO).map(recH).join('')}</div></section>`:''}
  </div>`;},
-recipes(){const l=R.filter(match).sort((a,b)=>b.date.localeCompare(a.date));
+recipes(){const l=R.filter(match).sort((a,b)=>b.date.localeCompare(a.date));const C=col&&COLS.find(c=>c.id===col);const act=!!(q.trim()||kf!=='הכול'||cf!=='הכול'||C);
  return `<div class="pad"><h1>כל המתכונים</h1>
- <form class="srch" id="rs" role="search">${IC.search}<input id="rq" type="search" placeholder="חיפוש מתכון או מצרך" aria-label="חיפוש מתכון" value="${esc(q)}"></form>
- ${chips(['הכול','חלבי','בשרי','פרווה'],kf,'k')}${chips(['הכול',...cats()],cf,'cat')}
- <h2>${l.length} מתכונים</h2><div class="grid" id="rg">${l.map(card).join('')||'<p class="empty">לא מצאתי מתכון כזה. אפשר לנסות מילה אחרת.</p>'}</div></div>`;},
+ ${srchHTML('rs','rq',q)}
+ <div class="fbar"><div class="seg" role="group" aria-label="חלבי, בשרי או פרווה">${['הכול','חלבי','בשרי','פרווה'].map(k=>`<button class="chip" type="button" data-k="${esc(k)}" aria-pressed="${k===kf}">${esc(k)}</button>`).join('')}</div><span class="fsep" aria-hidden="true"></span>${chips(['הכול',...cats()],cf,'cat')}</div>
+ ${C?`<div class="colhd"><span>אוסף: <b>${esc(C.name)}</b></span><button type="button" class="lk" data-col="">הצגת כל המתכונים</button></div>`:''}
+ <div class="rhead"><p id="rn" aria-live="polite">${l.length} מתכונים</p><button type="button" class="lk" data-reset${act?'':' hidden'}>איפוס הסינונים</button></div>
+ <div class="grid" id="rg">${l.map(card).join('')||emptyH()}</div></div>`;},
 coupons(){const real=COUPONS.filter(c=>!c.demo);return `<div class="pad"><h1>הקופונים שלי</h1><p class="lead">קוד הנחה, העתקה בלחיצה, ולאתר החנות.</p>${real.length?cpHTML(real):'<div aria-hidden="true"><i class="sk skcpb"></i><i class="sk skcpb"></i></div>'}</div>`;},
-me(){const fv=R.filter(r=>favs().includes(r.id));
- return `<div class="pad"><div class="hello"><span class="av">${IC.me.replace('class="ic"','class="ic" style="width:28px;height:28px"')}</span><div><h1 style="font-size:28px;margin:0">האזור שלי</h1><p style="margin:0;opacity:.8">מועדפים, לייקים ותגובות</p></div></div>
- <div class="join"><p>כאן תהיה כניסה עם מייל, כדי שהמועדפים והתגובות יישמרו בכל מכשיר. בינתיים הם נשמרים בטלפון הזה.</p><button class="btn pri" type="button" data-sign>כניסה עם מייל</button></div>
+me(){const fv=R.filter(r=>favs().includes(r.id));const sn=ls.get('eb_seen',[]).slice().reverse().map(id=>R.find(r=>r.id===id)).filter(Boolean).slice(0,8);
+ return `<div class="pad me"><div class="hello"><span class="av">${IC.me.replace('class="ic"','class="ic" style="width:26px;height:26px"')}</span><div><h1>האזור שלי</h1><p>ספר המתכונים האישי שלך</p></div></div>
  <div class="stats"><div><b>${fv.length}</b><span>מועדפים</span></div><div><b>${likes().length}</b><span>לייקים</span></div><div><b>0</b><span>תגובות</span></div></div>
- <h2>המועדפים שלי</h2><div class="grid">${fv.map(card).join('')||'<p class="empty">עוד אין מועדפים. לוחצים על הסימנייה בדף המתכון.</p>'}</div>
+ <div class="join"><p>כאן תהיה כניסה עם מייל, כדי שהמועדפים והתגובות יישמרו בכל מכשיר. בינתיים הם נשמרים בטלפון הזה.</p><button class="btn pri" type="button" data-sign>כניסה עם מייל</button></div>
+ <section class="sec"><h2>המועדפים שלי</h2><div class="grid">${fv.map(card).join('')||`<div class="empty"><p>עוד אין מועדפים. לוחצים על הלב בכרטיס המתכון, והוא נשמר כאן.</p><a class="btn sec" href="#recipes">לכל המתכונים</a></div>`}</div></section>
+ ${sn.length?`<section class="sec"><h2>צפית לאחרונה</h2><div class="rail r4">${sn.map(card).join('')}</div></section>`:''}
  <h2>הגדרות</h2><div class="set"><div class="row"><span>מייל כשעולה מתכון חדש</span><button class="sw lt" type="button" role="switch" aria-checked="false" aria-label="מייל כשעולה מתכון חדש" data-sign></button></div><div class="row"><span>מחיקת הנתונים מהטלפון</span><button class="mini" type="button" id="clr">מחיקה</button></div></div></div>`;},
-recipe(r){const tk=ls.get('eb_tick_'+r.id,{i:[],s:[]});const n=r.groups.reduce((a,g)=>a+g.items.length,0);let ix=0;
- return `${r.embed&&/^https:\/\/iframe\.mediadelivery\.net\/embed\//.test(r.embed)?`<div class="vid"><video controls playsinline webkit-playsinline preload="metadata" data-v="${esc(r.embed)}" aria-label="הסרטון של ${esc(r.title)}"${r.img?` poster="${esc(r.img)}"`:''}></video></div>`:`<div class="media">${IMG(r,esc(r.title),0)}</div>`}
- <div class="acts"><button class="act" type="button" id="like" aria-pressed="${likes().includes(r.id)}" aria-label="לייק">${IC.heart}</button><a class="act" href="#r-${esc(r.id)}" id="toC" aria-label="תגובות">${IC.chat}</a><span class="sp"></span><button class="act" type="button" id="save" aria-pressed="${favs().includes(r.id)}" aria-label="שמירה למועדפים">${IC.bookmark}</button><button class="act" type="button" id="share" aria-label="העתקת קישור למתכון">${IC.share}</button><a class="act" href="print.html?r=${encodeURIComponent(r.id)}" data-ev="print:${esc(r.id)}" aria-label="שמירת המתכון כתמונה או PDF"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v6.5H7z"/></svg></a></div>
+recipe(r){const tk=ls.get('eb_tick_'+r.id,{i:[],s:[]});const n=r.groups.reduce((a,g)=>a+g.items.length,0);let ix=0;const rel=related(r);
+ const long=(r.intro||'').length>120||n+r.steps.length>14;
+ const facts=[r.yield?`<li>${IC.users}<span><b>כמות:</b> ${esc(r.yield)}</span></li>`:'',...r.meta.map(m=>`<li>${IC[m[0]]||''}<span><b>${esc(m[1])}</b> ${esc(m[2])}</span></li>`)].join('');
+ return `<div class="pad rp-hd"><div class="rp-meta">${kb(r.kosher)}<span class="k cat">${esc(r.cat)}</span>${r.tags.map(t=>`<span class="k cat">${esc(t)}</span>`).join('')}</div>
+ <h1>${esc(r.title)}</h1>
+ <p class="byl"><span class="av" aria-hidden="true">א</span><span>מתכון של <b>אסתי בר</b></span></p>
+ ${r.intro?`<p class="intro">${esc(r.intro)}</p>`:''}${r.sponsor?`<p class="spons">${esc(r.sponsor)}</p>`:''}
+ ${facts?`<ul class="rp-facts">${facts}</ul>`:''}
+ <div class="acts"><button class="act" type="button" id="like" aria-pressed="${likes().includes(r.id)}" aria-label="לייק">${IC.heart}<span class="al" aria-hidden="true">לייק</span></button><a class="act" href="#r-${esc(r.id)}" id="toC" aria-label="תגובות">${IC.chat}<span class="al" aria-hidden="true">תגובות</span></a><span class="sp"></span><button class="act" type="button" id="save" aria-pressed="${favs().includes(r.id)}" aria-label="שמירה למועדפים">${IC.bookmark}<span class="al" aria-hidden="true">שמירה</span></button><button class="act" type="button" id="share" aria-label="העתקת קישור למתכון">${IC.share}<span class="al" aria-hidden="true">שיתוף</span></button><a class="act" href="print.html?r=${encodeURIComponent(r.id)}" data-ev="print:${esc(r.id)}" aria-label="שמירת המתכון כתמונה או PDF">${IC.print}<span class="al" aria-hidden="true">הדפסה</span></a></div>
+ ${long&&n?`<button type="button" class="jump" data-jump>${IC.back}ישר למתכון</button>`:''}</div>
+ ${r.embed&&/^https:\/\/iframe\.mediadelivery\.net\/embed\//.test(r.embed)?`<div class="vid"><video controls playsinline webkit-playsinline preload="metadata" data-v="${esc(r.embed)}" aria-label="הסרטון של ${esc(r.title)}"${r.img?` poster="${esc(r.img)}"`:''}></video></div>`:`<div class="media">${IMG(r,esc(r.title),0)}</div>`}
+ <main class="pad">
  ${r.post?`<p class="iglink"><a href="${esc(r.post)}" target="_blank" rel="noopener">לסרטון ולתגובות בפוסט באינסטגרם</a></p>`:''}
- <main class="pad"><div class="tags">${kb(r.kosher)}<span class="k cat">${esc(r.cat)}</span>${r.tags.map(t=>`<span class="k cat">${esc(t)}</span>`).join('')}</div>
- <h1>${esc(r.title)}</h1>${r.intro?`<p class="intro">${esc(r.intro)}</p>`:''}${r.sponsor?`<p class="spons">${esc(r.sponsor)}</p>`:''}
- ${r.yield?`<p class="yld"><b>כמות:</b> ${esc(r.yield)}</p>`:''}<div class="meta">${r.meta.map(m=>`<div>${IC[m[0]]}<p style="margin:0"><b>${esc(m[1])}</b><span>${esc(m[2])}</span></p></div>`).join('')}</div>
- <div class="cook"><div><strong>מצב בישול</strong><p>המסך נשאר דולק בזמן שמבשלים</p></div><button class="sw" type="button" role="switch" aria-checked="${!!lock}" aria-label="מצב בישול" id="cook"></button></div>
- ${r.groups.length?`<h2>מצרכים <small id="cnt"></small></h2>`:''}
+ <div class="rp-body"><aside class="rp-ing" id="ingr" tabindex="-1">
+ <div class="cookbar"><div class="cook"><div><strong>המסך נשאר דולק</strong><p>כדי שלא ייכבה בזמן שמבשלים</p></div><button class="sw" type="button" role="switch" aria-checked="${!!lock}" aria-label="המסך נשאר דולק" id="cook"></button></div></div>
+ ${r.groups.length?`<div class="sech"><h2>מצרכים</h2><small id="cnt"></small></div>`:''}
  ${r.groups.map(g=>`${r.groups.length>1?`<h3 class="g">${esc(g.name.replace('מצרכים ',''))}</h3>`:''}<ul class="ing">${g.items.map(it=>{const j=ix++;return `<li><label><input type="checkbox" data-i="${j}" ${tk.i.includes(j)?'checked':''}><span class="box" aria-hidden="true"></span><span class="it">${esc(it)}</span></label></li>`;}).join('')}</ul>`).join('')}
- ${r.steps.length?`<h2>אופן ההכנה</h2><p class="hint">אפשר ללחוץ על שלב שסיימת כדי לסמן אותו.</p>`:''}
+ <button type="button" class="lk aiq aiq-ing" data-ai="ask" hidden>${IC.spark}יש לך שאלה על המצרכים? לעוזר החכם</button>
+ </aside><section class="rp-steps">
+ ${r.steps.length?`<div class="sech"><h2>אופן ההכנה</h2></div><p class="hint">אפשר ללחוץ על שלב שסיימת כדי לסמן אותו.</p>`:''}
  <ol class="steps">${(()=>{let n=0;return r.steps.map((s,j)=>typeof s==='object'?(n=0,`<li class="sh"><h3 class="g">${esc(s.h)}</h3></li>`):`<li><button type="button" class="step" data-s="${j}" aria-pressed="${tk.s.includes(j)}"><span class="num">${++n}</span><span>${esc(s)}</span></button></li>`).join('');})()}</ol>
  ${outA(r).map((o,i,a)=>`<p class="outro${a.length>1&&i<a.length-1||o.length>40?' tip':''}">${esc(o)}</p>`).join('')}
  <div class="stack"><button class="btn sec" type="button" id="reset">ניקוי הסימונים</button></div>
-<section id="ask" hidden><h2>לשאול את ה־AI</h2>
- <div class="aib" hidden><button class="aibt pri" type="button" data-ai="ask"><b>${IC.spark}שאלה מהירה ל־AI</b><span>שאלה אחת על המתכון, ותשובה קצרה ישר לעניין</span></button><button class="aibt" type="button" data-ai="chat"><b>${IC.chat}התייעצות עם AI</b><span>שיחה חופשית: מתאימים את המתכון למה שיש לכם בבית</span></button></div><p class="aiw aib" hidden>את התשובות של ה־AI כותבת תוכנה, לא אסתי.</p></section>
+ </section></div>
+ ${rel.length?`<section class="rel sec"><h2>עוד מתכונים שאולי תאהבי</h2><div class="rail r4">${rel.map(card).join('')}</div></section>`:''}
+<section id="ask" hidden><h2>העוזר החכם למתכון</h2>
+ <div class="aib" hidden><button class="aibt pri" type="button" data-ai="ask"><b>${IC.spark}שאלה מהירה</b><span>שאלה אחת על המתכון, ותשובה קצרה ישר לעניין</span></button><button class="aibt" type="button" data-ai="chat"><b>${IC.chat}התייעצות</b><span>שיחה חופשית: מתאימים את המתכון למה שיש לכם בבית</span></button></div><p class="aiw aib" hidden>את התשובות של העוזר החכם כותב AI, לא אסתי.</p></section>
  <section id="comments"><h2>תגובות ושאלות</h2>
- ${(r.qa||[]).some(x=>x.ok)?`<div class="cms">${r.qa.filter(x=>x.ok).map(x=>`<article class="cm"><div class="cmq"><span class="av3" aria-hidden="true">?</span><div class="cmc"><div class="cmbub"><b>שאלה אנונימית</b><p>${esc(x.q)}</p></div><div class="cma"><button type="button" class="lk" data-sign>להשיב</button><button type="button" class="lk aiq" data-aq="${esc(x.q)}" hidden>${IC.spark}לשאול את ה־AI</button></div></div></div><div class="cmr"><div class="cmq">${x.by==='system'?`<span class="av3" aria-hidden="true">✓</span><div class="cmc"><div class="cmbub"><b>תשובת מערכת</b>`:`<span class="av3 e" aria-hidden="true">א</span><div class="cmc"><div class="cmbub e"><b>אסתי בר<span class="badge">יוצרת המתכון</span></b>`}<p>${esc(x.a)}</p></div><div class="cma"><button type="button" class="lk" data-sign>להשיב</button></div></div></div></div></article>`).join('')}</div>`:''}
+ ${(r.qa||[]).some(x=>x.ok)?`<div class="cms">${r.qa.filter(x=>x.ok).map(x=>`<article class="cm"><div class="cmq"><span class="av3" aria-hidden="true">?</span><div class="cmc"><div class="cmbub"><b>שאלה אנונימית</b><p>${esc(x.q)}</p></div><div class="cma"><button type="button" class="lk" data-sign>להשיב</button><button type="button" class="lk aiq" data-aq="${esc(x.q)}" hidden>${IC.spark}לשאול את העוזר החכם</button></div></div></div><div class="cmr"><div class="cmq">${x.by==='system'?`<span class="av3" aria-hidden="true">✓</span><div class="cmc"><div class="cmbub"><b>תשובת מערכת</b>`:`<span class="av3 e" aria-hidden="true">א</span><div class="cmc"><div class="cmbub e"><b>אסתי בר<span class="badge">יוצרת המתכון</span></b>`}<p>${esc(x.a)}</p></div><div class="cma"><button type="button" class="lk" data-sign>להשיב</button></div></div></div></div></article>`).join('')}</div>`:''}
  <form class="cmp" id="cmp"><p>יש לך שאלה, או שהכנת ורוצה לספר איך יצא?</p><textarea id="cmT" rows="3" maxlength="1000" placeholder="כתבי כאן שאלה או איך יצא לך…" aria-label="שאלה או חוות דעת"></textarea><div class="cmimg" id="cmI" hidden></div><div class="cmrow"><label class="mini ghost cmpic" aria-label="הוספת תמונה">${IC.cam}תמונה<input type="file" accept="image/*" id="cmF" hidden></label><span class="sp"></span><button class="mini" type="submit" disabled>${IC.send}פרסום</button></div><p class="soonc">כדי לפרסם מתחברים עם המייל. האפשרות הזאת תיפתח בקרוב.</p></form></section>
- <div class="band"><h2>הקופונים שלי <a href="#coupons" style="color:#F2C9AE">לכל הקופונים</a></h2>${cpHTML(COUPONS.slice(0,1))}</div></main>`;}
+ <section class="band"><h2>הקופונים שלי <a href="#coupons">לכל הקופונים</a></h2>${cpHTML(COUPONS.slice(0,1))}</section></main>`;}
 };
 const route=()=>{const h=location.hash.slice(1)||'home';const v=$('#view');let r=null,t=h;
  if(h.startsWith('r-')){r=R.find(x=>x.id===h.slice(2));t='recipes';}
@@ -837,9 +239,15 @@ const vInit=()=>{$$('.vid video[data-v]').forEach(v=>{const u=v.dataset.v,t=v.ge
  v.addEventListener('error',fail);
  if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=hls;}else{step=1;v.src=base+'play_720p.mp4';}});};
 document.addEventListener('click',async e=>{
+ const fb=e.target.closest('[data-fav]');if(fb){const id=fb.dataset.fav,on=tog('eb_fav',id);$$(`[data-fav="${CSS.escape(id)}"]`).forEach(b=>{b.setAttribute('aria-pressed',String(on));const cd=b.closest('.cw')&&b.closest('.cw').querySelector('.card');if(cd)cd.classList.toggle('isfav',on);});fb.classList.remove('pop');void fb.offsetWidth;if(on)fb.classList.add('pop');const sv=$('#save');if(sv&&rId()===id)sv.setAttribute('aria-pressed',String(on));toast(on?'נשמר למועדפים':'הוסר מהמועדפים');document.dispatchEvent(new CustomEvent('eb:fav',{detail:{id,on}}));if(!on&&(location.hash.slice(1)==='me'))setTimeout(route,350);return;}
+ const cb=e.target.closest('[data-col]');if(cb){col=cb.dataset.col;kf='הכול';cf='הכול';q='';if(location.hash!=='#recipes')location.hash='recipes';else{route();}return;}
+ if(e.target.closest('[data-reset]')){q='';kf='הכול';cf='הכול';col='';route();const i=$('#rq');if(i&&!matchMedia('(pointer:coarse)').matches)i.focus();return;}
+ if(e.target.closest('[data-jump]')){const t=$('#ingr');if(t){t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});t.focus({preventScroll:true});}return;}
+ const scl=e.target.closest('.sclr');if(scl){const i=scl.parentElement.querySelector('input');i.value='';scl.hidden=true;sugClose(i);if(i.id==='rq'){q='';refreshList();}i.focus();return;}
+ const so=e.target.closest('.sugl li[data-go]');if(so){sugPick(so);return;}
  const tb=e.target.closest('#tipBtn');if(tb){const t=tipNow();if(!t)return;ls.set('eb_tip_seen',ilISO());tb.classList.add('seen');let d=document.getElementById('tipD');if(!d){d=document.createElement('dialog');d.id='tipD';d.className='pdlg tipd';document.body.append(d);d.addEventListener('click',x=>{if(x.target===d||x.target.closest('[data-x]'))d.close();});}d.innerHTML=`<div class="aih"><h3>💡 טיפ היום</h3><button class="circ" type="button" data-x aria-label="סגירה">×</button></div>${t.title?`<h4 class="tdt">${esc(t.title)}</h4>`:''}<p class="tdp">${esc(t.t)}</p>${tipStart()?`<p class="tdn">הטיפ הבא בעוד <b dir="ltr" class="tdc">${toMid()}</b></p>`:''}<button type="button" class="tpush" id="pushBtn" data-ev="tip:push"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg> רוצה לקבל את הטיפ היומי בכל בוקר? <u>הפעילי התראה</u></button>`;d.showModal?d.showModal():d.setAttribute('open','');document.dispatchEvent(new CustomEvent('eb:tip'));return;}
-const ctg=e.target.closest('.ct[data-cat]');if(ctg){cf=ctg.dataset.cat;kf='הכול';q='';location.hash='recipes';return;}
-const kg=e.target.closest('[data-kgo]');if(kg){kf=kg.dataset.kgo;cf='הכול';q='';location.hash='recipes';return;}
+const ctg=e.target.closest('.ct[data-cat]');if(ctg){cf=ctg.dataset.cat;kf='הכול';q='';col='';location.hash='recipes';return;}
+const kg=e.target.closest('[data-kgo]');if(kg){kf=kg.dataset.kgo;cf='הכול';q='';col='';location.hash='recipes';return;}
  const c=e.target.closest('.chip');
  if(c){if(c.dataset.k!==undefined){kf=c.dataset.k;}else{cf=c.dataset.cat;if(!location.hash.startsWith('#recipes')){location.hash='recipes';return;}}route();return;}
  const tg=e.target.closest('.lk.tg');if(tg){const box=tg.closest('.cm').querySelector('.cmr');const on=tg.getAttribute('aria-expanded')!=='true';tg.setAttribute('aria-expanded',String(on));box.hidden=!on;tg.textContent=on?'הסתרת התשובה':'התשובה של אסתי';return;}
@@ -854,11 +262,31 @@ document.addEventListener('submit',e=>{e.preventDefault();
  if(e.target.id==='aiF'){aiSend();return;}
  if(e.target.id==='cmp'){const d=$('#sheet');d.showModal?d.showModal():toast('הכניסה עם מייל עוד לא פעילה');return;}
  if(e.target.id==='sf'){$('#sheet').close();toast('הכניסה עם מייל עוד לא פעילה, לא נשלח כלום');return;}
- const i=e.target.querySelector('input');q=i.value;kf='הכול';cf='הכול';if(location.hash!=='#recipes')location.hash='recipes';else route();});
+ const i=e.target.querySelector('input');if(!i)return;sugClose(i);q=i.value;kf='הכול';cf='הכול';col='';if(location.hash!=='#recipes')location.hash='recipes';else route();});
 document.addEventListener('change',e=>{if(e.target.id!=='cmF')return;const f=e.target.files&&e.target.files[0];const box=$('#cmI');box.textContent='';if(!f){box.hidden=true;return;}
  const nm=document.createElement('span');nm.textContent=f.name;let im=null;try{im=document.createElement('img');im.alt='';im.onerror=()=>im.remove();im.src=URL.createObjectURL(f);}catch(err){im=null;}
  const x=document.createElement('button');x.type='button';x.id='cmX';x.textContent='הסרה';if(im)box.append(im);box.append(nm,x);box.hidden=false;});
-document.addEventListener('input',e=>{if(e.target.id==='rq'){q=e.target.value;const l=R.filter(match).sort((a,b)=>b.date.localeCompare(a.date));$('#rg').innerHTML=l.map(card).join('')||'<p class="empty">לא מצאתי מתכון כזה. אפשר לנסות מילה אחרת.</p>';$('#rg').previousElementSibling.textContent=l.length+' מתכונים';}});
+const refreshList=()=>{const g=$('#rg');if(!g)return;const l=R.filter(match).sort((a,b)=>b.date.localeCompare(a.date));g.innerHTML=l.map(card).join('')||emptyH();const n=$('#rn');if(n)n.textContent=l.length+' מתכונים';const rb=$('.rhead [data-reset]');if(rb)rb.hidden=!(q.trim()||kf!=='הכול'||cf!=='הכול'||col);};
+document.addEventListener('input',e=>{const i=e.target;if(i.id!=='rq'&&i.id!=='hq')return;const c=i.parentElement.querySelector('.sclr');if(c)c.hidden=!i.value;sugShow(i);if(i.id==='rq'){q=i.value;refreshList();}});
+// השלמה אוטומטית לחיפוש: מתכונים לפי שם, ומילות חיפוש (מצרכים, קטגוריות, תגיות)
+const TERMS=()=>[...new Set([...SYN.map(g=>g[0]),...cats(),...R.flatMap(r=>r.tags)])];
+const mk=(t,v)=>{const i=t.indexOf(v);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+v.length))+'</mark>'+esc(t.slice(i+v.length));};
+const sugClose=i=>{const L=i&&$('#'+i.id+'L');if(L){L.hidden=true;L.textContent='';}if(i){i.setAttribute('aria-expanded','false');i.removeAttribute('aria-activedescendant');}};
+const sugShow=i=>{const L=$('#'+i.id+'L');if(!L||!R.length)return;const v=i.value.trim(),w=nrm(v);if(w.length<2){sugClose(i);return;}
+ const tr=TERMS().filter(t=>{const n=nrm(t);return n!==w&&(n.startsWith(w)||n.includes(' '+w));}).slice(0,3);
+ const rs=R.filter(r=>nrm(r.title).includes(w));const more=rs.length<6?R.filter(r=>!rs.includes(r)&&qMatch(r,v)):[];const all=[...rs,...more].slice(0,6);
+ if(!tr.length&&!all.length){sugClose(i);return;}let k=0;
+ L.innerHTML=tr.map(t=>`<li role="option" id="${i.id}o${k++}" data-go="q" data-v="${esc(t)}" aria-selected="false"><span class="si">${IC.term}</span><span>${mk(t,v)}</span></li>`).join('')+all.map(r=>`<li role="option" id="${i.id}o${k++}" data-go="r" data-v="${esc(r.id)}" aria-selected="false">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" decoding="async">`:`<span class="si">${IC.book}</span>`}<span>${mk(r.title,v)}<small>${esc(r.cat)}</small></span></li>`).join('');
+ L.hidden=false;i.setAttribute('aria-expanded','true');};
+const sugPick=li=>{const L=li.closest('.sugl'),i=L.parentElement.querySelector('input');sugClose(i);if(li.dataset.go==='r'){i.blur();location.hash='r-'+li.dataset.v;return;}
+ i.value=li.dataset.v;q=li.dataset.v;kf='הכול';cf='הכול';col='';i.blur();if(location.hash!=='#recipes')location.hash='recipes';else route();};
+document.addEventListener('keydown',e=>{const i=e.target;if(i.id!=='rq'&&i.id!=='hq')return;const L=$('#'+i.id+'L');if(!L||L.hidden)return;
+ const it=[...L.querySelectorAll('li[data-go]')];let n=it.findIndex(x=>x.getAttribute('aria-selected')==='true');
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();n=e.key==='ArrowDown'?(n+1)%it.length:(n<=0?it.length-1:n-1);it.forEach((x,j)=>x.setAttribute('aria-selected',String(j===n)));i.setAttribute('aria-activedescendant',it[n].id);it[n].scrollIntoView({block:'nearest'});}
+ else if(e.key==='Enter'&&n>=0){e.preventDefault();sugPick(it[n]);}
+ else if(e.key==='Escape'){e.preventDefault();sugClose(i);}});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.sugl'))e.preventDefault();else $$('.srch input[aria-expanded="true"]').forEach(sugClose);});
+document.addEventListener('focusout',e=>{const i=e.target;if(i.id==='rq'||i.id==='hq')setTimeout(()=>{if(document.activeElement!==i)sugClose(i);},120);});
 let AI=null,AIm='ask',AIr=null,AIh=[],AIc=null,AIbusy=false;
 const aiShow=()=>{const b=$$('.aib,.aiq'),s=$('#ask');if(AI&&b.length){b.forEach(x=>x.hidden=false);if(s)s.hidden=false;}};
 fetch('/api/ai',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok===true){AI=async(p,o)=>{const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p),signal:o&&o.signal});if(r.status===429){const j=await r.json().catch(()=>({}));const e=new Error('rl');e.code=j.error||'rate_limited';throw e;}if(r.status===400){const j=await r.json().catch(()=>({}));if(j.error==='too_long'){const e=new Error('tl');e.code='too_long';throw e;}}if(r.status===503||r.status===404){const e=new Error('ng');e.code='not_granted';throw e;}if(!r.ok)throw new Error('http '+r.status);return await r.json();};aiShow();}}).catch(()=>{});
@@ -879,11 +307,14 @@ const RULES=(m,k)=>`תפקידך לעזור לגולשים באתר המתכונ
 const aiClean=t=>String(t||'').replace(/\*\*|__|^#+\s*/gm,'').trim();
 const aiMsg=(cls,txt)=>{const d=document.createElement('div');d.className='msg '+cls;if(cls.startsWith('a')){const w=document.createElement('span');w.className='who';w.textContent='AI';d.append(w);}const b=document.createElement('span');b.textContent=txt;d.append(b);$('#aiL').append(d);$('#aiL').scrollTop=1e6;return b;};
 const SUG={ask:['אפשר להכין יום מראש?','איך שומרים את מה שנשאר?','במה אפשר להחליף מצרך?'],chat:['יש לי רק חלק מהמצרכים','אני מכין לאירוע גדול','איך מגישים את זה יפה?']};
+const sugFor=(r,m)=>{const own=m==='ask'?(r.qa||[]).filter(x=>x.ok).map(x=>x.q):[];const c=[];
+ if(m==='ask'){if(r.kosher==='חלבי')c.push('אפשר להכין את זה פרווה?');if(/קינוח|עוג|מתוק/.test(r.cat)||r.tags.includes('בלי אפייה'))c.push('כמה זמן זה נשמר במקרר?');if(/עיקרי|סלט|מאפ/.test(r.cat))c.push('אפשר להכין יום מראש?');c.push(...SUG.ask);}else c.push(...SUG.chat);
+ return [...new Set([...own,...c])].slice(0,3);};
 const aiOpen=(m,r)=>{AIm=m;AIr=r;AIh=[];$('#aiL').textContent='';
  $('#aiT').textContent=m==='ask'?'שאלה מהירה ל־AI':'התייעצות עם AI';
  $('#aiS').textContent=m==='ask'?'שאלה אחת על "'+r.title+'", ותשובה קצרה לפי המתכון.':'מספרים מה יש לכם במטבח, למי מבשלים ומה מתלבטים, ומתייעצים על "'+r.title+'".';
  $('#aiQ').placeholder=m==='ask'?'למשל: אפשר להכין בלי מיקסר?':'למשל: אין לי שוקולד לבן, מה עושים?';
- const g=$('#aiG');g.textContent='';const own=m==='ask'?(r.qa||[]).filter(x=>x.ok).map(x=>x.q).slice(0,3):[];(own.length?own:SUG[m]).forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.addEventListener('click',()=>{$('#aiQ').value=x;$('#aiQ').focus();});g.append(b);});
+ const g=$('#aiG');g.textContent='';sugFor(r,m).forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.addEventListener('click',()=>{$('#aiQ').value=x;$('#aiQ').focus();});g.append(b);});
  const d=$('#ai');d.showModal?d.showModal():d.setAttribute('open','');pageLock(true);aiFit();if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#aiQ').focus(),50);};
 const pageLock=on=>{const b=document.body,h=document.documentElement;if(on){if(b.dataset.lk)return;const y=scrollY;b.dataset.lk=String(y);h.style.overflow='hidden';b.style.cssText+=`;position:fixed;top:-${y}px;inset-inline:0;width:100%;overflow:hidden`;}else{if(!b.dataset.lk)return;const y=+b.dataset.lk;delete b.dataset.lk;h.style.overflow='';b.style.position='';b.style.top='';b.style.insetInline='';b.style.width='';b.style.overflow='';scrollTo(0,y);}};
 const aiFit=()=>dlgFit();
@@ -920,13 +351,14 @@ const heroClear=()=>$$('.th,.feat img,.vid,.media').forEach(x=>x.style.viewTrans
 const heroBox=()=>$('#view .vid,#view .media');
 const rId=()=>(location.hash.match(/^#r-(.+)$/)||[])[1]||null;
 document.addEventListener('click',e=>{const c=e.target.closest('a.card,a.feat');if(!c||!vtOk())return;heroClear();const t=heroSrc(c);if(t)t.style.viewTransitionName='hero';},true);
-let lastR=rId();
+let lastR=rId(),curH=location.hash||'#home';const POS={};
 addEventListener('hashchange',()=>{
+ POS[curH]=scrollY;const nh=location.hash||'#home';
  const fromCard=$$('.th,.feat img').some(x=>x.style.viewTransitionName==='hero');
  if(!fromCard&&lastR&&vtOk()){heroClear();const b=heroBox();if(b)b.style.viewTransitionName='hero';}
  const prev=lastR;
- const go=()=>{if($('#ai').open)aiClose();route();scrollTo(0,0);
-  lastR=rId();
+ const go=()=>{if($('#ai').open)aiClose();route();
+  lastR=rId();scrollTo(0,prev&&!lastR&&POS[nh]?POS[nh]:0);curH=nh;
   if(!vtOk())return;
   if(lastR){const b=heroBox();if(b&&(fromCard||prev))b.style.viewTransitionName='hero';}
   else if(prev){const c=$$('#view a.card,#view a.feat').find(a=>a.getAttribute('href')==='#r-'+prev);const t=heroSrc(c);

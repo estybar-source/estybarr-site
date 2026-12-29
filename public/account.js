@@ -156,6 +156,13 @@
     if (S.me && !DEMO) post('/api/me/toggle', { k, id, on });
     if (on && !S.me && S.cfg.signin) setTimeout(() => nudge('fav'), 700);
   });
+  // the heart on a recipe card (index.html sends eb:fav): same as the save button on the recipe page
+  document.addEventListener('eb:fav', (e) => {
+    const d = e.detail || {}; if (!d.id) return;
+    if (d.on) hit('fav', d.id);
+    if (S.me && !DEMO) post('/api/me/toggle', { k: 'fav', id: d.id, on: !!d.on });
+    if (d.on && !S.me && S.cfg.signin) setTimeout(() => nudge('fav'), 700);
+  });
   // searches
   window.addEventListener('submit', (e) => {
     const f = e.target;
