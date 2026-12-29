@@ -632,6 +632,7 @@ dialog .gf input,.gf input{margin:0;height:48px;box-sizing:border-box;padding:0 
 .stack>*{margin:0!important}
 .set .row .mini{min-width:84px}
 .stack:has(#ebMade){grid-template-columns:1fr 1fr}
+dialog{overscroll-behavior:contain}
 </style>
 <meta name="theme-color" content="#B5714F">
 <link rel="stylesheet" href="cook.css?v=2">
@@ -885,8 +886,11 @@ const aiOpen=(m,r)=>{AIm=m;AIr=r;AIh=[];$('#aiL').textContent='';
  const g=$('#aiG');g.textContent='';const own=m==='ask'?(r.qa||[]).filter(x=>x.ok).map(x=>x.q).slice(0,3):[];(own.length?own:SUG[m]).forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.addEventListener('click',()=>{$('#aiQ').value=x;$('#aiQ').focus();});g.append(b);});
  const d=$('#ai');d.showModal?d.showModal():d.setAttribute('open','');pageLock(true);aiFit();if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#aiQ').focus(),50);};
 const pageLock=on=>{const b=document.body,h=document.documentElement;if(on){if(b.dataset.lk)return;const y=scrollY;b.dataset.lk=String(y);h.style.overflow='hidden';b.style.cssText+=`;position:fixed;top:-${y}px;inset-inline:0;width:100%;overflow:hidden`;}else{if(!b.dataset.lk)return;const y=+b.dataset.lk;delete b.dataset.lk;h.style.overflow='';b.style.position='';b.style.top='';b.style.insetInline='';b.style.width='';b.style.overflow='';scrollTo(0,y);}};
-const aiFit=()=>{const d=$('#ai'),vv=window.visualViewport;if(!d||!vv)return;if(!d.open){d.style.height='';d.style.marginBottom='';return;}const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));d.style.height=Math.round(Math.min(720,(kb?vv.height:innerHeight)*(kb?.96:.88)))+'px';d.style.marginBottom=kb+'px';};
-const dlgFit=()=>{const vv=window.visualViewport;if(!vv)return;const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));document.querySelectorAll('dialog').forEach(d=>{if(d.id==='ai')return;if(!d.open||!kb){d.style.marginBottom='';d.style.maxHeight='';return;}d.style.marginBottom=kb+'px';d.style.maxHeight=Math.round(vv.height*.96)+'px';});aiFit();};
+const aiFit=()=>dlgFit();
+const dlgFit=()=>{const vv=window.visualViewport;const kb=vv&&(innerHeight-vv.height)>100;document.querySelectorAll('dialog').forEach(d=>{const st=d.style;if(!d.open||!kb){st.top='';st.bottom='';st.marginBottom='';st.maxHeight='';if(d.id==='ai')st.height='';return;}const av=Math.round(vv.height-8);st.maxHeight=av+'px';if(d.id==='ai')st.height=Math.min(720,av)+'px';st.marginBottom='0';st.bottom='auto';st.top=Math.round(vv.offsetTop+vv.height-d.offsetHeight)+'px';});};
+document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('dialog[open]'))[100,350,700].forEach(t=>setTimeout(dlgFit,t));});
+const scrollBox=el=>{for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){const cs=getComputedStyle(el);if((/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1)||(/(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1))return el;}return null;};
+document.addEventListener('touchmove',e=>{if(!document.body.dataset.lk)return;const sb=scrollBox(e.target);if(!sb||!sb.closest('dialog[open]'))e.preventDefault();},{passive:false});
 if(window.visualViewport){visualViewport.addEventListener('resize',dlgFit);visualViewport.addEventListener('scroll',dlgFit);}
 (()=>{const P=window.HTMLDialogElement&&HTMLDialogElement.prototype;if(!P||P.__eb)return;P.__eb=1;const sm=P.showModal;P.showModal=function(){sm.call(this);pageLock(true);dlgFit();};document.addEventListener('close',e=>{if(e.target&&e.target.tagName==='DIALOG'&&!document.querySelector('dialog[open]'))pageLock(false);setTimeout(dlgFit,0);},true);})();
 const aiClose=()=>{pageLock(false);setTimeout(aiFit,0);try{AIc?.abort();}catch(e){}AIc=null;AIbusy=false;$('#aiB').disabled=false;const d=$('#ai');d.close?d.close():d.removeAttribute('open');};
