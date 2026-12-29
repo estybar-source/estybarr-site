@@ -177,7 +177,7 @@
       ${msg ? `<p class="sfmsg" role="alert">${esc(msg)}</p>` : ''}
       <p class="sfp"><a href="/privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></p>`;
     const i = sheet.querySelector('input');
-    if (i) setTimeout(() => i.focus(), 50);
+    if (i && !matchMedia('(pointer:coarse)').matches) setTimeout(() => i.focus(), 50);
   }
   const ERR = {
     bad_email: 'כתובת המייל לא נראית תקינה.',

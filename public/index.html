@@ -616,6 +616,18 @@ h2 a{display:inline-block;padding:10px 0;margin:-10px 0}
 #aiF .aisend svg{transform:scaleX(-1) translate(1px,-1px)}
 dialog.aid{overscroll-behavior:contain}
 dialog.aid #aiL{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* יישור כפתורים אחיד */
+.btn,.mini,.act,.circ,.chip,.ptsb,.cchip,.aibt{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.btn{min-height:48px;padding-block:0;line-height:1.2;border:1.5px solid transparent}
+.btn.pri,.btn.sec,.btn.ghost{box-shadow:none}
+.btn.sec{border-color:var(--line)}
+.btn.ghost{border-color:var(--acc)}
+.mini,.vch .mini{min-height:40px;padding:0 16px;line-height:1.2;border:1px solid transparent;box-shadow:none;justify-content:center}
+.mini.ghost{border-color:var(--line)}
+.btn svg,.mini svg,.act svg,.circ svg,.ptsb svg,.cchip svg,.aibt svg,.lk svg,.fplay svg{display:block;flex:none}
+.circ{line-height:1}
+.gf .btn{min-height:44px;padding-block:0}
+#ebMade{margin:0 0 10px}
 </style>
 <meta name="theme-color" content="#B5714F">
 <link rel="stylesheet" href="cook.css?v=2">
@@ -869,7 +881,9 @@ const aiOpen=(m,r)=>{AIm=m;AIr=r;AIh=[];$('#aiL').textContent='';
  const d=$('#ai');d.showModal?d.showModal():d.setAttribute('open','');pageLock(true);aiFit();if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#aiQ').focus(),50);};
 const pageLock=on=>{const b=document.body,h=document.documentElement;if(on){if(b.dataset.lk)return;const y=scrollY;b.dataset.lk=String(y);h.style.overflow='hidden';b.style.cssText+=`;position:fixed;top:-${y}px;inset-inline:0;width:100%;overflow:hidden`;}else{if(!b.dataset.lk)return;const y=+b.dataset.lk;delete b.dataset.lk;h.style.overflow='';b.style.position='';b.style.top='';b.style.insetInline='';b.style.width='';b.style.overflow='';scrollTo(0,y);}};
 const aiFit=()=>{const d=$('#ai'),vv=window.visualViewport;if(!d||!vv)return;if(!d.open){d.style.height='';d.style.marginBottom='';return;}const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));d.style.height=Math.round(Math.min(720,(kb?vv.height:innerHeight)*(kb?.96:.88)))+'px';d.style.marginBottom=kb+'px';};
-if(window.visualViewport){visualViewport.addEventListener('resize',aiFit);visualViewport.addEventListener('scroll',aiFit);}
+const dlgFit=()=>{const vv=window.visualViewport;if(!vv)return;const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));document.querySelectorAll('dialog').forEach(d=>{if(d.id==='ai')return;if(!d.open||!kb){d.style.marginBottom='';d.style.maxHeight='';return;}d.style.marginBottom=kb+'px';d.style.maxHeight=Math.round(vv.height*.96)+'px';});aiFit();};
+if(window.visualViewport){visualViewport.addEventListener('resize',dlgFit);visualViewport.addEventListener('scroll',dlgFit);}
+(()=>{const P=window.HTMLDialogElement&&HTMLDialogElement.prototype;if(!P||P.__eb)return;P.__eb=1;const sm=P.showModal;P.showModal=function(){sm.call(this);pageLock(true);dlgFit();};document.addEventListener('close',e=>{if(e.target&&e.target.tagName==='DIALOG'&&!document.querySelector('dialog[open]'))pageLock(false);setTimeout(dlgFit,0);},true);})();
 const aiClose=()=>{pageLock(false);setTimeout(aiFit,0);try{AIc?.abort();}catch(e){}AIc=null;AIbusy=false;$('#aiB').disabled=false;const d=$('#ai');d.close?d.close():d.removeAttribute('open');};
 const aiSend=async()=>{const q=$('#aiQ').value.trim();if(!q||AIbusy||!AI||!AIr)return;$('#aiQ').focus();
  if(AIm==='chat'&&AIh.length>=24){aiMsg('a err','ההתייעצות הזאת כבר ארוכה. אפשר לסגור ולפתוח התייעצות חדשה.');return;}
