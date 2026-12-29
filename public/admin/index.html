@@ -273,7 +273,7 @@ async function ailog(days,rid){
  const b=await api('/api/admin/ailog?days='+days+(rid?'&r='+encodeURIComponent(rid):''));if(!b.ok){main.innerHTML='<p>לא הצלחתי לטעון את השאלות.</p>';return;}
  const sel=`<select id="ad">${[7,30,90].map(d=>`<option value="${d}"${d===b.days?' selected':''}>${d} ימים</option>`).join('')}</select>`;
  const top=(b.top||[]).map(t=>`<button type="button" class="chip" data-r="${esc(t.key)}">${esc(title(t.key))} · ${t.n}</button>`).join(' ');
- const list=(b.list||[]).map(x=>`<div class="cm"><small>${esc(title(x.recipe_id))} · ${x.mode==='chat'?'התייעצות':'שאלה מהירה'} · ${new Date(x.ts).toLocaleDateString('he-IL',{timeZone:'UTC'})}</small><p><b>שאלה:</b> ${esc(x.q)}</p><p style="white-space:pre-wrap"><b>תשובה:</b> ${esc(x.a)}</p></div>`).join('');
+ const list=(b.list||[]).map(x=>`<div class="cm"><small>${esc(title(x.recipe_id))} · ${x.mode==='chat'?'התייעצות':'שאלה מהירה'} · ${new Date(x.ts).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</small><p><b>שאלה:</b> ${esc(x.q)}</p><p style="white-space:pre-wrap"><b>תשובה:</b> ${esc(x.a)}</p></div>`).join('');
  main.innerHTML=`<div class="card"><h2>שאלות ל־AI</h2><p class="hint">מה גולשות שאלו את הבינה המלאכותית באתר, ומה היא ענתה. נשמר בלי שם, בלי מייל ובלי כתובת, ונמחק אחרי 90 יום.</p><div class="row">${sel}${rid?` <button type="button" class="btn" id="arAll">כל המתכונים</button>`:''}</div>${top?`<p style="margin-top:10px">הכי הרבה שאלות על: ${top}</p>`:''}</div>
  <div class="card" style="margin-top:10px">${list||'<p class="empty">עוד אין שאלות בתקופה הזאת.</p>'}</div>`;
  $('#ad').onchange=e=>{localStorage.setItem('adm_adays',e.target.value);ailog(+e.target.value,rid);};
