@@ -812,8 +812,8 @@ async function admin(req, env, url, user) {
     const rid = clean(url.searchParams.get('r'), 80);
     const since = Date.now() - days * 864e5;
     const q = rid && ID_RE.test(rid)
-      ? env.DB.prepare('SELECT ts, recipe_id, mode, q, a FROM ai_log WHERE ts > ? AND recipe_id = ? ORDER BY ts DESC LIMIT 300').bind(since, rid)
-      : env.DB.prepare('SELECT ts, recipe_id, mode, q, a FROM ai_log WHERE ts > ? ORDER BY ts DESC LIMIT 300').bind(since);
+      ? env.DB.prepare('SELECT ts, recipe_id, mode, q, a FROM ai_log WHERE ts > ? AND recipe_id = ? ORDER BY ts DESC, q LIMIT 300').bind(since, rid)
+      : env.DB.prepare('SELECT ts, recipe_id, mode, q, a FROM ai_log WHERE ts > ? ORDER BY ts DESC, recipe_id, q LIMIT 300').bind(since);
     const [l, top] = await env.DB.batch([q,
       env.DB.prepare('SELECT recipe_id AS key, COUNT(*) AS n FROM ai_log WHERE ts > ? GROUP BY recipe_id ORDER BY n DESC LIMIT 15').bind(since)]);
     return J({ ok: true, days, list: l.results, top: top.results });

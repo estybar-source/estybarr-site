@@ -131,12 +131,13 @@ export async function handleAi(req, env) {
   const out = await res.json();
   if (out.stop_reason === 'refusal') return json({ text: 'על השאלה הזאת אין לי אפשרות לענות כאן. אפשר לשאול משהו אחר על המתכון.' });
   const text = (out.content || []).filter(x => x.type === 'text').map(x => x.text).join('').trim();
-  // kept for Esty's dashboard ("שאלות ל־AI"): the question, the answer and the recipe only,
-  // with no name, email or network address; deleted after 90 days
+  // kept for Esty's dashboard ("שאלות ל־AI"): the question, the answer, the recipe and the day only.
+  // No name, email, account, network address, device or session, and no time of day, so a question
+  // can't be tied to anyone or to her other questions. Deleted after 90 days.
   if (text && env.DB) {
     try {
       await ready(env);
-      const now = Date.now(), day = new Date(now + 2 * 3600e3).toISOString().slice(0, 10);
+      const day = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10), now = Date.parse(day);
       await env.DB.prepare('INSERT INTO ai_log (ts, day, recipe_id, mode, q, a) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(now, day, r.id, mode, clean[clean.length - 1].content.slice(0, 600), text.slice(0, 2000)).run();
     } catch (e) { console.log('ai_log', e && e.message); }
