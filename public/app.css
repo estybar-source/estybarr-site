@@ -91,7 +91,7 @@ nav{position:fixed;bottom:0;inset-inline:0;z-index:20;background:rgba(248,238,23
 @media(min-width:1024px){
  header{padding-inline:max(var(--gutter),calc((100vw - var(--maxw))/2));border-bottom:1px solid var(--c-line)}
  .logo{width:150px}
- #backB.hide{display:none}
+ #backB{display:none}
  nav{top:0;bottom:auto;inset-inline:auto;left:50%;transform:translateX(-50%);height:var(--hdr);background:none!important;backdrop-filter:none!important;border:0;padding:0;display:flex;align-items:center;gap:var(--s-2)}
  .tab{display:flex;align-items:center;gap:8px;font-size:15px;padding:9px 16px}
  .tab .ic{width:20px;height:20px}
@@ -396,9 +396,9 @@ footer a{color:var(--c-ink-2)}
 .act[aria-pressed="true"] .ic{fill:var(--c-brand);stroke:var(--c-brand)}
 .act:focus-visible{outline:2px solid var(--c-ink);outline-offset:0}
 .act .al{display:none}
-@media(min-width:768px){.act .al{display:inline}.act{padding:0 var(--s-3)}}
+@media(min-width:768px){.act .al{display:inline}.act{padding:0 var(--s-3)}.acts .sp{flex:0 0 var(--s-4)}}
 .acts .sp{flex:1}
-.jump{display:inline-flex;align-items:center;gap:6px;margin:0 0 var(--s-4);font-size:var(--t-sm);font-weight:600;color:var(--c-brand-ink);text-decoration:none;min-height:36px}
+.jump{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin:0 0 var(--s-4);font-size:var(--t-sm);font-weight:600;color:var(--c-brand-ink);text-decoration:none;min-height:36px}
 .jump .ic{width:16px;height:16px;transform:rotate(90deg)}
 .iglink{margin:0 0 var(--s-4);font-size:var(--t-sm)}
 .iglink a{color:var(--c-ink-2);text-underline-offset:3px}
@@ -413,7 +413,7 @@ footer a{color:var(--c-ink-2)}
 @media(min-width:1024px){
  .rp-hd{max-width:calc(var(--maxw) + 2*var(--gutter))}
  .rp-body{grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:var(--s-7);align-items:start}
- .rp-ing{position:sticky;top:calc(var(--hdr) + var(--s-4));max-height:calc(100vh - var(--hdr) - 2*var(--s-4));overflow:auto;padding-inline-end:var(--s-2);scrollbar-width:thin}
+ .rp-ing{position:sticky;top:calc(var(--hdr) + var(--s-4));max-height:calc(100vh - var(--hdr) - 2*var(--s-4));overflow:auto;padding-inline-end:var(--s-3);scrollbar-width:thin;scrollbar-color:var(--c-line-2) transparent}
 }
 .cookbar{display:grid;gap:var(--s-2);margin:0 0 var(--s-6)}
 .cookbar .ckgo{order:-1;margin:0}
