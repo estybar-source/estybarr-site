@@ -38,8 +38,8 @@ body{margin:0;font-family:EBHeebo,Heebo,Arial,sans-serif;color:var(--ink);-webki
 
 .hero{display:grid;grid-template-columns:9em 1fr;gap:1.1em;align-items:start;margin-bottom:1.1em}
 .hero.noimg{grid-template-columns:1fr}
-.cover{width:9em;height:10.6em;border-radius:1em;overflow:hidden;background:var(--card);box-shadow:0 0 0 .22em #fff,0 0 0 .3em var(--line);margin:.3em .3em 0 0}
-.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover{width:9em;height:10.6em;border-radius:1.15em;padding:.22em;background:#fff;border:1.2px solid var(--line)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block;border-radius:.92em}
 h1{font-size:1.75em;line-height:1.12;margin:0 0 .3em;font-weight:800;color:var(--deep);letter-spacing:-.01em}
 .intro{margin:0 0 .5em;font-size:.86em;color:#4a3530;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .spons{font-size:.72em;opacity:.7;margin:0 0 .4em}
@@ -53,9 +53,8 @@ h2 i{width:.4em;height:.4em;border-radius:50%;background:var(--acc);flex:none}
 h3{font-size:.84em;color:var(--acc);margin:.5em 0 .2em;font-weight:800}
 
 .ingw{background:var(--soft);border:1px solid var(--line);border-radius:.9em;padding:.8em 1em .6em;margin-bottom:1.1em}
-.ingw.two .cols{column-count:2;column-gap:1.3em}
-.grp{break-inside:avoid}
-.grp h3:first-child{margin-top:0}
+.ingw.two .cols{display:grid;grid-template-columns:1fr 1fr;gap:1.3em;align-items:start}
+.col>h3:first-child{margin-top:0}
 .ing{list-style:none;margin:0;padding:0}
 .ing li{display:flex;gap:.5em;align-items:flex-start;padding:.1em 0;font-size:.86em;break-inside:avoid}
 .ing li::before{content:"";flex:none;width:.85em;height:.85em;border:1.3px solid var(--acc);border-radius:.2em;margin-top:.3em;background:#fff}
@@ -133,6 +132,21 @@ const side=()=>`<aside class="side">${HEART}<div class="lbl">מחכה לכם<br>
 const bot=()=>`<footer class="bot"><a class="wa" href="https://wa.me/972${esc(ESTY.phone.replace(/\D/g,'').replace(/^0/,''))}">${SV.wa}<span>להצטרפות לסטטוסים של אסתי בר</span><b>${esc(ESTY.phone)}</b></a><span class="site">${esc(ESTY.site)}</span></footer>`;
 const outA=r=>Array.isArray(r.outro)?r.outro:(r.outro?[r.outro]:[]);
 let R0=null;
+// מחלקים את המצרכים לשני טורים אמיתיים (בלי columns של CSS, שבאייפון יוצא חופף)
+function ingCols(r,two){
+  const multi=r.groups.length>1, rows=[];
+  r.groups.forEach(g=>{if(multi)rows.push({h:g.name.replace('מצרכים ','')});g.items.forEach(it=>rows.push({t:it}));});
+  const w=x=>x.h?1.3:Math.max(1,Math.ceil(x.t.length/34));
+  const html=a=>{let o='',open=false;a.forEach(x=>{if(x.h){if(open){o+='</ul>';open=false;}o+=`<h3>${esc(x.h)}</h3>`;}else{if(!open){o+='<ul class="ing">';open=true;}o+=`<li>${esc(x.t)}</li>`;}});return o+(open?'</ul>':'');};
+  if(!two)return `<div class="col">${html(rows)}</div>`;
+  const tot=rows.reduce((a,x)=>a+w(x),0);let acc=0,cut=rows.length;
+  for(let i=0;i<rows.length;i++){acc+=w(rows[i]);if(acc>=tot/2){cut=i+1;break;}}
+  // לא משאירים כותרת לבד בסוף הטור הראשון, ומעדיפים להתחיל טור שני בכותרת אם היא קרובה
+  for(let d=-2;d<=2;d++){const j=cut+d;if(j>0&&j<rows.length&&rows[j].h){cut=j;break;}}
+  while(cut>0&&rows[cut-1].h)cut--;
+  const B=rows.slice(cut);if(B.length&&!B[0].h&&multi){let k=cut-1;while(k>=0&&!rows[k].h)k--;if(k>=0)B.unshift({h:rows[k].h});}
+  return `<div class="col">${html(rows.slice(0,cut))}</div><div class="col">${html(B)}</div>`;
+}
 function render(r){
   const items=r.groups.reduce((a,g)=>a+g.items.length,0);
   let n=0;
@@ -143,7 +157,7 @@ function render(r){
   <header class="top"><img src="print-assets/logo.svg" alt="אסתי בר"><div class="tg">${r.kosher?`<span class="k k-${esc(r.kosher)}">${esc(r.kosher)}</span>`:''}${r.cat?`<span class="k">${esc(r.cat)}</span>`:''}</div></header>
   <section class="hero${r.img?'':' noimg'}">${r.img?`<div class="cover"><img src="${esc(r.img)}" alt=""${r.imgPos?` style="object-position:${esc(r.imgPos)}"`:''}></div>`:''}
    <div><h1>${esc(r.title)}</h1>${r.intro?`<p class="intro">${esc(r.intro)}</p>`:''}${r.sponsor?`<p class="spons">${esc(r.sponsor)}</p>`:''}${facts?`<div class="facts">${facts}</div>`:''}</div></section>
-  ${items?`<section class="ingw${items>8?' two':''}"><h2><i></i>מצרכים</h2><div class="cols">${r.groups.map(g=>`<div class="grp">${r.groups.length>1?`<h3>${esc(g.name.replace('מצרכים ',''))}</h3>`:''}<ul class="ing">${g.items.map(it=>`<li>${esc(it)}</li>`).join('')}</ul></div>`).join('')}</div></section>`:''}
+  ${items?`<section class="ingw${items>8?' two':''}"><h2><i></i>מצרכים</h2><div class="cols">${ingCols(r,items>8)}</div></section>`:''}
   ${r.steps.length?`<h2><i></i>אופן ההכנה</h2><ol class="steps">${steps}</ol>`:''}
   ${tip?`<div class="tip"><b>מאסתי, באהבה</b><p>${esc(tip.replace(/^הטיפ שלי:\s*/,''))}</p></div>`:''}
   <div class="end"><b>בתיאבון!</b> עוד מתכונים מחכים לכם באתר ${esc(ESTY.site)}</div>
