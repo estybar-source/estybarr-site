@@ -204,7 +204,7 @@
       if (!r.ok) { renderSheet(ERR[r.error] || 'משהו השתבש. כדאי לנסות שוב.'); return; }
       S.step = 'email';
       sheet.close();
-      const m = DEMO ? { user: { email: S.email, name: '', admin: false, favs: ls.get('eb_fav', []), likes: ls.get('eb_like', []), made: ls.get('eb_made', []), comments: 0 } }
+      const m = DEMO ? { user: { email: S.email, name: '', favs: ls.get('eb_fav', []), likes: ls.get('eb_like', []), made: ls.get('eb_made', []), comments: 0 } }
         : await post('/api/me/sync', { favs: ls.get('eb_fav', []), likes: ls.get('eb_like', []), made: ls.get('eb_made', []) });
       if (!m.user) { sheet.showModal && sheet.showModal(); renderSheet('ההתחברות לא נשמרה בדפדפן הזה. כדאי לנסות שוב.'); return; }
       hit('nudge', 'signup');
@@ -465,7 +465,7 @@
       const j = $('.join');
       if (j && S.me) {
         j.innerHTML = `<p>החשבון: <b dir="ltr">${esc(S.me.email)}</b>. המועדפים והלייקים נשמרים בכל מכשיר.</p>
-          <div class="stack">${S.me.admin ? '<a class="btn pri" href="/admin/">ללוח הניהול</a>' : ''}<button class="btn sec" type="button" id="ebOut">יציאה</button></div>`;
+          <div class="stack">${S.me.adminUrl ? `<a class="btn pri" href="${esc(S.me.adminUrl)}">ללוח הניהול</a>` : ''}<button class="btn sec" type="button" id="ebOut">יציאה</button></div>`;
         const st = $$('.stats b'); if (st[2]) st[2].textContent = S.me.comments || 0;
         const nsw = $('.set .sw'); if (nsw) nsw.setAttribute('aria-checked', String(!!S.me.news));
         const set = $('.set');

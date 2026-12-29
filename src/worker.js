@@ -1,7 +1,7 @@
 // אסתי בר מתכונים: השרת של האתר.
 // כל נתיב שמופיע ב־routes מטופל כאן, וכל השאר מוגש מהתיקייה public.
 import { handleAi } from './ai.js';
-import { handleSite, notifyPending, newsRun, cleanEvents } from './site.js';
+import { handleSite, notifyPending, newsRun, cleanEvents, adminGate } from './site.js';
 import { handlePush, sendDailyTip } from './push.js';
 
 const routes = {
@@ -18,6 +18,14 @@ export default {
       return Response.redirect(to, req.method === 'GET' || req.method === 'HEAD' ? 301 : 308);
     }
     const path = u.pathname;
+    // the dashboard pages exist only for Esty; anyone else gets the same "no such page"
+    // answer as any address that doesn't exist on the site
+    let np = path;
+    try { np = decodeURIComponent(path); } catch (e) {}
+    np = np.replace(/[\\/]+/g, '/');
+    if (/^\/admin(\/|$)/i.test(np) && !(await adminGate(req, env))) {
+      return env.ASSETS.fetch(new Request(new URL('/__no_such_page__', u), { method: 'GET' }));
+    }
     const h = routes[path];
     if (h) return h(req, env, ctx);
     // התראת הטיפ היומי (src/push.js)

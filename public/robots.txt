@@ -30,5 +30,4 @@ User-agent: Diffbot
 Disallow: /
 
 User-agent: *
-Disallow: /admin/
 Disallow: /api/
