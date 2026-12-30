@@ -709,8 +709,8 @@ dialog.aid[open]{display:flex}
 }
 
 /* מדבקת חדש: פתק מודבק בסלוטייפ עם ניצוץ, למתכון שעלה בשבוע האחרון */
-.cw.nw{position:relative;container-type:inline-size}
-.nstk{position:absolute;top:58%;top:calc(125cqw * .56);inset-inline-start:-7px;z-index:3;display:flex;align-items:flex-start;gap:2px;pointer-events:none}
+.cw.nwc{position:relative;container-type:inline-size}
+.nstk{position:absolute;top:58%;top:calc(125cqw * .56);inset-inline-start:-4px;z-index:3;display:flex;align-items:flex-start;gap:2px;pointer-events:none}
 .nstk b{position:relative;display:block;padding:7px 13px 6px;background:#FFF8F1;color:var(--c-brand-ink);font:800 14px/1 var(--f-body);letter-spacing:.01em;border-radius:2px 5px 3px 6px;transform:rotate(-8deg);box-shadow:0 3px 7px -3px rgba(63,34,40,.45)}
 .nstk b::before{content:"";position:absolute;top:-8px;left:50%;width:30px;height:13px;margin-left:-15px;background:rgba(232,200,172,.8);transform:rotate(6deg);border-radius:1px}
 .nstk svg{width:21px;height:21px;margin-top:-15px;margin-inline-start:-2px;flex:none;filter:drop-shadow(0 1px 1px rgba(63,34,40,.35))}
