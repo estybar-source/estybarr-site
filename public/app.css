@@ -625,8 +625,16 @@ dialog.aid[open]{display:flex}
  ::view-transition-old(root){animation:none;opacity:0}
  ::view-transition-new(root){animation:vtIn .16s ease-out both}
  @keyframes vtIn{from{opacity:.55}}
- ::view-transition-group(hero){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,.8,.2,1);overflow:hidden;z-index:3}
- ::view-transition-old(hero),::view-transition-new(hero){height:100%;width:100%;object-fit:cover;animation-duration:.3s}
+ /* עמוד מתכון עולה מלמטה (vt-up) ויורד בחזרה (vt-down), במסך מלא, בלי קפיצה */
+ html.vt-up::view-transition-old(root){animation:none;opacity:1}
+ html.vt-up::view-transition-new(root){animation:vtUp .28s cubic-bezier(.22,.8,.24,1) both;box-shadow:0 -6px 18px rgba(48,36,34,.08)}
+ html.vt-down::view-transition-new(root){animation:none;opacity:1}
+ html.vt-down::view-transition-old(root){z-index:1;animation:vtDown .26s cubic-bezier(.4,0,.7,1) both;box-shadow:0 -6px 18px rgba(48,36,34,.08)}
+ @keyframes vtUp{from{transform:translateY(100%)}}
+ @keyframes vtDown{to{transform:translateY(100%)}}
+ /* בדפדפנים בלי מעברי מסך: עלייה קצרה של התוכן */
+ #view.sheetIn{animation:sheetIn .26s cubic-bezier(.22,.8,.24,1) backwards}
+ @keyframes sheetIn{from{transform:translateY(48px);opacity:.4}}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}

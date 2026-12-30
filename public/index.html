@@ -12,7 +12,7 @@
 <title>אסתי בר מתכונים</title>
 <meta name="claude:search" content="A Hebrew recipes website, phone first, built from a cook's own Instagram reels. Readers browse a photo grid of recipes, search, filter by category and by dairy, meat or pareve, and open a recipe page with tick-off ingredients and steps, a cooking mode that keeps the screen on, saving to favorites. Also a coupons tab and a personal area, in apricot and cocoa colors.">
 <link rel="preload" href="fonts/heebo-he.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=19">
+<link rel="stylesheet" href="app.css?v=20">
 <script>if(!/[?&]sig=0\b/.test(location.search)){var l=document.createElement("link");l.rel="stylesheet";l.href="sig.css?v=2";document.head.appendChild(l);}</script>
 <link rel="stylesheet" href="cook.css?v=2">
 </head>
@@ -362,28 +362,25 @@ $('#aiQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isC
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.target.close();});
 $('#backB').addEventListener('click',()=>{if(navDepth>0)history.back();else{navReset=true;location.replace('#home');}});
 const vtOk=()=>!!document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-const heroSrc=a=>a&&(a.querySelector('.th')||a.querySelector('img'));
-const heroClear=()=>$$('.th,.feat img,.vid,.media').forEach(x=>x.style.viewTransitionName='');
-const heroBox=()=>$('#view .vid,#view .media');
+const rmOk=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rId=()=>(location.hash.match(/^#r-(.+)$/)||[])[1]||null;
-document.addEventListener('click',e=>{const c=e.target.closest('a.card,a.feat');if(!c||!vtOk())return;heroClear();const t=heroSrc(c);if(t)t.style.viewTransitionName='hero';},true);
 let lastR=rId(),curH=location.hash||'#home';const POS={};
 const hasD=()=>!!(history.state&&typeof history.state.d==='number');let navDepth=hasD()?history.state.d:0,navReset=false;if(!hasD())history.replaceState({d:0},'');
+/* מעבר לעמוד מתכון: העמוד עולה מלמטה, ובחזרה יורד למטה. בלי מתיחת תמונות ובלי מסך ריק */
 addEventListener('hashchange',()=>{
  POS[curH]=scrollY;const nh=location.hash||'#home';
  let back=false;if(navReset){navReset=false;navDepth=0;history.replaceState({d:0},'');}else if(hasD()){back=history.state.d<navDepth;navDepth=history.state.d;}else{navDepth++;history.replaceState({d:navDepth},'');}
- const fromCard=$$('.th,.feat img').some(x=>x.style.viewTransitionName==='hero');
- if(!fromCard&&lastR&&vtOk()){heroClear();const b=heroBox();if(b)b.style.viewTransitionName='hero';}
- const prev=lastR;
+ const prev=lastR,nr=rId();
+ const dir=nr&&!back?'up':(prev&&(back||!nr))?'down':'';
  const go=()=>{if($('#ai').open)aiClose();route();
-  lastR=rId();scrollTo(0,(back||(prev&&!lastR))&&POS[nh]?POS[nh]:0);curH=nh;
-  if(!vtOk())return;
-  if(lastR){const b=heroBox();if(b&&(fromCard||prev))b.style.viewTransitionName='hero';}
-  else if(prev){const c=$$('#view a.card,#view a.feat').find(a=>a.getAttribute('href')==='#r-'+prev);const t=heroSrc(c);
-   if(t){const q=t.getBoundingClientRect();if(q.bottom>0&&q.top<innerHeight)t.style.viewTransitionName='hero';}}};
- if(!vtOk()){go();return;}
+  lastR=rId();scrollTo(0,(back||(prev&&!lastR))&&POS[nh]?POS[nh]:0);curH=nh;};
+ const de=document.documentElement;
+ if(!vtOk()){go();
+  if(dir==='up'&&rmOk()){const v=$('#view');v.classList.remove('sheetIn');void v.offsetWidth;v.classList.add('sheetIn');}
+  return;}
+ de.classList.remove('vt-up','vt-down');if(dir)de.classList.add('vt-'+dir);
  const vt=document.startViewTransition(go);
- vt.finished.finally(()=>$$('#view .th,#view .feat img').forEach(x=>x.style.viewTransitionName=''));});
+ vt.finished.finally(()=>de.classList.remove('vt-up','vt-down'));});
 document.addEventListener('visibilitychange',async()=>{if(lock&&document.visibilityState==='visible'){try{lock=await navigator.wakeLock.request('screen');}catch(e){}}});
 fetch('recipes.json').then(r=>r.json()).then(d=>{R=d;route();}).catch(()=>{$('#view').innerHTML='<p class="pad">לא הצלחתי לטעון את המתכונים. כדאי לרענן את הדף.</p>';});
 window.EB={get R(){return R;},route,ls,toast,esc,$,$$,COUPONS,card,IC};
