@@ -12,7 +12,7 @@
 <title>אסתי בר מתכונים</title>
 <meta name="claude:search" content="A Hebrew recipes website, phone first, built from a cook's own Instagram reels. Readers browse a photo grid of recipes, search, filter by category and by dairy, meat or pareve, and open a recipe page with tick-off ingredients and steps, a cooking mode that keeps the screen on, saving to favorites. Also a coupons tab and a personal area, in apricot and cocoa colors.">
 <link rel="preload" href="fonts/heebo-he.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=26">
+<link rel="stylesheet" href="app.css?v=27">
 <script>if(/[?&]hdr=0\b/.test(location.search))document.documentElement.classList.add("hdr0");</script>
 <script>if(!/[?&]sig=0\b/.test(location.search)){var l=document.createElement("link");l.rel="stylesheet";l.href="sig.css?v=2";document.head.appendChild(l);}</script>
 <link rel="stylesheet" href="cook.css?v=2">
@@ -100,7 +100,7 @@ const STORE={aliexpress:'עלי אקספרס',shein:'שיין'};
 let HOME={tips:[],shabbat:[]};
 fetch('home.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.shabbat)){HOME=d;if(R.length)routeSoon();}}).catch(()=>{});
 const ilDay=()=>{const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(new Date());const g=t=>(f.find(x=>x.type===t)||{}).value;return{wd:g('weekday'),n:Math.floor(Date.UTC(+g('year'),+g('month')-1,+g('day'))/864e5)};};
-const isThu=()=>/[?&]day=thu\b/.test(location.search)||ilDay().wd==='Thu';
+const isThu=()=>/[?&]day=(thu|fri)\b/.test(location.search)||['Thu','Fri'].includes(ilDay().wd);
 let TIPS=null;const draftOK=/[?&]tips=draft\b/.test(location.search);
 const LOOK=new URLSearchParams(location.search).get('look')||'a';
 const ilISO=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date());
@@ -163,13 +163,17 @@ home(){if(!R.length)return skHome();const s=[...R].sort((a,b)=>b.date.localeComp
  const wu=w&&safeU(w.url),st=w&&STORE[w.store]||'';
  const wi=w?`<span class="pi">${w.img?`<img src="${esc(w.img)}" alt="" loading="lazy">`:IC.heart}${w.demo?'<span class="demo">דוגמה</span>':''}</span><span class="bd"><small>מוצר השבוע${st?' · '+st:''}</small><b>${esc(w.title)}</b>${w.text?`<p>${esc(w.text)}</p>`:''}<span class="mini">${st?'לקנייה ב'+st:'לפרטים'}</span></span>`:'';
  const tipH=t?`<div class="tipx"><button type="button" class="tiplux${seen?' seen':''}" id="tipBtn" data-ev="tip:open"><span class="tring"><span class="tic" aria-hidden="true">${tipIcon(t)}</span><span class="tbulb" aria-hidden="true">💡</span></span><span class="tbd"><small>טיפ היום</small>${t.title?`<b>${esc(t.title)}</b>`:''}<span class="tgo2 tnot">לחצי לקרוא</span><span class="tgo2 tdone">קראת היום</span>${tipStart()?`<em>הטיפ הבא בעוד <b id="tipCd" dir="ltr">${toMid()}</b></em>`:''}</span></button><button type="button" class="tpush tpush2" data-push data-ev="tip:push_home"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg> רוצה לקבל את הטיפ היומי בכל בוקר? <u>הפעילי התראה</u></button></div>`:'';
+ const nwkH=s.length>2?`<section class="nwk"><h2>חדש השבוע</h2><div class="rail r4">${s.slice(1,5).map(card).join('')}</div></section>`:'';
+ const shbL=isThu()?HOME.shabbat.map(id=>R.find(r=>r.id===id)).filter(Boolean):[];
+ const shb=shbL.length?`<section class="nwk shbt"><h2>מכינים לשבת</h2><p class="shsub">המתכונים שהכי אוהבים להכין לשבת.</p><div class="rail">${shbL.map(card).join('')}</div></section>`:'';
  return `<div class="pad home">
  <section class="hsearch"><h1 class="hh">מה בא לך <span class="hl">להכין היום?</span></h1>${srchHTML('hs','hq','')}
  <div class="cats" role="group" aria-label="קטגוריות">${cats().map(c=>`<button type="button" class="ct cat" data-cat="${esc(c)}" data-ev="chip:cat">${catArt(c)}<span>${esc(c)}</span></button>`).join('')}</div></section>
  ${f?`<a class="feat" href="#r-${esc(f.id)}"><div class="fmed">${IMG(f,'',0).replace('<img ','<img fetchpriority="high" ')}${heroOk(f)?`<video class="hv2" muted loop playsinline webkit-playsinline preload="none" aria-hidden="true" data-hv="${esc(f.embed)}"></video>`:''}<span class="fplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></div><div class="ov"><span class="new">${esc(upTxt(f.date)||'חדש')}</span><b>${esc(f.title)}</b><span class="s">${esc(f.intro)}</span></div></a>`:''}
- ${s.length>2?`<section class="nwk"><h2>חדש השבוע</h2><div class="rail r4">${s.slice(1,5).map(card).join('')}</div></section>`:''}
+ ${shb?shb:nwkH}
  <div class="daily">${tipH}<div id="playCard"></div></div>
- ${isThu()&&HOME.shabbat.length?`<section class="shb"><span class="cnd" aria-hidden="true">🕯️</span><h2>מכינים לשבת</h2><p>המתכונים שהכי אוהבים להכין לשבת.</p><div class="rail">${HOME.shabbat.map(id=>R.find(r=>r.id===id)).filter(Boolean).map(card).join('')}</div></section>`:''}
+ ${shb?nwkH:''}
+ 
  ${colsH()}
  <section class="sec"><h2>עוד מתכונים <a href="#recipes">לכל המתכונים</a></h2><div class="mag">${s.slice(5,12).map(card).join('')}</div></section>
  <section class="band cpup"><h2>הקופונים שלי <a href="#coupons">לכל הקופונים</a></h2><p class="sub">ההנחות שלי בשבילך.</p>${COUPONS.some(c=>!c.demo)?cpHTML(COUPONS.filter(c=>!c.demo)):'<div class="skrow" aria-hidden="true"><i class="sk skcp"></i><i class="sk skcp"></i></div>'}</section>
