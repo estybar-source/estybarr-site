@@ -12,7 +12,7 @@
 <title>אסתי בר מתכונים</title>
 <meta name="claude:search" content="A Hebrew recipes website, phone first, built from a cook's own Instagram reels. Readers browse a photo grid of recipes, search, filter by category and by dairy, meat or pareve, and open a recipe page with tick-off ingredients and steps, a cooking mode that keeps the screen on, saving to favorites. Also a coupons tab and a personal area, in apricot and cocoa colors.">
 <link rel="preload" href="fonts/heebo-he.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=9">
+<link rel="stylesheet" href="app.css?v=10">
 <script>if(!/[?&]sig=0\b/.test(location.search)){var l=document.createElement("link");l.rel="stylesheet";l.href="sig.css?v=2";document.head.appendChild(l);}</script>
 <link rel="stylesheet" href="cook.css?v=2">
 </head>
@@ -225,7 +225,7 @@ let rtT=0;const routeSoon=()=>{clearTimeout(rtT);rtT=setTimeout(()=>{const h=loc
 const route=()=>{const h=location.hash.slice(1)||'home';const v=$('#view');let r=null,t=h;
  if(h.startsWith('r-')){r=R.find(x=>x.id===h.slice(2));t='recipes';}
  v.innerHTML=r?V.recipe(r):(V[h]||V.home)();
- $('#backB').classList.toggle('hide',!r);
+ $('#backB').classList.toggle('hide',h==='home');
  $$('.tab').forEach(a=>{const on=a.dataset.t===(V[h]?h:t==='recipes'?'recipes':'home');a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
  if(r){document.title=r.title+' · אסתי בר מתכונים';wire(r);}else document.title='אסתי בר מתכונים';
  if(!r&&lock){lock.release().catch(()=>{});lock=null;}
@@ -360,7 +360,7 @@ $('#ai').addEventListener('close',()=>{pageLock(false);setTimeout(aiFit,0);});
 $('#ai').addEventListener('click',e=>{if(e.target.id==='ai')aiClose();});
 $('#aiQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiSend();}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.target.close();});
-$('#backB').addEventListener('click',()=>{history.length>1?history.back():location.hash='recipes';});
+$('#backB').addEventListener('click',()=>{if(navDepth>0)history.back();else{navReset=true;location.replace('#home');}});
 const vtOk=()=>!!document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const heroSrc=a=>a&&(a.querySelector('.th')||a.querySelector('img'));
 const heroClear=()=>$$('.th,.feat img,.vid,.media').forEach(x=>x.style.viewTransitionName='');
@@ -368,13 +368,15 @@ const heroBox=()=>$('#view .vid,#view .media');
 const rId=()=>(location.hash.match(/^#r-(.+)$/)||[])[1]||null;
 document.addEventListener('click',e=>{const c=e.target.closest('a.card,a.feat');if(!c||!vtOk())return;heroClear();const t=heroSrc(c);if(t)t.style.viewTransitionName='hero';},true);
 let lastR=rId(),curH=location.hash||'#home';const POS={};
+const hasD=()=>!!(history.state&&typeof history.state.d==='number');let navDepth=hasD()?history.state.d:0,navReset=false;if(!hasD())history.replaceState({d:0},'');
 addEventListener('hashchange',()=>{
  POS[curH]=scrollY;const nh=location.hash||'#home';
+ let back=false;if(navReset){navReset=false;navDepth=0;history.replaceState({d:0},'');}else if(hasD()){back=history.state.d<navDepth;navDepth=history.state.d;}else{navDepth++;history.replaceState({d:navDepth},'');}
  const fromCard=$$('.th,.feat img').some(x=>x.style.viewTransitionName==='hero');
  if(!fromCard&&lastR&&vtOk()){heroClear();const b=heroBox();if(b)b.style.viewTransitionName='hero';}
  const prev=lastR;
  const go=()=>{if($('#ai').open)aiClose();route();
-  lastR=rId();scrollTo(0,prev&&!lastR&&POS[nh]?POS[nh]:0);curH=nh;
+  lastR=rId();scrollTo(0,(back||(prev&&!lastR))&&POS[nh]?POS[nh]:0);curH=nh;
   if(!vtOk())return;
   if(lastR){const b=heroBox();if(b&&(fromCard||prev))b.style.viewTransitionName='hero';}
   else if(prev){const c=$$('#view a.card,#view a.feat').find(a=>a.getAttribute('href')==='#r-'+prev);const t=heroSrc(c);

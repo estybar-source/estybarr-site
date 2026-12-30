@@ -609,7 +609,7 @@
     if (EB.R.length) route(); else enhance();
     const back = new URLSearchParams(location.search).get('signin');
     if (back) {
-      history.replaceState(null, '', location.pathname + location.hash);
+      history.replaceState(history.state, '', location.pathname + location.hash);
       if (back === 'google' && S.me) { hit('nudge', 'signup'); toast(S.me.name ? `איזה כיף שהתחברת, ${first(S.me.name)}! המתכונים שאהבת מחכים לך באזור האישי.` : 'איזה כיף שהתחברת!'); if (!S.me.name) { S.step = 'name'; renderSheet(); sheet.showModal && sheet.showModal(); } }
       else if (back === 'failed' || back === 'slow' || back === 'google') { renderSheet(back === 'slow' ? 'יותר מדי ניסיונות. כדאי לנסות שוב בעוד כמה דקות.' : 'ההתחברות עם Google לא הצליחה. אפשר לנסות שוב, או להתחבר עם קוד במייל.'); sheet.showModal && sheet.showModal(); }
     }

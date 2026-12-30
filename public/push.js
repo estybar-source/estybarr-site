@@ -115,7 +115,7 @@
     let n = 0;
     const t = setInterval(() => {
       const b = document.getElementById('tipBtn');
-      if (b) { clearInterval(t); b.click(); history.replaceState(null, '', location.pathname + location.search.replace(/[?&]tip=1\b/, '').replace(/^&/, '?') + location.hash); }
+      if (b) { clearInterval(t); b.click(); history.replaceState(history.state, '', location.pathname + location.search.replace(/[?&]tip=1\b/, '').replace(/^&/, '?') + location.hash); }
       else if (++n > 60) clearInterval(t);
     }, 150);
   }
