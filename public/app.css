@@ -708,17 +708,20 @@ dialog.aid[open]{display:flex}
  .home .feat .new{margin-top:0;transform:translateX(42px) rotate(-3deg)}
 }
 
+/* מדבקת חדש: פתק מודבק בסלוטייפ עם ניצוץ, למתכון שעלה בשבוע האחרון */
+.nstk{position:absolute;bottom:14px;inset-inline-start:10px;z-index:2;display:flex;align-items:flex-start;gap:3px;pointer-events:none}
+.nstk b{position:relative;display:block;padding:6px 12px 5px;background:#FFF8F1;color:var(--c-brand-ink);font:800 13px/1 var(--f-body);letter-spacing:.01em;border-radius:2px 4px 3px 5px;transform:rotate(-7deg);box-shadow:0 2px 5px -2px rgba(63,34,40,.4)}
+.nstk b::before{content:"";position:absolute;top:-7px;left:50%;width:28px;height:12px;margin-left:-14px;background:rgba(232,200,172,.78);transform:rotate(5deg);border-radius:1px}
+.nstk svg{width:17px;height:17px;margin-top:-12px;flex:none;filter:drop-shadow(0 1px 1px rgba(63,34,40,.35))}
 /* חדש השבוע: קומפוזיציה מעט א־סימטרית */
 .home .nwk .rail{align-items:start;padding-bottom:26px}
-.home .nwk .rail>.cw:first-child{width:52vw;max-width:250px}
 .home .nwk .rail>.cw:nth-child(even){margin-top:22px}
 .home .nwk .cw:nth-child(1) .card{border-radius:28px 28px 28px 10px}
 .home .nwk .cw:nth-child(2) .card{border-radius:12px 26px 26px 26px}
 .home .nwk .cw:nth-child(3) .card{border-radius:26px 26px 10px 26px}
 .home .nwk .cw:nth-child(4) .card{border-radius:26px 12px 26px 26px}
 @media(min-width:768px){
- .home .nwk .rail.r4{grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));align-items:start;padding-bottom:30px}
- .home .nwk .rail.r4>.cw:first-child{width:auto;max-width:none}
+ .home .nwk .rail.r4{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;padding-bottom:30px}
  .home .nwk .rail.r4>.cw:nth-child(even){margin-top:36px}
 }
 
