@@ -223,6 +223,8 @@
       }
     }
   });
+  // שמירה מהסימנייה בכרטיס: אותן 3 נקודות, פעם אחת לכל מתכון (כמו בדף המתכון)
+  document.addEventListener('eb:fav', (e) => { const d = e.detail || {}; if (d.on && d.id) { award('fav|' + d.id, 3, d.el || null, false) && count('fav|') >= 5 && badge('f5'); } });
   document.addEventListener('eb:tip', () => award('tip', 2, $('#tipBtn')));
   document.addEventListener('eb:push', () => award('push', 10, $('#pushBtn'), false));
   document.addEventListener('submit', (e) => {
