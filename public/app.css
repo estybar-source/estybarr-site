@@ -773,11 +773,15 @@ dialog.aid[open]{display:flex}
 
 /* ---------- סבב ליטוש סופי במובייל ---------- */
 @media(max-width:767px){
- /* קטגוריות בדף הבית: כפתורים בגוון שמנת שקוף עם זכוכית עדינה */
+ /* קטגוריות בדף הבית: בלי מסגרת, עיגול זכוכית מאחורי כל אייקון */
  .cats{gap:8px;padding-top:6px;padding-bottom:6px}
- .cats .cat{width:76px;min-height:84px;padding:8px 4px 7px;border-radius:14px;background:rgba(255,250,246,.62);border:1px solid rgba(196,122,87,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .15s ease,background-color .15s ease}
- .cats .cart{width:40px;height:40px}
- .cats .cat:active{transform:scale(.95);background:rgba(251,237,226,.92)}
+ .cats .cat{position:relative;isolation:isolate;width:76px;min-height:0;padding:9px 2px 4px;gap:6px;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;transition:transform .15s ease}
+ .cats .cat::before{content:"";position:absolute;top:0;left:50%;width:58px;height:58px;margin-left:-29px;border-radius:50%;z-index:-1;background:rgba(232,204,184,.5);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.9),inset 0 -3px 6px rgba(173,116,87,.14),0 2px 6px rgba(48,36,34,.07);-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);transition:background-color .15s ease}
+ .cats .cart{width:40px;height:40px;margin-bottom:9px}
+ .cats .cat:active{transform:scale(.94)}
+ .cats .cat:active::before{background:rgba(222,188,164,.62)}
+ .cats .cat:focus-visible{outline:none}
+ .cats .cat:focus-visible::before{box-shadow:0 0 0 3px rgba(173,116,87,.45)}
  /* מסננים: מלבנים עם פינות מעוגלות בעדינות, כמו תיבת החיפוש */
  .chip,.chips .ct.cchip{border-radius:11px}
  .seg{border-radius:13px}
