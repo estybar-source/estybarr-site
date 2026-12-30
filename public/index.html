@@ -12,7 +12,7 @@
 <title>אסתי בר מתכונים</title>
 <meta name="claude:search" content="A Hebrew recipes website, phone first, built from a cook's own Instagram reels. Readers browse a photo grid of recipes, search, filter by category and by dairy, meat or pareve, and open a recipe page with tick-off ingredients and steps, a cooking mode that keeps the screen on, saving to favorites. Also a coupons tab and a personal area, in apricot and cocoa colors.">
 <link rel="preload" href="fonts/heebo-he.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=20">
+<link rel="stylesheet" href="app.css?v=21">
 <script>if(!/[?&]sig=0\b/.test(location.search)){var l=document.createElement("link");l.rel="stylesheet";l.href="sig.css?v=2";document.head.appendChild(l);}</script>
 <link rel="stylesheet" href="cook.css?v=2">
 </head>
@@ -378,9 +378,9 @@ addEventListener('hashchange',()=>{
  if(!vtOk()){go();
   if(dir==='up'&&rmOk()){const v=$('#view');v.classList.remove('sheetIn');void v.offsetWidth;v.classList.add('sheetIn');}
   return;}
- de.classList.remove('vt-up','vt-down');if(dir)de.classList.add('vt-'+dir);
+ de.classList.remove('vt-up','vt-down');de.classList.add('vtx');if(dir)de.classList.add('vt-'+dir);
  const vt=document.startViewTransition(go);
- vt.finished.finally(()=>de.classList.remove('vt-up','vt-down'));});
+ vt.finished.finally(()=>de.classList.remove('vt-up','vt-down','vtx'));});
 document.addEventListener('visibilitychange',async()=>{if(lock&&document.visibilityState==='visible'){try{lock=await navigator.wakeLock.request('screen');}catch(e){}}});
 fetch('recipes.json').then(r=>r.json()).then(d=>{R=d;route();}).catch(()=>{$('#view').innerHTML='<p class="pad">לא הצלחתי לטעון את המתכונים. כדאי לרענן את הדף.</p>';});
 window.EB={get R(){return R;},route,ls,toast,esc,$,$$,COUPONS,card,IC};
