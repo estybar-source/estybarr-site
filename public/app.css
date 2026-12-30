@@ -746,6 +746,8 @@ dialog.aid[open]{display:flex}
  .home .nwk .cw:nth-child(3) .th{border-radius:22px 22px 10px 22px}
  .home .nwk .cw:nth-child(4) .th{border-radius:22px 12px 22px 22px}
  .home .nwk>h2{background:none;padding-bottom:0}
+ .home .nwk{margin-bottom:var(--s-4)}
+ .home .nwk .rail{padding-bottom:6px}
 
  /* היררכיה וקריאות */
  h2{font-size:19px;font-weight:700}
