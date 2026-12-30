@@ -775,28 +775,24 @@ dialog.aid[open]{display:flex}
 @media(max-width:767px){
  /* קטגוריות בדף הבית: בלי מסגרת, עיגול זכוכית מאחורי כל אייקון */
  .cats{gap:8px;padding-top:6px;padding-bottom:6px}
- .cats .cat{position:relative;isolation:isolate;width:76px;min-height:0;padding:9px 2px 4px;gap:6px;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;transition:transform .15s ease}
- .cats .cat::before{content:"";position:absolute;top:0;left:50%;width:58px;height:58px;margin-left:-29px;border-radius:50%;z-index:-1;background:rgba(232,204,184,.5);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.9),inset 0 -3px 6px rgba(173,116,87,.14),0 2px 6px rgba(48,36,34,.07);-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);transition:background-color .15s ease}
- .cats .cart{width:40px;height:40px;margin-bottom:9px}
+ .cats .cat{position:relative;isolation:isolate;width:76px;min-height:0;padding:8px 2px 4px;gap:6px;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;transition:transform .15s ease}
+ .cats .cat::before{content:"";position:absolute;top:0;left:50%;width:52px;height:52px;margin-left:-26px;border-radius:50%;z-index:-1;background:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.92);box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(120,84,66,.12);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);transition:background-color .15s ease}
+ .cats .cart{width:36px;height:36px;margin-bottom:8px}
  .cats .cat:active{transform:scale(.94)}
- .cats .cat:active::before{background:rgba(222,188,164,.62)}
+ .cats .cat:active::before{background:rgba(255,255,255,.8)}
  .cats .cat:focus-visible{outline:none}
- .cats .cat:focus-visible::before{box-shadow:0 0 0 3px rgba(173,116,87,.45)}
+ .cats .cat:focus-visible::before{border-color:rgba(196,122,87,.6)}
  /* מסננים: מלבנים עם פינות מעוגלות בעדינות, כמו תיבת החיפוש */
  .chip,.chips .ct.cchip{border-radius:11px}
  .seg{border-radius:13px}
  .seg .chip{border-radius:10px}
 }
-/* שורת החיפוש: זכוכית חלבית מרחפת (בדף הבית ובעמוד המתכונים) */
-.srch{z-index:16;min-height:47px;border-radius:16px;border:1px solid rgba(255,255,255,.72);
- background:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.16) 46%,rgba(255,255,255,0) 60%,rgba(255,255,255,.22) 100%),rgba(244,226,213,.58);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.45),inset 1px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(255,255,255,.35),inset 0 0 14px rgba(255,255,255,.28),0 12px 32px -14px rgba(173,116,87,.42),0 2px 6px rgba(48,36,34,.06);
- -webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);transition:box-shadow .2s ease,background-color .2s ease,border-color .2s ease}
+/* שורת החיפוש: זכוכית חלבית נקייה, קו אור דק בשוליים בלבד */
+.srch{z-index:16;min-height:47px;border-radius:24px;border:1px solid rgba(255,255,255,.92);background:rgba(255,255,255,.52);box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(120,84,66,.12);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);transition:background-color .2s ease,border-color .2s ease}
 .srch input{padding:10px 0;color:var(--c-ink)}
 .srch input::placeholder{color:#6E5A5C}
 .srch>.ic{color:var(--c-brand-ink)}
-.srch:focus-within{border-color:rgba(255,255,255,.9);background-color:rgba(248,234,224,.72);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.5),inset 0 0 14px rgba(255,255,255,.35),0 0 0 3px rgba(196,122,87,.2),0 14px 34px -14px rgba(173,116,87,.5),0 2px 6px rgba(48,36,34,.06)}
-@media(max-width:767px){.srch{border-radius:16px}}
+.srch:focus-within{background:rgba(255,255,255,.72);border-color:rgba(196,122,87,.5);box-shadow:inset 0 1px 0 #fff}
 /* תפריט תחתון: חצי שקוף עם זכוכית מטושטשת עדינה */
 @media(max-width:767px){
  @supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
