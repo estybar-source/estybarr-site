@@ -83,7 +83,7 @@ const CP_IMG=[[/food\s*appeal|פוד\s*אפיל/i,'img/coupons/food-appeal.png']
 const cpImg=c=>c.img||((CP_IMG.find(([m])=>m.test(c.s||''))||[])[1]||'');
 const cpIm=c=>cpImg(c)?`<span class="cpim" aria-hidden="true"><img src="${esc(cpImg(c))}" alt="" loading="lazy"></span>`:(c.demo?`<span class="cpim ph" aria-hidden="true"><svg viewBox="0 0 64 64" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="44" height="36" rx="8"/><circle cx="24" cy="28" r="5"/><path d="M12 46l13-12 9 8 8-6 10 9"/></svg><small>תמונת המוצר</small></span>`:'');
 // מספר ההנחה הגדול נלקח מהטקסט של הקופון עצמו (20%, 1000 שקלים וכו׳)
-const cpLine=t=>{const e=esc(t||'');return e.replace(/(\d[\d,]*\s*(?:%|₪|ש["״]ח|שקלים|שקל)(?:\s*הנחה)?)/,'<em>$1</em>');};
+const cpLine=t=>{const e=esc((t||'').replace(/^[\u200e\u200f\s]+/,''));return e.replace(/(\d[\d,]*\s*(?:%|₪|ש["״]ח|שקלים|שקל)(?:\s*הנחה)?)/,'<em>$1</em>');};
 const cpHTML=(list)=>`<div class="cps">${list.map(c=>{const im=cpIm(c);return `<div class="cp${im?'':' noim'}">${im}<div class="cpb"><b class="vbr${/[A-Za-z]/.test(c.s||'')?' lat':''}">${esc(c.s)}</b>${c.demo?'<span class="k cat">דוגמה</span>':''}<p class="vtx">${cpLine(c.t)}</p><div class="code"><span>${esc(c.c)}</span><button class="mini cpy" type="button" data-c="${esc(c.c)}" data-ev="coupon_copy:${esc((c.c||'').replace(/[^A-Za-z0-9_-]/g,''))}">${IC.copy}העתקה</button></div></div></div>`;}).join('')}</div>`;
 
 const rc=r=>`<a class="rc" href="#r-${esc(r.id)}"><span class="th">${IMG(r,'',1)}${kb(r.kosher)}</span><b>${esc(r.title)}</b></a>`;
