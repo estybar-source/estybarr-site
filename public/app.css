@@ -799,13 +799,3 @@ dialog.aid[open]{display:flex}
   nav{background:rgba(251,244,239,.72);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
  }
 }
-
-/* חדש השבוע במובייל: הכרטיס שבמרכז גדל בגלילה (nwk.js). רוחב קבוע, רק קנה מידה, בלי קפיצות */
-@media(max-width:767px){
- .home .nwk .rail{scroll-snap-type:none;overscroll-behavior-x:contain;align-items:end;padding-bottom:10px}
- .home .nwk .rail .card:active{transform:none}
- .home .nwk .rail>.cw,.home .nwk .rail>.cw:first-child,.home .nwk .rail>.cw:nth-child(even){width:50vw;max-width:240px;margin-top:0;scroll-snap-align:center;transform-origin:50% 100%;will-change:transform}
- .home .nwk .rail>.cw:first-child{scroll-snap-align:start}
- .home .nwk .rail>.cw:last-child{scroll-snap-align:end}
- .home .nwk .rail:not([data-live])>.cw:not(:first-child){transform:scale(.8)}
-}
