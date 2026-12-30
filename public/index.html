@@ -199,7 +199,7 @@ recipe(r){const tk=ls.get('eb_tick_'+r.id,{i:[],s:[]});const n=r.groups.reduce((
  <p class="byl"><span class="av" aria-hidden="true">א</span><span>מתכון של <b>אסתי בר</b></span></p>
  ${r.intro?`<p class="intro">${esc(r.intro)}</p>`:''}${r.sponsor?`<p class="spons">${esc(r.sponsor)}</p>`:''}
  ${facts?`<ul class="rp-facts">${facts}</ul>`:''}
- <div class="acts"><button class="act" type="button" id="like" aria-pressed="${likes().includes(r.id)}" aria-label="לייק">${IC.heart}<span class="al" aria-hidden="true">לייק</span></button><a class="act" href="#r-${esc(r.id)}" id="toC" aria-label="תגובות">${IC.chat}<span class="al" aria-hidden="true">תגובות</span></a><span class="sp"></span><button class="act" type="button" id="save" aria-pressed="${favs().includes(r.id)}" aria-label="שמירה למועדפים">${IC.bookmark}<span class="al" aria-hidden="true">שמירה</span></button><button class="act" type="button" id="share" aria-label="העתקת קישור למתכון">${IC.share}<span class="al" aria-hidden="true">שיתוף</span></button><a class="act" href="print.html?r=${encodeURIComponent(r.id)}" data-ev="print:${esc(r.id)}" aria-label="שמירת המתכון כתמונה או PDF">${IC.print}<span class="al" aria-hidden="true">הדפסה</span></a></div>
+ <div class="acts"><button class="act" type="button" id="like" aria-pressed="${likes().includes(r.id)}" aria-label="לייק">${IC.heart}<span class="al" aria-hidden="true">לייק</span></button><a class="act" href="#r-${esc(r.id)}" id="toC" aria-label="תגובות">${IC.chat}<span class="al" aria-hidden="true">תגובות</span></a><span class="sp"></span><button class="act" type="button" id="save" aria-pressed="${favs().includes(r.id)}" aria-label="שמירה למועדפים">${IC.bookmark}<span class="al" aria-hidden="true">שמירה</span></button><button class="act" type="button" id="share" aria-label="שיתוף המתכון">${IC.share}<span class="al" aria-hidden="true">שיתוף</span></button><a class="act" href="print.html?r=${encodeURIComponent(r.id)}" data-ev="print:${esc(r.id)}" aria-label="שמירת המתכון כתמונה או PDF">${IC.print}<span class="al" aria-hidden="true">הדפסה</span></a></div>
  ${long&&n?`<button type="button" class="jump" data-jump>${IC.back}ישר למתכון</button>`:''}</div>
  ${r.embed&&/^https:\/\/iframe\.mediadelivery\.net\/embed\//.test(r.embed)?`<div class="vid"><video controls playsinline webkit-playsinline preload="metadata" fetchpriority="high" data-v="${esc(r.embed)}" aria-label="הסרטון של ${esc(r.title)}"${r.img?` poster="${esc(r.img)}"`:''}></video></div>`:`<div class="media">${IMG(r,esc(r.title),0)}</div>`}</div>
  <main class="pad">
@@ -242,7 +242,10 @@ const wire=r=>{
  vInit();
  $('#save').addEventListener('click',e=>{const on=tog('eb_fav',r.id);e.currentTarget.setAttribute('aria-pressed',String(on));toast(on?'נשמר למועדפים':'הוסר מהמועדפים');});
  $('#toC').addEventListener('click',e=>{e.preventDefault();$('#comments').scrollIntoView({behavior:'smooth'});});
- $('#share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.origin+'/r/'+encodeURIComponent(r.id));toast('הקישור למתכון הועתק');}catch(e){toast('לא הצלחתי להעתיק את הקישור כאן');}});
+ $('#share').addEventListener('click',async()=>{const u=location.origin+'/r/'+encodeURIComponent(r.id);
+  // בטלפון: חלון השיתוף של הטלפון (וואטסאפ, מייל ועוד). במחשב בלי שיתוף: מעתיקים את הקישור.
+  if(navigator.share){try{await navigator.share({title:r.title+' · אסתי בר מתכונים',text:'מתכון של אסתי בר: '+r.title,url:u});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(u);toast('הקישור למתכון הועתק');}catch(e){toast('לא הצלחתי להעתיק את הקישור כאן');}});
  const sw=$('#cook');sw.addEventListener('click',async()=>{
   if(sw.getAttribute('aria-checked')!=='true'){try{lock=await navigator.wakeLock.request('screen');sw.setAttribute('aria-checked','true');toast('המסך יישאר דולק');}catch(e){toast('בדפדפן הזה אי אפשר להשאיר את המסך דולק');}}
   else{try{await lock?.release();}catch(e){}lock=null;sw.setAttribute('aria-checked','false');}});
