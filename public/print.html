@@ -28,8 +28,8 @@ body{margin:0;font-family:EBHeebo,Heebo,Arial,sans-serif;color:var(--ink);-webki
 .wrap{padding:12px 8px 40px}
 
 /* הדף: 540x960, בשפה של האתר: רקע קרם, פסים חומים עם קצה גלי, אייקונים בקו דק, בלי מסגרות */
-.sheet{position:relative;width:540px;min-height:960px;margin:0 auto;background:#FBF4EF;box-shadow:0 10px 40px rgba(63,34,40,.18);display:grid;grid-template-columns:1fr 92px;grid-template-rows:1fr auto;overflow:hidden}
-.main{grid-column:1;grid-row:1;padding:20px 26px 18px 18px;font-size:calc(13.5px * var(--k,1));line-height:1.5;min-width:0}
+.sheet{position:relative;width:540px;min-height:960px;margin:0 auto;background:#FBF4EF;box-shadow:0 10px 40px rgba(63,34,40,.18);display:grid;grid-template-columns:1fr 86px;grid-template-rows:1fr auto;overflow:hidden}
+.main{grid-column:1;grid-row:1;padding:18px 24px 16px 16px;font-size:calc(14.5px * var(--k,1));line-height:1.5;min-width:0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-bottom:1.1em}
 .top img{width:9.4em;height:auto;display:block}
 .top .tg{display:flex;gap:.35em;flex-wrap:nowrap;align-items:center}
@@ -37,14 +37,14 @@ body{margin:0;font-family:EBHeebo,Heebo,Arial,sans-serif;color:var(--ink);-webki
 .k svg{width:1.25em;height:1.25em;color:#9E5A3A}
 .k-חלבי{background:#E3EBF3;color:#3E6287}.k-בשרי{background:#F4DEDA;color:#9A3C33}.k-פרווה{background:#E2EBDC;color:#476F3C}
 
-.hero{display:grid;grid-template-columns:9.4em 1fr;gap:1.1em;align-items:center;margin-bottom:1.3em}
+.hero{display:grid;grid-template-columns:11em 1fr;gap:1em;align-items:center;margin-bottom:1em}
 .hero.noimg{grid-template-columns:1fr}
-.cover{position:relative;width:9.4em;height:11em;border-radius:2.2em 2.2em .8em 2.6em / 2em 2.2em .8em 2.4em;overflow:hidden;background:#F4E6DC}
-.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover{position:relative;width:11em;height:12.6em;border-radius:2.2em 2.2em .8em 2.6em / 2em 2.2em .8em 2.4em;overflow:hidden;background:#F4E6DC}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:50% 28%;display:block}
 .cover .wv{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:.9em;display:block}
 h1{font-size:1.75em;line-height:1.14;margin:0 0 .2em;font-weight:800;color:var(--deep);letter-spacing:-.01em}
 .sq{display:block;width:5.4em;height:.7em;margin:0 0 .55em}
-.intro{margin:0 0 .5em;font-size:.86em;color:#6E5A5C;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.intro{margin:0 0 .5em;font-size:.86em;color:#6E5A5C;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .spons{font-size:.72em;color:#7A6460;margin:0 0 .4em}
 .facts{display:flex;flex-wrap:wrap;gap:.35em}
 .facts div{background:#F4E6DC;border-radius:999px;padding:.2em .8em;font-size:.76em;color:var(--deep)}
@@ -54,17 +54,17 @@ h2{display:flex;align-items:center;gap:.45em;font-size:1.15em;color:var(--deep);
 h2 svg{width:1.35em;height:1.35em;color:#C47A57;flex:none}
 h3{font-size:.84em;color:#9E5A3A;margin:.55em 0 .15em;font-weight:800}
 
-.ingw{margin-bottom:1.2em}
+.ingw{margin-bottom:.9em}
 .ingw.two .cols{display:grid;grid-template-columns:1fr 1fr;gap:1.4em;align-items:start}
 .col>h3:first-child{margin-top:.35em}
 .ing{list-style:none;margin:0;padding:0}
-.ing li{display:flex;gap:.55em;align-items:flex-start;padding:.32em 0;font-size:.86em;border-bottom:1px solid #EDDBD0}
+.ing li{display:flex;gap:.55em;align-items:flex-start;padding:.2em 0;font-size:.92em;line-height:1.4;border-bottom:1px solid #EDDBD0}
 .ing li::before{content:"";flex:none;width:.95em;height:.95em;border:1.3px solid #DDBFAE;border-radius:.28em;margin-top:.2em;background:#FFFAF6}
 
 .steps{list-style:none;margin:0 0 .9em;padding:0}
-.steps li{display:flex;gap:.7em;align-items:flex-start;padding:.38em 0;border-bottom:1px solid #EDDBD0}
+.steps li{display:flex;gap:.7em;align-items:flex-start;padding:.28em 0;line-height:1.42;border-bottom:1px solid #EDDBD0}
 .steps .n{flex:none;min-width:1.1em;color:#C47A57;font-weight:800;font-size:1.05em;line-height:1.35;text-align:center}
-.steps p{margin:0;font-size:.88em}
+.steps p{margin:0;font-size:.94em}
 .steps li.sh{border:0;padding:.55em 0 0}
 .steps li.sh h3{margin:0}
 
@@ -87,7 +87,9 @@ h3{font-size:.84em;color:#9E5A3A;margin:.55em 0 .15em;font-weight:800}
 .soc svg{width:19px;height:19px;fill:none;stroke:#F2C9AE;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .soc b{font-weight:700;font-size:11.5px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .soc small{font-size:9.5px;opacity:.7;display:block;margin-top:-3px}
-.side .art{margin-top:auto;width:58px;height:58px;color:#F2C9AE;opacity:.9}
+.side .qr{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:5px;color:inherit;text-decoration:none}
+.side .qr svg{width:70px;height:70px;background:#FBF4EF;border-radius:10px;padding:5px;display:block}
+.side .qr small{font-size:9.5px;opacity:.8;line-height:1.25}
 .side .art .f1{fill:rgba(242,201,174,.25)}.side .art .f2{fill:none}.side .art .f3{fill:#F2C9AE}
 
 /* פס תחתון חום עם קצה גלי: הסטטוסים בשורה אחת */
@@ -116,6 +118,7 @@ h3{font-size:.84em;color:#9E5A3A;margin:.55em 0 .15em;font-weight:800}
  <button type="button" id="pr" class="alt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v6.5H7z"/></svg><span>הדפסה או PDF</span></button></div>
 <p class="how" id="how">"שמירה כתמונה" שומרת את המתכון בגודל סטורי. "הדפסה או PDF": במחשב ובאנדרואיד בוחרים "שמירה כ־PDF", ובאייפון לוחצים על כפתור השיתוף ובוחרים "שמירה בקבצים".</p>
 <div class="wrap"><article class="sheet" id="sheet"><p class="msg">טוען את המתכון…</p></article></div>
+<script src="print-assets/qrcode.js"></script>
 <script>
 // הפרטים של אסתי. משנים כאן אם משהו מתעדכן.
 const ESTY={
@@ -164,11 +167,16 @@ const DOOD={
  bowl:'<svg viewBox="0 0 80 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 33.2c20.4-.9 40.8-.9 61.1.1-.9 13.8-13.5 23.6-30.6 23.7-17.3.1-29.6-9.9-30.5-23.8z"/><path d="M47.5 32.6 61.8 9.4c.9-1.5 2.9-1.6 3.7-.3.6 1 .3 2-.4 3L52.3 32.8"/><path d="M27 24.5c-2.3-3.1 2.4-5.4.4-9.1M36.3 23.6c-2.2-3.2 2.5-5.4.6-9.4"/></svg>',
  whisk:'<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M31.5 60.5c.3-5 .4-9.6.6-14.2"/><path d="M29.4 46.6c2.1.5 3.6.4 5.3-.1"/><path d="M32 46.3c-9.8-6-13.6-17.4-10.9-28.1 2-7.9 6.8-13.6 10.6-13.7 4-.1 8.9 6 10.6 13.9 2.3 10.8-1.6 21.8-10.3 27.9"/><path d="M32 46.2c-4.6-7.2-5.8-17.8-3.9-27.4 1-5.1 2.6-10.5 3.7-14.2"/><path d="M32.1 46.2c4.3-7.4 5.2-17.9 3.3-27.6-1-5-2.4-10.3-3.5-14"/></svg>',
  spoon:'<svg viewBox="0 0 40 96" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 4.6c6.8.2 11.5 7.7 11.2 16.3-.3 8.2-5.2 13.6-10.9 13.7-6.1.1-11-5.6-11.1-14C9.5 12 13.8 4.4 20.4 4.6z"/><path d="M18.4 34.3c-.6 18.3-.5 36.2.3 54.4.1 2 2.6 2.4 3.1.4.8-18.4 1-36.6.6-54.8"/></svg>'};
+// QR קטן שמוביל ישר למתכון באתר
+const recUrl=r=>'https://'+ESTY.site+'/r/'+encodeURIComponent(r.id);
+const qrSvg=r=>{if(typeof qrcode!=='function')return '';const q=qrcode(0,'M');q.addData(recUrl(r));q.make();const n=q.getModuleCount();let d='';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
+  return `<a class="qr" href="${esc(recUrl(r))}"><svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-label="קוד QR למתכון באתר"><path d="${d}" fill="#3F2228"/></svg><small>סרקו<br>למתכון באתר</small></a>`;};
 const side=r=>`<aside class="side">${HEART}<div class="lbl">מחכה לכם<br>גם כאן</div>
  <a class="soc" href="https://www.instagram.com/${esc(ESTY.instagram)}/"><span class="ic">${SV.ig}</span><b>@${esc(ESTY.instagram)}</b><small>אינסטגרם</small></a>
  <a class="soc" href="https://www.youtube.com/@${esc(ESTY.youtube)}"><span class="ic">${SV.yt}</span><b>@${esc(ESTY.youtube)}</b><small>יוטיוב</small></a>
  <a class="soc" href="https://www.tiktok.com/@${esc(ESTY.tiktok)}"><span class="ic">${SV.tt}</span><b>@${esc(ESTY.tiktok)}</b><small>טיקטוק</small></a>
- ${catArt(r.cat||'')}<span class="vedge"></span></aside>`;
+ ${qrSvg(r)}<span class="vedge"></span></aside>`;
 const bot=()=>`<footer class="bot"><span class="hedge"></span><a class="wa" href="https://wa.me/972${esc(ESTY.phone.replace(/\D/g,'').replace(/^0/,''))}">${SV.wa}<span>להצטרפות לסטטוסים של אסתי בר</span><b>${esc(ESTY.phone)}</b></a><span class="site">${esc(ESTY.site)}</span></footer>`;
 const outA=r=>Array.isArray(r.outro)?r.outro:(r.outro?[r.outro]:[]);
 let R0=null;
@@ -206,7 +214,7 @@ function render(r){
 // מקטינים את הכתב עד שהכול נכנס לעמוד אחד בגודל סטורי. מתכון ארוך מאוד יוצא קצת יותר ארוך.
 function fitSheet(sh){
   let k=1;sh.style.setProperty('--k',k);
-  while(sh.scrollHeight>H&&k>0.76){k=+(k-0.02).toFixed(2);sh.style.setProperty('--k',k);}
+  while(sh.scrollHeight>H&&k>0.8){k=+(k-0.02).toFixed(2);sh.style.setProperty('--k',k);}
   // מתכון קצר: מגדילים מעט את הכתב כדי למלא את העמוד
   const used=()=>{const e=sh.querySelector('.end');return e.offsetTop+e.offsetHeight+14+sh.querySelector('.bot').offsetHeight;};
   while(k>=1&&k<1.3&&used()<H-12){k=+(k+0.02).toFixed(2);sh.style.setProperty('--k',k);if(used()>H){k=+(k-0.02).toFixed(2);sh.style.setProperty('--k',k);break;}}
@@ -241,7 +249,7 @@ document.getElementById('pr').addEventListener('click',()=>window.print());
 // שמירה כתמונה PNG ברוחב 1080 (סטורי)
 const loadLib=()=>window.modernScreenshot?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='print-assets/modern-screenshot.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});
 let PRE=null;
-const makeBlob=async()=>{const sh=document.getElementById('sheet');await loadLib();const z=sh.style.zoom;sh.style.zoom='1';try{return await modernScreenshot.domToBlob(sh,{scale:1080/W,type:'image/png',backgroundColor:'#ffffff'});}finally{sh.style.zoom=z;}};
+const makeBlob=async()=>{const sh=document.getElementById('sheet');await loadLib();const z=sh.style.zoom;sh.style.zoom='1';try{return await modernScreenshot.domToBlob(sh,{scale:2160/W,type:'image/png',backgroundColor:'#ffffff'});}finally{sh.style.zoom=z;}};
 window.storyBlob=()=>PRE||(PRE=makeBlob());
 document.getElementById('img').addEventListener('click',async e=>{
   const b=e.currentTarget, lb=b.querySelector('span'), sh=document.getElementById('sheet');
