@@ -800,12 +800,11 @@ dialog.aid[open]{display:flex}
  }
 }
 
-/* חדש השבוע במובייל: הכרטיס שבמרכז גדל בגלילה (nwk.js) */
+/* חדש השבוע במובייל: הכרטיס שבמרכז גדל בגלילה (nwk.js). רוחב קבוע, רק קנה מידה, בלי קפיצות */
 @media(max-width:767px){
- .home .nwk .rail{scroll-snap-type:x proximity}
- .home .nwk .rail>.cw,.home .nwk .rail>.cw:first-child{width:40vw;max-width:210px;scroll-snap-align:center;transition:width .35s cubic-bezier(.2,.8,.2,1),margin-top .35s cubic-bezier(.2,.8,.2,1)}
- .home .nwk .rail:not([data-live])>.cw:first-child,.home .nwk .rail>.cw.big{width:52vw;max-width:250px;margin-top:0}
+ .home .nwk .rail{scroll-snap-type:x proximity;align-items:end;padding-bottom:10px}
+ .home .nwk .rail>.cw,.home .nwk .rail>.cw:first-child,.home .nwk .rail>.cw:nth-child(even){width:50vw;max-width:240px;margin-top:0;scroll-snap-align:center;transform-origin:50% 100%;will-change:transform}
  .home .nwk .rail>.cw:first-child{scroll-snap-align:start}
  .home .nwk .rail>.cw:last-child{scroll-snap-align:end}
+ .home .nwk .rail:not([data-live])>.cw:not(:first-child){transform:scale(.8)}
 }
-@media(max-width:767px) and (prefers-reduced-motion:reduce){.home .nwk .rail>.cw{transition:none}}

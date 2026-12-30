@@ -1,30 +1,23 @@
-/* חדש השבוע במובייל: הכרטיס שבמרכז המסך גדל בגלילה */
+/* חדש השבוע במובייל: הכרטיס שבמרכז גדל בגלילה.
+   הרוחב של כל כרטיס קבוע, ורק קנה המידה משתנה, כדי שהרצועה לא תזוז ולא תקפוץ. */
 (function(){
-  var mq=window.matchMedia('(max-width:767px)');
-  var raf=0;
-  function pick(rail){
-    var cards=rail.children; if(!cards.length) return;
-    var max=rail.scrollWidth-rail.clientWidth, pos=Math.abs(rail.scrollLeft), best=null;
-    if(pos<=6) best=cards[0];
-    else if(pos>=max-6) best=cards[cards.length-1];
-    else{
-      var r=rail.getBoundingClientRect(), mid=r.left+r.width/2, cur=rail.querySelector('.cw.big'), bd=1e9, cd=1e9;
-      for(var i=0;i<cards.length;i++){
-        var b=cards[i].getBoundingClientRect(), d=Math.abs(b.left+b.width/2-mid);
-        if(d<bd){bd=d;best=cards[i];}
-        if(cards[i]===cur) cd=d;
-      }
-      if(cur&&best!==cur&&cd-bd<14) best=cur;
-    }
-    if(best&&!best.classList.contains('big')){
-      for(var j=0;j<cards.length;j++) cards[j].classList.toggle('big',cards[j]===best);
+  var mq=window.matchMedia('(max-width:767px)'), MIN=0.8, raf=0, target=null;
+  function paint(rail){
+    var cards=rail.children, n=cards.length; if(n<2) return;
+    var r=rail.getBoundingClientRect(), sl=rail.scrollLeft, max=rail.scrollWidth-rail.clientWidth;
+    var p=max>0?Math.min(1,Math.abs(sl)/max):0, xs=[], w=cards[0].offsetWidth;
+    for(var i=0;i<n;i++){var b=cards[i].getBoundingClientRect();xs.push(b.left+b.width/2-r.left+sl);}
+    var step=Math.abs(xs[1]-xs[0])||w, focus=xs[0]+p*(xs[n-1]-xs[0]);
+    for(var j=0;j<n;j++){
+      var t=Math.min(1,Math.abs(xs[j]-focus)/step), s=1-(1-MIN)*t;
+      cards[j].style.transform='scale('+s.toFixed(3)+')';
     }
     rail.setAttribute('data-live','');
   }
+  function tick(){raf=0;if(target)paint(target);}
   document.addEventListener('scroll',function(e){
     var t=e.target;
     if(!mq.matches||!t||!t.classList||!t.classList.contains('rail')||!t.closest('.home .nwk')) return;
-    if(raf) return;
-    raf=requestAnimationFrame(function(){raf=0;pick(t);});
+    target=t; if(!raf) raf=requestAnimationFrame(tick);
   },true);
 })();
