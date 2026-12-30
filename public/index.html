@@ -13,6 +13,7 @@
 <meta name="claude:search" content="A Hebrew recipes website, phone first, built from a cook's own Instagram reels. Readers browse a photo grid of recipes, search, filter by category and by dairy, meat or pareve, and open a recipe page with tick-off ingredients and steps, a cooking mode that keeps the screen on, saving to favorites. Also a coupons tab and a personal area, in apricot and cocoa colors.">
 <link rel="preload" href="fonts/heebo-he.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css?v=6">
+<script>if(!/[?&]sig=0\b/.test(location.search)){var l=document.createElement("link");l.rel="stylesheet";l.href="sig.css?v=1";document.head.appendChild(l);}</script>
 <link rel="stylesheet" href="cook.css?v=2">
 </head>
 <body>
@@ -139,7 +140,7 @@ const catIc=c=>{const k=/סלט/.test(c)?'bowl':/עיקרי|בשר|עוף|דג/.
 const srchHTML=(fid,iid,val)=>`<form class="srch" id="${fid}" role="search">${IC.search}<input id="${iid}" type="search" placeholder="חיפוש מתכון או מצרך" aria-label="חיפוש מתכון" value="${esc(val)}" autocomplete="off" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${iid}L"><button type="button" class="sclr" aria-label="ניקוי החיפוש"${val?'':' hidden'}>${IC.x}</button><ul class="sugl" id="${iid}L" role="listbox" aria-label="הצעות" hidden></ul></form>`;
 const colIds=c=>(c&&c.ids||[]).filter(id=>R.some(r=>r.id===id));
 const colsH=()=>{const L=COLS.filter(c=>colIds(c).length>=3);if(!L.length)return '';
- return `<section class="sec"><h2>אוספי מתכונים</h2><div class="cols">${L.map(c=>{const ids=colIds(c);const r=R.find(x=>x.id===(c.cover&&ids.includes(c.cover)?c.cover:ids[0]));return `<button type="button" class="col" data-col="${esc(c.id)}" data-ev="col:${esc(c.id)}">${r&&r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" decoding="async">`:''}<b>${esc(c.name)}</b></button>`;}).join('')}</div></section>`;};
+ return `<section class="sec colsec"><h2>אוספי מתכונים</h2><div class="cols">${L.map(c=>{const ids=colIds(c);const r=R.find(x=>x.id===(c.cover&&ids.includes(c.cover)?c.cover:ids[0]));return `<button type="button" class="col" data-col="${esc(c.id)}" data-ev="col:${esc(c.id)}">${r&&r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" decoding="async">`:''}<b>${esc(c.name)}</b></button>`;}).join('')}</div></section>`;};
 const emptyH=()=>`<div class="empty"><p>לא מצאתי מתכון כזה. אפשר לנסות מילה אחרת.</p><button type="button" class="btn sec" data-reset>איפוס הסינונים</button></div>`;
 const related=r=>{const sc=x=>(x.cat===r.cat?2:0)+(x.kosher===r.kosher?1:0)+(x.tags.some(t=>r.tags.includes(t))?1:0);
  return R.filter(x=>x.id!==r.id&&x.img).map(x=>[sc(x),x]).filter(a=>a[0]>=2).sort((a,b)=>b[0]-a[0]||b[1].date.localeCompare(a[1].date)).slice(0,4).map(a=>a[1]);};
@@ -169,7 +170,7 @@ recipes(){if(!R.length)return `<div class="pad" aria-busy="true"><h1>כל המת
  ${C?`<div class="colhd"><span>אוסף: <b>${esc(C.name)}</b></span><button type="button" class="lk" data-col="">הצגת כל המתכונים</button></div>`:''}
  <div class="rhead"><p id="rn" aria-live="polite">${l.length} מתכונים</p><button type="button" class="lk" data-reset${act?'':' hidden'}>איפוס הסינונים</button></div>
  <div class="grid" id="rg">${l.map(card).join('')||emptyH()}</div></div>`;},
-coupons(){const real=COUPONS.filter(c=>!c.demo);return `<div class="pad"><h1>הקופונים שלי</h1><p class="lead">קוד הנחה, העתקה בלחיצה, ולאתר החנות.</p>${real.length?cpHTML(real):'<div aria-hidden="true"><i class="sk skcpb"></i><i class="sk skcpb"></i></div>'}</div>`;},
+coupons(){const real=COUPONS.filter(c=>!c.demo);return `<div class="pad cpage"><h1>הקופונים שלי</h1><p class="lead">קוד הנחה, העתקה בלחיצה, ולאתר החנות.</p>${real.length?cpHTML(real):'<div aria-hidden="true"><i class="sk skcpb"></i><i class="sk skcpb"></i></div>'}</div>`;},
 me(){const fv=R.filter(r=>favs().includes(r.id));const sn=ls.get('eb_seen',[]).slice().reverse().map(id=>R.find(r=>r.id===id)).filter(Boolean).slice(0,8);
  return `<div class="pad me"><div class="hello"><span class="av">${IC.me.replace('class="ic"','class="ic" style="width:26px;height:26px"')}</span><div><h1>האזור שלי</h1><p>ספר המתכונים האישי שלך</p></div></div>
  <div class="stats"><div><b>${fv.length}</b><span>מועדפים</span></div><div><b>${likes().length}</b><span>לייקים</span></div><div><b>0</b><span>תגובות</span></div></div>

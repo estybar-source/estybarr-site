@@ -1,0 +1,59 @@
+/* =========================================================
+   חתימה אישית של אסתי בר: נגיעות מקוריות על העיצוב הקיים.
+   כל בלוק כאן עומד בפני עצמו, כדי שאפשר יהיה להשאיר או להוריד כל נגיעה.
+   בתצוגה: ?sig=0 מציג את האתר בלי הקובץ הזה (לפני), בלי הפרמטר רואים אחרי.
+   ========================================================= */
+
+/* 1. כרטיס המשחק היומי: צורת "בצק" עם קצוות גליים, בלי מסגרת וצל, ומטרפה מצוירת שחורגת מהכרטיס */
+#playCard{position:relative}
+#playCard::before{content:"";position:absolute;z-index:3;pointer-events:none;top:-20px;inset-inline-end:14px;width:44px;height:44px;background:url(img/doodles/whisk.svg) center/contain no-repeat;transform:rotate(-24deg);transform-origin:50% 80%}
+#playCard .pc{border:0;box-shadow:none;border-radius:0;background:#FAE9DC;padding-top:calc(var(--s-3) + 10px);padding-bottom:calc(var(--s-4) + 8px);
+ -webkit-mask:url(img/doodles/wave.svg) 0 0/72px 12px repeat-x,linear-gradient(#000 0 0) 0 11px/100% calc(100% - 22px) no-repeat,url(img/doodles/wave-b.svg) 0 100%/72px 12px repeat-x;
+ mask:url(img/doodles/wave.svg) 0 0/72px 12px repeat-x,linear-gradient(#000 0 0) 0 11px/100% calc(100% - 22px) no-repeat,url(img/doodles/wave-b.svg) 0 100%/72px 12px repeat-x}
+#playCard .pc .pgo,#playCard .pc button.pgame{box-shadow:none}
+
+/* 2. קו מצויר ביד מתחת לכותרות נבחרות בדף הבית, בהשראת הקו של הלוגו */
+.home .nwk>h2,.home .colsec>h2{justify-content:flex-start;padding-bottom:12px;background:url(img/doodles/squiggle.svg) right 2px bottom 0/88px 11px no-repeat}
+
+/* 3. אוספי המתכונים: רצועה רכה עם קצוות גליים, ואריחים במדרגות (קומפוזיציה א־סימטרית) */
+.home .colsec{position:relative;margin-inline:calc(-1*var(--gutter));padding:calc(var(--s-5) + 8px) var(--gutter) calc(var(--s-5) + 16px);background:#F8EBE1;
+ -webkit-mask:url(img/doodles/wave.svg) 0 0/96px 14px repeat-x,linear-gradient(#000 0 0) 0 13px/100% calc(100% - 26px) no-repeat,url(img/doodles/wave-b.svg) 0 100%/96px 14px repeat-x;
+ mask:url(img/doodles/wave.svg) 0 0/96px 14px repeat-x,linear-gradient(#000 0 0) 0 13px/100% calc(100% - 26px) no-repeat,url(img/doodles/wave-b.svg) 0 100%/96px 14px repeat-x}
+.home .colsec::after{content:"";position:absolute;pointer-events:none;top:18px;inset-inline-end:calc(var(--gutter) + 4px);width:26px;height:62px;background:url(img/doodles/spoon.svg) center/contain no-repeat;transform:rotate(28deg);opacity:.9}
+.home .colsec .cols{padding-bottom:22px}
+.home .colsec .col:nth-child(even){transform:translateY(14px)}
+.home .colsec .col:nth-child(even):active{transform:translateY(14px) scale(.97)}
+.home .colsec .col{border-radius:22px 22px 22px 8px}
+.home .colsec .col:nth-child(even){border-radius:22px 8px 22px 22px}
+
+/* 4. קופונים: ההטבה מודגשת בסימון מרקר מצויר */
+.vtx em{width:-webkit-fit-content;width:fit-content;padding:0 6px;margin-inline:-6px;background:url(img/doodles/mark.svg) center 72%/100% 58% no-repeat}
+
+/* 5. עמוד הקופונים: מערוך מצויר שמציץ מעל הכרטיס הראשון */
+.cpage{position:relative}
+.cpage>h1{position:relative}
+.cpage>h1::after{content:"";position:absolute;pointer-events:none;inset-inline-end:2px;top:50%;width:74px;height:31px;margin-top:-14px;background:url(img/doodles/pin.svg) center/contain no-repeat;transform:rotate(-8deg)}
+
+/* 6. מצבים ריקים עם איורי מטבח מאותה משפחה */
+.me .empty .eic{background:url(img/doodles/bowl.svg) center 58%/70% no-repeat,var(--c-brand-tint)}
+.me .empty .eic .ic{display:none}
+#rg .empty::before{content:"";width:64px;height:64px;background:url(img/doodles/whisk.svg) center/contain no-repeat;transform:rotate(-14deg)}
+
+/* 7. מיקרו־אנימציות ממוקדות: שמירה, נקודות, והתקדמות במשחק */
+.fvb::after,.ptsb::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2px solid var(--c-brand);opacity:0;pointer-events:none}
+.ptsb{position:relative}
+.fvb.pop::after,.ptsb.pop::after{animation:sigring .55s ease-out}
+@keyframes sigring{from{opacity:.7;transform:scale(.7)}to{opacity:0;transform:scale(1.45)}}
+.fvb[aria-pressed="true"] .ic{transition:fill .2s ease}
+#playCard .ppath::after{animation:sigfill .9s cubic-bezier(.2,.8,.2,1) .2s both}
+@keyframes sigfill{from{width:0}}
+#playCard .ppath i.cur{animation:sigcur 1.4s ease-out 1s 2}
+@keyframes sigcur{0%{box-shadow:0 0 0 3px rgba(196,122,87,.2)}50%{box-shadow:0 0 0 8px rgba(196,122,87,0)}100%{box-shadow:0 0 0 3px rgba(196,122,87,.2)}}
+#playCard::before{animation:sigwhisk 2.6s ease-in-out .6s 1}
+@keyframes sigwhisk{0%,100%{transform:rotate(-24deg)}30%{transform:rotate(-12deg)}60%{transform:rotate(-30deg)}}
+
+/* במחשב: המשחק לצד הטיפ, במדרגה קלה */
+@media(min-width:1024px){
+ .home .colsec .col{width:170px}
+ #playCard::before{width:52px;height:52px;top:-24px}
+}
