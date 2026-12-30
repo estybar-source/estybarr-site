@@ -29,7 +29,7 @@ body{margin:0;font-family:EBHeebo,Heebo,Arial,sans-serif;color:var(--ink);-webki
 
 /* הדף: 540x960, בשפה של האתר: רקע קרם, פסים חומים עם קצה גלי, אייקונים בקו דק, בלי מסגרות */
 .sheet{position:relative;width:540px;min-height:960px;margin:0 auto;background:#FBF4EF;box-shadow:0 10px 40px rgba(63,34,40,.18);display:grid;grid-template-columns:1fr 86px;grid-template-rows:1fr auto;overflow:hidden}
-.main{grid-column:1;grid-row:1;padding:18px 24px 16px 16px;font-size:calc(14.5px * var(--k,1));line-height:1.5;min-width:0}
+.main{text-align:right;grid-column:1;grid-row:1;padding:18px 24px 16px 16px;font-size:calc(14.5px * var(--k,1));line-height:1.5;min-width:0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-bottom:1.1em}
 .top img{width:9.4em;height:auto;display:block}
 .top .tg{display:flex;gap:.35em;flex-wrap:nowrap;align-items:center}
@@ -88,7 +88,7 @@ h3{font-size:.84em;color:#9E5A3A;margin:.55em 0 .15em;font-weight:800}
 .soc b{font-weight:700;font-size:11.5px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .soc small{font-size:9.5px;opacity:.7;display:block;margin-top:-3px}
 .side .qr{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:5px;color:inherit;text-decoration:none}
-.side .qr svg{width:70px;height:70px;background:#FBF4EF;border-radius:10px;padding:5px;display:block}
+.side .qr svg{width:76px;height:76px;background:#FBF4EF;border-radius:10px;padding:6px;display:block}
 .side .qr small{font-size:9.5px;opacity:.8;line-height:1.25}
 .side .art .f1{fill:rgba(242,201,174,.25)}.side .art .f2{fill:none}.side .art .f3{fill:#F2C9AE}
 
@@ -169,10 +169,10 @@ const DOOD={
  spoon:'<svg viewBox="0 0 40 96" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 4.6c6.8.2 11.5 7.7 11.2 16.3-.3 8.2-5.2 13.6-10.9 13.7-6.1.1-11-5.6-11.1-14C9.5 12 13.8 4.4 20.4 4.6z"/><path d="M18.4 34.3c-.6 18.3-.5 36.2.3 54.4.1 2 2.6 2.4 3.1.4.8-18.4 1-36.6.6-54.8"/></svg>'};
 // QR קטן שמוביל ישר למתכון באתר
 const recUrl=r=>'https://'+ESTY.site+'/r/'+encodeURIComponent(r.id);
-const qrSvg=r=>{if(typeof qrcode!=='function')return '';const q=qrcode(0,'M');q.addData(recUrl(r));q.make();const n=q.getModuleCount();let d='';
+const qrSvg=r=>{if(typeof qrcode!=='function')return '';const q=qrcode(0,'Q');q.addData(recUrl(r));q.make();const n=q.getModuleCount();let d='';
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
   return `<a class="qr" href="${esc(recUrl(r))}"><svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-label="קוד QR למתכון באתר"><path d="${d}" fill="#3F2228"/></svg><small>סרקו<br>למתכון באתר</small></a>`;};
-const side=r=>`<aside class="side">${HEART}<div class="lbl">מחכה לכם<br>גם כאן</div>
+const side=r=>`<aside class="side">${HEART}<div class="lbl">בואו לעקוב<br>אחריי גם כאן</div>
  <a class="soc" href="https://www.instagram.com/${esc(ESTY.instagram)}/"><span class="ic">${SV.ig}</span><b>@${esc(ESTY.instagram)}</b><small>אינסטגרם</small></a>
  <a class="soc" href="https://www.youtube.com/@${esc(ESTY.youtube)}"><span class="ic">${SV.yt}</span><b>@${esc(ESTY.youtube)}</b><small>יוטיוב</small></a>
  <a class="soc" href="https://www.tiktok.com/@${esc(ESTY.tiktok)}"><span class="ic">${SV.tt}</span><b>@${esc(ESTY.tiktok)}</b><small>טיקטוק</small></a>
@@ -204,7 +204,7 @@ function render(r){
   return `<div class="main">
   <header class="top"><img src="print-assets/logo.svg" alt="אסתי בר"><div class="tg">${r.kosher?`<span class="k k-${esc(r.kosher)}">${esc(r.kosher)}</span>`:''}${r.cat?`<span class="k">${catIc(r.cat)}${esc(r.cat)}</span>`:''}</div></header>
   <section class="hero${r.img?'':' noimg'}">${r.img?`<div class="cover"><img src="${esc(r.img)}" alt=""${r.imgPos?` style="object-position:${esc(r.imgPos)}"`:''}>${coverWave}</div>`:''}
-   <div><h1>${esc(r.title)}</h1>${SQ}${r.intro?`<p class="intro">${esc(r.intro)}</p>`:''}${r.sponsor?`<p class="spons">${esc(r.sponsor)}</p>`:''}${facts?`<div class="facts">${facts}</div>`:''}</div></section>
+   <div><h1>${esc(r.title)}</h1>${SQ}${r.sponsor?`<p class="spons">${esc(r.sponsor)}</p>`:''}${facts?`<div class="facts">${facts}</div>`:''}</div></section>
   ${items?`<section class="ingw${items>8?' two':''}"><h2>${DOOD.bowl}מצרכים</h2><div class="cols">${ingCols(r,items>8)}</div></section>`:''}
   ${r.steps.length?`<h2>${DOOD.whisk}אופן ההכנה</h2><ol class="steps">${steps}</ol>`:''}
   ${tip?`<div class="tip"><b>${DOOD.spoon}מאסתי, באהבה</b><p>${esc(tip.replace(/^הטיפ שלי:\s*/,''))}</p></div>`:''}
@@ -235,7 +235,7 @@ const fitView=()=>{const w=document.documentElement.clientWidth-16;document.getE
     const R=await (await fetch('recipes.json',{cache:'no-cache'})).json();
     const r=R.find(x=>x.id===id);
     if(!r){sh.innerHTML='<p class="msg">לא מצאתי את המתכון הזה. אפשר לחזור לאתר ולבחור מתכון.</p>';return;}
-    R0=r;document.title=r.title+' · אסתי בר מתכונים';
+    R0=r;document.title=r.title+' - אסתי בר';
     sh.innerHTML=render(r);
     await document.fonts.ready;
     await Promise.all([...sh.querySelectorAll('img')].map(i=>i.complete?0:new Promise(ok=>{i.onload=i.onerror=ok;})));
