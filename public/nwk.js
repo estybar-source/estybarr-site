@@ -5,7 +5,8 @@
   function paint(rail){
     var cards=rail.children, n=cards.length; if(n<2) return;
     var r=rail.getBoundingClientRect(), sl=rail.scrollLeft, max=rail.scrollWidth-rail.clientWidth;
-    var p=max>0?Math.min(1,Math.abs(sl)/max):0, xs=[], w=cards[0].offsetWidth;
+    var rtl=getComputedStyle(rail).direction==='rtl', p=max>0?(rtl?-sl:sl)/max:0, xs=[], w=cards[0].offsetWidth;
+    p=Math.max(0,Math.min(1,p)); /* בלי קפיצה כשהאייפון נמתח בקצוות */
     for(var i=0;i<n;i++){var b=cards[i].getBoundingClientRect();xs.push(b.left+b.width/2-r.left+sl);}
     var step=Math.abs(xs[1]-xs[0])||w, focus=xs[0]+p*(xs[n-1]-xs[0]);
     for(var j=0;j<n;j++){
