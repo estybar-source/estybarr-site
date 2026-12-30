@@ -660,3 +660,56 @@ dialog.aid[open]{display:flex}
 }
 /* כפתור השמירה בכרטיס: סימנייה, כמו בדף המתכון */
 .fvb[aria-pressed="true"] .ic{fill:var(--c-brand);stroke:var(--c-brand)}
+
+/* ---------- המסך הראשון בדף הבית ---------- */
+/* כותרת אישית עם קו מצויר, בהשראת הקו של הלוגו */
+.hsearch .hh{font:700 26px/1.2 var(--f-display);color:var(--c-deep);margin:0 0 var(--s-3)}
+.hsearch .hh .hl{display:inline-block;padding-bottom:7px;background:url(img/doodles/squiggle.svg) center bottom/100% 10px no-repeat}
+
+/* קטגוריות: איור אוכל מקורי ושם מתחתיו, בלי מסגרת */
+.cats{display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x proximity;margin:var(--s-3) calc(-1*var(--gutter)) 0;padding:4px var(--gutter) 2px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats .cat{all:unset;box-sizing:border-box;flex:none;scroll-snap-align:start;cursor:pointer;width:76px;display:grid;justify-items:center;align-content:start;gap:4px;padding:2px 2px 4px;border-radius:14px;-webkit-tap-highlight-color:transparent}
+.cats .cart{width:54px;height:54px;color:var(--c-brand-ink);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.cats .cart .f1{fill:#F2C9AE}
+.cats .cart .f2{fill:#FFF4EC}
+.cats .cart .f3{fill:#C47A57;stroke:#C47A57}
+.cats .cat span{font:600 13px/1.25 var(--f-body);color:var(--c-deep);text-align:center}
+.cats .cat:active .cart{transform:scale(.92)}
+.cats .cat:focus-visible{outline:2px solid var(--c-deep);outline-offset:1px}
+@media(hover:hover){.cats .cat:hover .cart{transform:translateY(-3px) rotate(-5deg)}}
+@media(min-width:1024px){.cats{justify-content:space-between;overflow:visible;margin-inline:0;padding-inline:0;max-width:820px}.cats .cat{width:96px}.cats .cart{width:64px;height:64px}.cats .cat span{font-size:14px}}
+
+/* הסרטון הראשי: צורה אורגנית עם קצה גלי, והתגית "עלה השבוע" יושבת בתוך הגל ומחברת בין הסרטון לכותרת */
+.home .feat{background:transparent;border:0;border-radius:0;overflow:visible;box-shadow:none}
+.home .feat .fmed{border-radius:34px 34px 12px 40px / 30px 34px 12px 36px;
+ -webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 13px) no-repeat,url(img/doodles/wave-b.svg) 0 100%/84px 14px repeat-x;
+ mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 13px) no-repeat,url(img/doodles/wave-b.svg) 0 100%/84px 14px repeat-x}
+.home .feat .fplay{bottom:20px}
+.home .feat .ov{padding:0 4px;gap:6px}
+.home .feat .new{position:relative;z-index:2;margin-top:-17px;transform:rotate(-3deg);box-shadow:0 0 0 4px var(--c-bg)}
+@media(hover:hover){.home .feat:hover{box-shadow:none}.home .feat:hover .fmed img{transform:scale(1.02)}}
+.home .feat .fmed img{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:1024px){
+ .home .feat{gap:0}
+ .home .feat .fmed{border-radius:48px 28px 48px 28px / 40px 48px 40px 48px;
+  -webkit-mask:url(img/doodles/wave-v.svg) 0 0/14px 96px repeat-y,linear-gradient(#000 0 0) 13px 0/calc(100% - 13px) 100% no-repeat;
+  mask:url(img/doodles/wave-v.svg) 0 0/14px 96px repeat-y,linear-gradient(#000 0 0) 13px 0/calc(100% - 13px) 100% no-repeat}
+ .home .feat .fplay{bottom:16px}
+ .home .feat .ov{padding:var(--s-4) var(--s-6) var(--s-4) var(--s-4)}
+ .home .feat .new{margin-top:0;transform:translateX(42px) rotate(-3deg)}
+}
+
+/* חדש השבוע: קומפוזיציה מעט א־סימטרית */
+.home .nwk .rail{align-items:start;padding-bottom:26px}
+.home .nwk .rail>.cw:first-child{width:52vw;max-width:250px}
+.home .nwk .rail>.cw:nth-child(even){margin-top:22px}
+.home .nwk .cw:nth-child(1) .card{border-radius:28px 28px 28px 10px}
+.home .nwk .cw:nth-child(2) .card{border-radius:12px 26px 26px 26px}
+.home .nwk .cw:nth-child(3) .card{border-radius:26px 26px 10px 26px}
+.home .nwk .cw:nth-child(4) .card{border-radius:26px 12px 26px 26px}
+@media(min-width:768px){
+ .home .nwk .rail.r4{grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));align-items:start;padding-bottom:30px}
+ .home .nwk .rail.r4>.cw:first-child{width:auto;max-width:none}
+ .home .nwk .rail.r4>.cw:nth-child(even){margin-top:36px}
+}
