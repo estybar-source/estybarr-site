@@ -58,3 +58,6 @@
  .home .colsec .col{width:170px}
  #playCard::before{width:52px;height:52px;top:-24px}
 }
+
+/* ליטוש מובייל: הקו המצויר נשאר רק בכותרת העליונה ובאוספים */
+@media(max-width:767px){.home .nwk>h2{background:none;padding-bottom:0}}
