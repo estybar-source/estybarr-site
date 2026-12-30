@@ -12,7 +12,7 @@
 <title>אסתי בר מתכונים</title>
 <meta name="claude:search" content="A Hebrew recipes website, phone first, built from a cook's own Instagram reels. Readers browse a photo grid of recipes, search, filter by category and by dairy, meat or pareve, and open a recipe page with tick-off ingredients and steps, a cooking mode that keeps the screen on, saving to favorites. Also a coupons tab and a personal area, in apricot and cocoa colors.">
 <link rel="preload" href="fonts/heebo-he.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=24">
+<link rel="stylesheet" href="app.css?v=25">
 <script>if(/[?&]hdr=0\b/.test(location.search))document.documentElement.classList.add("hdr0");</script>
 <script>if(!/[?&]sig=0\b/.test(location.search)){var l=document.createElement("link");l.rel="stylesheet";l.href="sig.css?v=2";document.head.appendChild(l);}</script>
 <link rel="stylesheet" href="cook.css?v=2">
@@ -167,7 +167,7 @@ home(){if(!R.length)return skHome();const s=[...R].sort((a,b)=>b.date.localeComp
  <section class="hsearch"><h1 class="hh">מה בא לך <span class="hl">להכין היום?</span></h1>${srchHTML('hs','hq','')}
  <div class="cats" role="group" aria-label="קטגוריות">${cats().map(c=>`<button type="button" class="ct cat" data-cat="${esc(c)}" data-ev="chip:cat">${catArt(c)}<span>${esc(c)}</span></button>`).join('')}</div></section>
  ${f?`<a class="feat" href="#r-${esc(f.id)}"><div class="fmed">${IMG(f,'',0).replace('<img ','<img fetchpriority="high" ')}${heroOk(f)?`<video class="hv2" muted loop playsinline webkit-playsinline preload="none" aria-hidden="true" data-hv="${esc(f.embed)}"></video>`:''}<span class="fplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></div><div class="ov"><span class="new">${esc(upTxt(f.date)||'חדש')}</span><b>${esc(f.title)}</b><span class="s">${esc(f.intro)}</span></div></a>`:''}
- ${s.length>2?`<section class="nwk"><h2>חדש השבוע</h2><div class="rail r4">${s.slice(1,5).map(r=>isNew(r)?card(r).replace('<span class="th">','<span class="th">'+NSTK):card(r)).join('')}</div></section>`:''}
+ ${s.length>2?`<section class="nwk"><h2>חדש השבוע</h2><div class="rail r4">${s.slice(1,5).map(r=>isNew(r)?card(r).replace('<div class="cw">','<div class="cw nw">'+NSTK):card(r)).join('')}</div></section>`:''}
  <div class="daily">${tipH}<div id="playCard"></div></div>
  ${isThu()&&HOME.shabbat.length?`<section class="shb"><span class="cnd" aria-hidden="true">🕯️</span><h2>מכינים לשבת</h2><p>המתכונים שהכי אוהבים להכין לשבת.</p><div class="rail">${HOME.shabbat.map(id=>R.find(r=>r.id===id)).filter(Boolean).map(card).join('')}</div></section>`:''}
  ${colsH()}
