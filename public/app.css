@@ -713,3 +713,58 @@ dialog.aid[open]{display:flex}
  .home .nwk .rail.r4>.cw:first-child{width:auto;max-width:none}
  .home .nwk .rail.r4>.cw:nth-child(even){margin-top:36px}
 }
+
+/* ---------- ליטוש מובייל (מתחת לרוחב טאבלט בלבד) ---------- */
+@media(max-width:767px){
+ /* החלק העליון: כותרת קטנה ועדינה יותר, קו דק, חיפוש עדין, פחות מרווח אנכי */
+ .hsearch{padding-top:2px;margin-bottom:var(--s-4)}
+ .hsearch .hh{font-size:21px;font-weight:600;margin-bottom:10px}
+ .hsearch .hh .hl{padding-bottom:5px;background:url(img/doodles/squiggle-thin.svg) center bottom/100% 7px no-repeat}
+ .srch{border-width:1px;border-color:var(--c-line);border-radius:14px}
+ .srch input{padding:11px 0}
+ .cats{margin-top:8px;gap:0}
+ .cats .cat{width:72px;gap:3px}
+ .cats .cart{width:44px;height:44px;stroke-width:1.5}
+ .cats .cart .f1,.cats .cart .f2,.cats .cart circle.f3{fill:none;stroke:currentColor}
+ .cats .cart path.f3{display:none}
+ .cats .cat span{font-size:12.5px}
+ .home .feat{margin-bottom:var(--s-5)}
+
+ /* כרטיסי מתכונים: בלי מסגרת, הפרדה במרווחים, שמות מלאים */
+ .card{border:0;background:transparent;border-radius:0;overflow:visible;padding-bottom:0;gap:7px}
+ .card .th{border-radius:16px}
+ .card b{padding:0 2px;font-size:14.5px;line-height:1.35;-webkit-line-clamp:unset;display:block}
+ .card small{padding:0 2px;font-size:12.5px;color:var(--c-ink-2)}
+ .grid,.mag{gap:var(--s-5) var(--s-3)}
+ .mag>.cw:first-child b{-webkit-line-clamp:unset}
+ .mag>.cw:first-child .th{border-radius:22px 22px 22px 8px}
+ .fvb{box-shadow:none}
+ /* חדש השבוע שומר על הגדלים והמדרגות, עם פינות שונות על התמונה */
+ .home .nwk .cw .card{border-radius:0}
+ .home .nwk .cw:nth-child(1) .th{border-radius:28px 28px 28px 10px}
+ .home .nwk .cw:nth-child(2) .th{border-radius:12px 22px 22px 22px}
+ .home .nwk .cw:nth-child(3) .th{border-radius:22px 22px 10px 22px}
+ .home .nwk .cw:nth-child(4) .th{border-radius:22px 12px 22px 22px}
+ .home .nwk>h2{background:none;padding-bottom:0}
+
+ /* היררכיה וקריאות */
+ h2{font-size:19px;font-weight:700}
+ .sec{margin-bottom:var(--s-6)}
+ .lead,.band p.sub{color:var(--c-ink-2)}
+
+ /* קופונים: נמוכים יותר, תמונה גדולה יותר, הקוד והכפתורים בשורה אחת */
+ .cp{box-shadow:none;border-radius:18px;grid-template-columns:116px minmax(0,1fr);row-gap:4px;column-gap:var(--s-3);padding:var(--s-3)}
+ .cp .cpb{display:contents}
+ .cp .cpim{width:116px;height:116px;border-radius:14px;grid-row:1/span 2}
+ .cp .cpim img{width:92%;height:92%}
+ .cp .vbr,.cp .vtx{grid-column:2}
+ .cp .vbr{align-self:end}
+ .cp .vtx{align-self:start}
+ .cp .code{grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto auto;margin-top:var(--s-2);align-items:center}
+ .cp .code span{grid-column:auto;min-height:42px;border-radius:10px;font-size:16px}
+ .cp .code .mini{width:auto;padding-inline:14px}
+
+ /* ניווט תחתון: אייקונים וכיתוב מעט גדולים יותר */
+ .tab .ic{width:26px;height:26px}
+ .tab{font-size:13px}
+}
