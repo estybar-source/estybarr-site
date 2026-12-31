@@ -329,12 +329,13 @@ const RULES=(m,k)=>`תפקידך לעזור לגולשים באתר המתכונ
 המתכון:
 `;
 const aiClean=t=>String(t||'').replace(/\*\*|__|^#+\s*/gm,'').trim();
-const aiMsg=(cls,txt)=>{const d=document.createElement('div');d.className='msg '+cls;if(cls.startsWith('a')){const w=document.createElement('span');w.className='who';w.textContent='AI';d.append(w);}const b=document.createElement('span');b.textContent=txt;d.append(b);$('#aiL').append(d);$('#aiL').scrollTop=1e6;return b;};
+let AIq=null;const aiScroll=()=>{const L=$('#aiL');if(!L)return;if(AIq&&AIq.isConnected){L.scrollTop=Math.max(0,AIq.offsetTop-L.offsetTop-6);}else L.scrollTop=L.scrollHeight;};
+const aiMsg=(cls,txt)=>{const d=document.createElement('div');d.className='msg '+cls;if(cls.startsWith('a')){const w=document.createElement('span');w.className='who';w.textContent='AI';d.append(w);}const b=document.createElement('span');b.textContent=txt;d.append(b);$('#aiL').append(d);if(cls==='u')AIq=d;requestAnimationFrame(aiScroll);return b;};
 const SUG={ask:['אפשר להכין יום מראש?','איך שומרים את מה שנשאר?','במה אפשר להחליף מצרך?'],chat:['יש לי רק חלק מהמצרכים','אני מכין לאירוע גדול','איך מגישים את זה יפה?']};
 const sugFor=(r,m)=>{const own=m==='ask'?(r.qa||[]).filter(x=>x.ok).map(x=>x.q):[];const c=[];
  if(m==='ask'){if(r.kosher==='חלבי')c.push('אפשר להכין את זה פרווה?');if(/קינוח|עוג|מתוק/.test(r.cat)||r.tags.includes('בלי אפייה'))c.push('כמה זמן זה נשמר במקרר?');if(/עיקרי|סלט|מאפ/.test(r.cat))c.push('אפשר להכין יום מראש?');c.push(...SUG.ask);}else c.push(...SUG.chat);
  return [...new Set([...own,...c])].slice(0,3);};
-const aiOpen=(m,r)=>{AIm=m;AIr=r;AIh=[];$('#aiL').textContent='';
+const aiOpen=(m,r)=>{AIm=m;AIr=r;AIh=[];AIq=null;$('#aiL').textContent='';
  $('#aiT').textContent=m==='ask'?'שאלה מהירה ל־AI':'התייעצות עם AI';
  $('#aiS').textContent=m==='ask'?'שאלה אחת על "'+r.title+'", ותשובה קצרה לפי המתכון.':'מספרים מה יש לכם במטבח, למי מבשלים ומה מתלבטים, ומתייעצים על "'+r.title+'".';
  $('#aiQ').placeholder=m==='ask'?'למשל: אפשר להכין בלי מיקסר?':'למשל: אין לי שוקולד לבן, מה עושים?';
@@ -342,7 +343,8 @@ const aiOpen=(m,r)=>{AIm=m;AIr=r;AIh=[];$('#aiL').textContent='';
  const d=$('#ai');d.showModal?d.showModal():d.setAttribute('open','');pageLock(true);aiFit();if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#aiQ').focus(),50);};
 const pageLock=on=>{const b=document.body,h=document.documentElement;if(on){if(b.dataset.lk)return;const y=scrollY;b.dataset.lk=String(y);h.style.overflow='hidden';b.style.cssText+=`;position:fixed;top:-${y}px;inset-inline:0;width:100%;overflow:hidden`;}else{if(!b.dataset.lk)return;const y=+b.dataset.lk;delete b.dataset.lk;h.style.overflow='';b.style.position='';b.style.top='';b.style.insetInline='';b.style.width='';b.style.overflow='';scrollTo(0,y);}};
 const aiFit=()=>dlgFit();
-const dlgFit=()=>{const vv=window.visualViewport;const kb=vv&&(innerHeight-vv.height)>100;document.querySelectorAll('dialog').forEach(d=>{const st=d.style;if(!d.open||!kb){st.top='';st.bottom='';st.marginBottom='';st.maxHeight='';if(d.id==='ai')st.height='';return;}const av=Math.round(vv.height-8);st.maxHeight=av+'px';if(d.id==='ai')st.height=Math.min(720,av)+'px';st.marginBottom='0';st.bottom='auto';st.top=Math.round(vv.offsetTop+vv.height-d.offsetHeight)+'px';});};
+let fullH=0;const dlgFit=()=>{const vv=window.visualViewport;if(vv&&!document.activeElement.matches?.('input,textarea'))fullH=Math.max(fullH,vv.height);const base=Math.max(innerHeight,document.documentElement.clientHeight,fullH);const kb=vv&&(base-vv.height)>100;document.querySelectorAll('dialog').forEach(d=>{const st=d.style;if(!d.open||!kb){st.top='';st.bottom='';st.marginBottom='';st.maxHeight='';if(d.id==='ai')st.height='';return;}const av=Math.round(vv.height-8);st.maxHeight=av+'px';if(d.id==='ai')st.height=Math.min(720,av)+'px';st.marginBottom='0';st.bottom='auto';st.top=Math.round(vv.offsetTop+vv.height-d.offsetHeight)+'px';});if($('#ai')&&$('#ai').open)requestAnimationFrame(aiScroll);};
+addEventListener('orientationchange',()=>{fullH=0;});
 document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('dialog[open]'))[100,350,700].forEach(t=>setTimeout(dlgFit,t));});
 const scrollBox=el=>{for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){const cs=getComputedStyle(el);if((/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1)||(/(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1))return el;}return null;};
 document.addEventListener('touchmove',e=>{if(!document.body.dataset.lk)return;const sb=scrollBox(e.target);if(!sb||!sb.closest('dialog[open]'))e.preventDefault();},{passive:false});
@@ -356,7 +358,7 @@ const aiSend=async()=>{const q=$('#aiQ').value.trim();if(!q||AIbusy||!AI||!AIr)r
  else{AIh.push({role:'user',content:q});msgs=AIh.slice();}
  const out=aiMsg('a','רק רגע…');AIbusy=true;$('#aiB').disabled=true;AIc=new AbortController();
  try{const res=await AI({mode:AIm,id:AIr.id,messages:msgs},{signal:AIc.signal});
-  const t=aiClean(res&&res.text);out.textContent=t||'לא התקבלה תשובה. אפשר לנסות שוב.';if(AIm==='chat'){if(t)AIh.push({role:'assistant',content:t});else AIh.pop();}}
+  const t=aiClean(res&&res.text);out.textContent=t||'לא התקבלה תשובה. אפשר לנסות שוב.';requestAnimationFrame(aiScroll);if(AIm==='chat'){if(t)AIh.push({role:'assistant',content:t});else AIh.pop();}}
  catch(e){if(AIm==='chat')AIh.pop();if(e&&e.name==='AbortError')return;out.parentElement.classList.add('err');
   out.textContent=e&&e.code==='limit_hour'?'שאלת הרבה בשעה האחרונה. אפשר לשאול שוב בעוד קצת.':e&&e.code==='limit_day'?'הגעת למספר השאלות להיום. אפשר לשאול שוב מחר.':e&&e.code==='site_day'?'היום כבר שאלו כאן הרבה שאלות. אפשר לשאול שוב מחר.':e&&e.code==='too_long'?'ההתייעצות התארכה. אפשר להתחיל שיחה חדשה ולשאול שוב.':e&&e.code==='rate_limited'?'יש עכשיו הרבה שאלות. אפשר לנסות שוב בעוד דקה.':e&&e.code==='not_granted'?'השאלות ל־AI עוד לא זמינות. אפשר לנסות שוב מאוחר יותר.':'לא הצלחתי לקבל תשובה. אפשר לנסות שוב.';
   if(e&&e.code==='not_granted'){AI=null;$$('.aib,.aiq').forEach(b=>b.hidden=true);}}
