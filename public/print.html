@@ -28,8 +28,8 @@ body{margin:0;font-family:EBHeebo,Heebo,Arial,sans-serif;color:var(--ink);-webki
 .wrap{padding:12px 8px 40px}
 
 /* הדף: 540x960, בשפה של האתר: רקע קרם, פסים חומים עם קצה גלי, אייקונים בקו דק, בלי מסגרות */
-.sheet{position:relative;width:540px;min-height:960px;margin:0 auto;background:#FBF4EF;box-shadow:0 10px 40px rgba(63,34,40,.18);display:grid;grid-template-columns:1fr 86px;grid-template-rows:1fr auto;overflow:hidden}
-.main{text-align:right;grid-column:1;grid-row:1;padding:18px 24px 16px 16px;font-size:calc(14.5px * var(--k,1));line-height:1.5;min-width:0}
+.sheet{position:relative;width:540px;min-height:960px;margin:0 auto;background:#FBF4EF;box-shadow:0 10px 40px rgba(63,34,40,.18);display:grid;grid-template-columns:1fr 24px;grid-template-rows:1fr auto;overflow:hidden}
+.main{text-align:right;grid-column:1;grid-row:1;padding:20px 24px 16px 22px;font-size:calc(15.5px * var(--k,1));line-height:1.5;min-width:0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-bottom:1.1em}
 .top img{width:9.4em;height:auto;display:block}
 .top .tg{display:flex;gap:.35em;flex-wrap:nowrap;align-items:center}
@@ -76,32 +76,28 @@ h3{font-size:.84em;color:#9E5A3A;margin:.55em 0 .15em;font-weight:800}
 .end b{font-weight:800}
 .end svg{width:4.2em;height:.55em;flex:none}
 
-/* פס הצד החום, עם קצה גלי לכיוון התוכן */
-.side{position:relative;grid-column:2;grid-row:1;background:var(--deep);color:var(--cream);padding:28px 4px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px}
-.side .edge{position:absolute;top:0;left:calc(100% - 1px);width:13px;display:block;overflow:visible}
-.side{overflow:visible;z-index:1}
-.side .heart{width:28px;height:auto}
-.side .socs{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:12px}
-.side .lbl{font-size:10.5px;opacity:.75;font-weight:600;line-height:1.3;margin-bottom:2px}
-.soc{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:inherit}
-.soc svg{width:20px;height:20px;fill:none;stroke:#F2C9AE;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.soc b{font-weight:600;font-size:10.5px;opacity:.92;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
-.soc b.he{direction:rtl}
-.soc small{font-size:9.5px;opacity:.7;display:block;margin-top:-3px}
-.side .qr{display:flex;flex-direction:column;align-items:center;gap:5px;color:inherit;text-decoration:none}
-.side .qr svg{width:76px;height:76px;background:#FBF4EF;border-radius:10px;padding:6px;display:block}
-.side .qr small{font-size:9.5px;opacity:.8;line-height:1.25}
-.side .art .f1{fill:rgba(242,201,174,.25)}.side .art .f2{fill:none}.side .art .f3{fill:#F2C9AE}
+/* פס הצד: חתימה גלית דקה בלבד */
+.side{position:relative;grid-column:2;grid-row:1;background:var(--deep);z-index:1;overflow:visible}
+.side .edge{position:absolute;top:0;left:calc(100% - 1px);width:9px;display:block;overflow:visible}
 
-/* פס תחתון חום עם קצה גלי: הסטטוסים בשורה אחת */
-.bot{position:relative;grid-column:1/-1;grid-row:2;background:var(--deep);color:var(--cream);padding:12px 16px 13px;display:flex;align-items:center;gap:12px}
+/* פס תחתון חום עם קצה גלי: רשתות בשורה, סטטוסים ו־QR */
+.bot{position:relative;z-index:2;grid-column:1/-1;grid-row:2;background:var(--deep);color:#FDF3EC;padding:14px 18px 14px 16px;display:flex;align-items:center;gap:14px}
 .bot .edge{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:13px;display:block}
-.bot{z-index:2}
-.wa{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;color:#FDF3EC;padding:9px 4px;text-decoration:none;white-space:nowrap}
-.wa svg{width:21px;height:21px;fill:none;stroke:#F2C9AE;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bin{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.bot .lbl{font-size:11px;font-weight:600;opacity:.75}
+.socs{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.soc{display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none}
+.soc svg{width:17px;height:17px;fill:none;stroke:#F2C9AE;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.soc b{font-weight:600;font-size:12px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.soc b.he{direction:rtl}
+.wa{display:flex;align-items:center;gap:8px;color:#FDF3EC;text-decoration:none;white-space:nowrap;margin-top:2px}
+.wa svg{width:20px;height:20px;fill:none;stroke:#F2C9AE;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .wa span{font-size:14px;font-weight:600}
-.wa b{font-size:16.5px;font-weight:800;color:#F2C9AE;direction:ltr;unicode-bidi:isolate;letter-spacing:.02em}
-.bot .site{font-size:11.5px;opacity:.75;letter-spacing:.05em;direction:ltr;white-space:nowrap}
+.wa b{font-size:16px;font-weight:800;color:#F2C9AE;direction:ltr;unicode-bidi:isolate;letter-spacing:.02em}
+.bot .site{font-size:11px;opacity:.65;letter-spacing:.05em;direction:ltr}
+.qr{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;color:inherit;text-decoration:none}
+.qr svg{width:84px;height:84px;background:#FBF4EF;border-radius:10px;padding:6px;display:block}
+.qr small{font-size:9.5px;opacity:.8;line-height:1.25;text-align:center}
 .wrap .sheet+.sheet{margin-top:18px}
 .k.part{background:#3F2228;color:#FDF3EC}
 .cont{margin-top:.8em;text-align:left;font-size:.86em;font-weight:800;color:#C47A57}
@@ -169,7 +165,7 @@ const catIc=c=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="
 const catArt=c=>`<svg class="art" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CAT_ART[catKey(c)]}</svg>`;
 // גלים: אותה צורה כמו בפס החום של האתר
 const waveH=(w,col)=>{let d=`M0 13V7`;let x=0;for(;x<w;x+=84)d+=`C${x+13} 1.5 ${x+29} 1.5 ${x+42} 7S${x+71} 12.5 ${x+84} 7`;return `<svg class="edge" viewBox="0 0 ${w} 13" aria-hidden="true"><path d="${d}V13H0z" fill="${col}"/></svg>`;};
-const waveV=(h,col)=>{let d=`M0 0H6`;let y=0;for(;y<h;y+=96)d+=`C11.5 ${y+14} 11.5 ${y+34} 6 ${y+48}S.5 ${y+82} 6 ${y+96}`;return `<svg class="edge" viewBox="0 0 13 ${h}" aria-hidden="true"><path d="${d}V${y}H0z" fill="${col}"/></svg>`;};
+const waveV=(h,col)=>{let d=`M0 0H4.5`;let y=0;for(;y<h;y+=60)d+=`C8 ${y+10} 8 ${y+20} 4.5 ${y+30}S1 ${y+50} 4.5 ${y+60}`;return `<svg class="edge" viewBox="0 0 9 ${h}" aria-hidden="true"><path d="${d}V${y}H0z" fill="${col}"/></svg>`;};
 const coverWave='<svg class="wv" viewBox="0 0 84 9" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9V4C13 -1 29 -1 42 4S71 9 84 4V9z" fill="#FBF4EF"/></svg>';
 const SQ='<svg class="sq" viewBox="0 0 120 14" aria-hidden="true" fill="none" stroke="#C47A57" stroke-width="2" stroke-linecap="round"><path d="M3 8.6c9.6-4.2 17.8 3 27.6-.4 9.3-3.4 16.6-4 26.4.3 9.6 4.1 18.2 2.8 28.3-1.1 9.2-3.6 21.4-3.4 31.7.1"/></svg>';
 const DOOD={
@@ -180,15 +176,13 @@ const DOOD={
 const recUrl=r=>'https://'+ESTY.site+'/r/'+encodeURIComponent(r.id);
 const qrSvg=r=>{if(typeof qrcode!=='function')return '';const q=qrcode(0,'Q');q.addData(recUrl(r));q.make();const n=q.getModuleCount();let d='';
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
-  return `<a class="qr" href="${esc(recUrl(r))}"><svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-label="קוד QR למתכון באתר"><path d="${d}" fill="#3F2228"/></svg><small>סרקו<br>למתכון באתר</small></a>`;};
-const side=r=>`<aside class="side">${HEART}
- <div class="socs"><div class="lbl">בואו לעקוב<br>אחריי גם כאן</div>
- <a class="soc" href="https://www.instagram.com/${esc(ESTY.instagram)}/">${SV.ig}<b>@${esc(ESTY.instagram)}</b></a>
- <a class="soc" href="https://www.youtube.com/@${esc(ESTY.youtube)}">${SV.yt}<b>@${esc(ESTY.youtube)}</b></a>
- <a class="soc" href="https://www.tiktok.com/@${esc(ESTY.tiktok)}">${SV.tt}<b>@${esc(ESTY.tiktok)}</b></a>
- <div class="soc">${SV.fb}<b class="he">${esc(ESTY.facebook)}</b></div></div>
- ${qrSvg(r)}<span class="vedge"></span></aside>`;
-const bot=()=>`<footer class="bot"><span class="hedge"></span><a class="wa" href="https://wa.me/972${esc(ESTY.phone.replace(/\D/g,'').replace(/^0/,''))}">${SV.wa}<span>להצטרפות לסטטוסים של אסתי בר</span><b>${esc(ESTY.phone)}</b></a><span class="site">${esc(ESTY.site)}</span></footer>`;
+  return `<a class="qr" href="${esc(recUrl(r))}"><svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-label="קוד QR למתכון באתר"><path d="${d}" fill="#3F2228"/></svg><small>סרקו<br>למתכון</small></a>`;};
+const side=r=>`<aside class="side"><span class="vedge"></span></aside>`;
+const bot=(r)=>`<footer class="bot"><span class="hedge"></span><div class="bin">
+ <div class="lbl">בואו לעקוב אחריי גם כאן</div>
+ <div class="socs"><a class="soc" href="https://www.instagram.com/${esc(ESTY.instagram)}/">${SV.ig}<b>@${esc(ESTY.instagram)}</b></a><a class="soc" href="https://www.youtube.com/@${esc(ESTY.youtube)}">${SV.yt}<b>@${esc(ESTY.youtube)}</b></a><a class="soc" href="https://www.tiktok.com/@${esc(ESTY.tiktok)}">${SV.tt}<b>@${esc(ESTY.tiktok)}</b></a><span class="soc">${SV.fb}<b class="he">${esc(ESTY.facebook)}</b></span></div>
+ <a class="wa" href="https://wa.me/972${esc(ESTY.phone.replace(/\D/g,'').replace(/^0/,''))}">${SV.wa}<span>להצטרפות לסטטוסים של אסתי בר</span><b>${esc(ESTY.phone)}</b></a>
+ <div class="site">${esc(ESTY.site)}</div></div>${qrSvg(r)}</footer>`;
 const outA=r=>Array.isArray(r.outro)?r.outro:(r.outro?[r.outro]:[]);
 let R0=null;
 // מחלקים את המצרכים לשני טורים אמיתיים (בלי columns של CSS, שבאייפון יוצא חופף)
@@ -223,7 +217,7 @@ function parts(r){
   return {head,blocks};
 }
 const frag=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild;};
-function newSheet(wrap,r){const a=document.createElement('article');a.className='sheet';a.innerHTML=`<div class="main"></div>${side(r)}${bot()}`;wrap.appendChild(a);return a;}
+function newSheet(wrap,r){const a=document.createElement('article');a.className='sheet';a.innerHTML=`<div class="main"></div>${side(r)}${bot(r)}`;wrap.appendChild(a);return a;}
 const stepsH2=cont=>`<h2>${DOOD.whisk}אופן ההכנה${cont?' <small class="cnt">(המשך)</small>':''}</h2>`;
 // מסדרים את המתכון בדף אחד, ואם צריך מפצלים לכמה חלקים בגודל סטורי
 function layout(wrap,r,k,split,maxParts){
@@ -269,16 +263,16 @@ function finish(sheets){
   document.getElementById('pg').textContent=`@page{size:${W}px ${Math.ceil(h)+2}px;margin:0}`;
 }
 // מתכון רגיל: דף אחד, הכתב מתכווץ מעט אם צריך. מתכון ארוך: שני חלקים (או יותר) בכתב נוח לקריאה.
-const KMIN=0.88,KSPLIT=0.96;
+const KMIN=0.83,KSPLIT=0.96;
 function build(wrap,r){
   let k=1,sheets=layout(wrap,r,k,false),sh=sheets[0];
   while(sh.scrollHeight>H+1&&k>KMIN){k=+(k-0.02).toFixed(2);sh.style.setProperty('--k',k);}
   if(sh.scrollHeight>H+1){
     // מתכון ארוך: מחפשים כתב נוח שבו המתכון נכנס בשני חלקים
     let ks=KSPLIT;sheets=layout(wrap,r,ks,true);
-    while(sheets.length>2&&ks>0.82){ks=+(ks-0.02).toFixed(2);sheets=layout(wrap,r,ks,true);}
+    while(sheets.length>2&&ks>0.77){ks=+(ks-0.02).toFixed(2);sheets=layout(wrap,r,ks,true);}
     // רק כשבאמת אין ברירה (מתכון שלא נכנס בשני חלקים בכתב קריא): שלושה חלקים, בכתב נוח
-    if(sheets.length>2){ks=KSPLIT;sheets=layout(wrap,r,ks,true);while(sheets.length>3&&ks>0.86){ks=+(ks-0.02).toFixed(2);sheets=layout(wrap,r,ks,true);}if(sheets.length>3)sheets=layout(wrap,r,ks,true,3);}
+    if(sheets.length>2){ks=KSPLIT;sheets=layout(wrap,r,ks,true);while(sheets.length>3&&ks>0.8){ks=+(ks-0.02).toFixed(2);sheets=layout(wrap,r,ks,true);}if(sheets.length>3)sheets=layout(wrap,r,ks,true,3);}
     finish(sheets);return sheets;}
   const used=()=>{const e=sh.querySelector('.end');return e.offsetTop+e.offsetHeight+14+sh.querySelector('.bot').offsetHeight;};
   while(k>=1&&k<1.3&&used()<H-12){k=+(k+0.02).toFixed(2);sh.style.setProperty('--k',k);if(used()>H){k=+(k-0.02).toFixed(2);sh.style.setProperty('--k',k);break;}}
