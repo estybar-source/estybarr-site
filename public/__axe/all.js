@@ -22,7 +22,7 @@
     var s='['+mode+'] '+name+': '+r.violations.length+' viol';
     r.violations.forEach(function(v){s+='\n  - '+v.id+' x'+v.nodes.length+': '+v.nodes.slice(0,4).map(function(n){var m=(n.any.concat(n.all,n.none)[0]||{}).message||'';var cr=/contrast of ([\d.]+)/.exec(m);return n.target.join(' ')+(cr?' ('+cr[1]+')':'')}).join(' | ');});
     var cc=r.incomplete.filter(function(i){return i.id==='color-contrast'})[0];
-    s+='\n  incomplete-contrast x'+(cc?cc.nodes.length:0)+'; other-incomplete: '+r.incomplete.filter(function(i){return i.id!=='color-contrast'}).map(function(i){return i.id+' x'+i.nodes.length}).join(',');
+    s+='\n  incomplete-contrast x'+(cc?cc.nodes.length:0)+'; other-incomplete: '+r.incomplete.filter(function(i){return i.id!=='color-contrast'}).map(function(i){return i.id+' x'+i.nodes.length+' ['+i.nodes.slice(0,3).map(function(n){return n.target.join(' ')}).join(' | ')+']'}).join(',');
     return s;
   }
   window.__axeAll=async function(modes){
