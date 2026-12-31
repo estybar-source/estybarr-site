@@ -221,7 +221,7 @@ const frag=h=>{const t=document.createElement('template');t.innerHTML=h.trim();r
 function newSheet(wrap,r){const a=document.createElement('article');a.className='sheet';a.innerHTML=`<div class="main"></div>${side(r)}${bot()}`;wrap.appendChild(a);return a;}
 const stepsH2=cont=>`<h2>${DOOD.whisk}אופן ההכנה${cont?' <small class="cnt">(המשך)</small>':''}</h2>`;
 // מסדרים את המתכון בדף אחד, ואם צריך מפצלים לכמה חלקים בגודל סטורי
-function layout(wrap,r,k,split){
+function layout(wrap,r,k,split,maxParts){
   wrap.innerHTML='';const {head,blocks}=parts(r);const sheets=[];
   let sh=newSheet(wrap,r),main=sh.querySelector('.main'),ol=null;sh.style.setProperty('--k',k);sheets.push(sh);
   main.insertAdjacentHTML('beforeend',head);
@@ -233,7 +233,7 @@ function layout(wrap,r,k,split){
   const over=()=>sh.scrollHeight>H+1;
   for(let i=0;i<blocks.length;i++){
     const els=add(blocks[i]);
-    if(!split||!over())continue;
+    if(!split||!over()||(maxParts&&sheets.length>=maxParts))continue;
     // לא נכנס: מעבירים לחלק חדש (כותרת משנה עוברת יחד עם השלב שאחריה)
     els.forEach(e=>e.remove());
     if(blocks[i].t==='end')continue;
@@ -271,7 +271,9 @@ function build(wrap,r){
   if(sh.scrollHeight>H+1){
     // מתכון ארוך: מחפשים כתב נוח שבו המתכון נכנס בשני חלקים
     let ks=KSPLIT;sheets=layout(wrap,r,ks,true);
-    while(sheets.length>2&&ks>0.78){ks=+(ks-0.02).toFixed(2);sheets=layout(wrap,r,ks,true);}
+    while(sheets.length>2&&ks>0.82){ks=+(ks-0.02).toFixed(2);sheets=layout(wrap,r,ks,true);}
+    // אף פעם לא יותר משני חלקים: אם עדיין ארוך, החלק השני פשוט קצת יותר ארוך
+    if(sheets.length>2)sheets=layout(wrap,r,ks,true,2);
     finish(sheets);return sheets;}
   const used=()=>{const e=sh.querySelector('.end');return e.offsetTop+e.offsetHeight+14+sh.querySelector('.bot').offsetHeight;};
   while(k>=1&&k<1.3&&used()<H-12){k=+(k+0.02).toFixed(2);sh.style.setProperty('--k',k);if(used()>H){k=+(k-0.02).toFixed(2);sh.style.setProperty('--k',k);break;}}
