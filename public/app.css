@@ -855,3 +855,10 @@ dialog.aid[open]{display:flex}
 /* מתכונים של חרדים: קרדיט משותף ותווית פרק */
 .byl .byw{display:block;margin-top:1px;font-size:12px;line-height:1.3;color:var(--c-ink-2);font-weight:400}
 .card small .ep{color:var(--c-brand-ink);font-weight:600}
+
+/* כפתורים מרובעים יותר, לבקשת אסתי (31 בדצמבר): פינות קטנות במקום גלולה */
+:root{--r-btn:10px}
+.btn,.mini,.ptsb,.seg,.chip,.chips .ct.cchip,.pcst,.cmpic{border-radius:var(--r-btn)!important}
+.seg .chip{border-radius:8px!important}
+.tab{border-radius:12px}
+.k,.home .shbt .shtag{border-radius:6px}

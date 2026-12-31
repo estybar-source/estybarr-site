@@ -24,7 +24,7 @@
 .ckneed h3{margin:0 0 6px;font-size:14px}
 .ckneed ul{margin:0;padding:0 18px 0 0;display:grid;gap:4px;font-size:16px;line-height:1.5}
 .ckacts{display:flex;flex-wrap:wrap;gap:8px}
-.ckchip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--deep);font:700 15px Heebo,sans-serif;cursor:pointer}
+.ckchip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--deep);font:700 15px Heebo,sans-serif;cursor:pointer}
 .ckchip .ic{width:18px;height:18px}
 .ckchip.go{background:var(--deep);color:#F8EEE7;border-color:var(--deep)}
 .ckdone{text-align:center;padding:30px 0;display:grid;gap:12px;justify-items:center}
@@ -34,7 +34,7 @@
 .ckf .btn[disabled]{opacity:.45;cursor:default}
 .ckf .btn[hidden]{display:none}
 .cktm{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 0}
-.cktm button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--acc);color:#fff;font:700 15px Heebo,sans-serif;font-variant-numeric:tabular-nums}
+.cktm button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;background:var(--acc);color:#fff;font:700 15px Heebo,sans-serif;font-variant-numeric:tabular-nums}
 .cktm button.end{background:var(--deep);animation:ckPulse 1s ease-in-out infinite}
 .cktm .ic{width:18px;height:18px}
 @keyframes ckPulse{50%{transform:scale(1.06)}}
