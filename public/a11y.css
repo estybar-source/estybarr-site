@@ -60,3 +60,5 @@ html.ax-still video.hv2{display:none!important}
 html.ax-still .hvp,html:not(.ax-on) .hvp{display:none!important}
 /* כשחלון העוגיות פתוח, הכפתור הצף מוסתר כדי לא להסתיר את הכפתורים שלו */
 body:has(#ebCkY) .axfab{display:none}
+.axlbl{display:none}
+html.ax-on .axlbl:not([hidden]){display:block;font-weight:700;font-size:15px;margin:8px 0 6px;color:inherit;text-align:start}
