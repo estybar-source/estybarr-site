@@ -130,6 +130,7 @@ footer a{color:var(--c-ink-2)}
 .sw[aria-checked="true"]{background:var(--c-brand-ink)}
 .sw[aria-checked="true"]::after{transform:translateX(-20px)}
 .sw.lt{background:var(--c-line)}
+.sw.lt[aria-checked="true"]{background:var(--c-brand-ink)}
 
 /* ---------- חיפוש ---------- */
 .srch{position:relative;display:flex;align-items:center;gap:var(--s-2);background:var(--c-white);border:1.5px solid var(--c-line-2);border-radius:var(--r-full);padding:0 var(--s-4) 0 var(--s-2);padding-inline-start:var(--s-4);min-height:50px;transition:border-color .15s,box-shadow .15s}
