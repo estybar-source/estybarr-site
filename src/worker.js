@@ -24,7 +24,9 @@ export default {
     let np = path;
     try { np = decodeURIComponent(path); } catch (e) {}
     np = np.replace(/[\\/]+/g, '/');
-    if (/^\/admin(\/|$)/i.test(np) && !(await adminGate(req, env))) {
+    // PREVIEW ONLY, never merged to main: the dashboard page with sample data on a branch preview
+    const demoAdmin = /^[a-z0-9]+-estybarr-site\.stbeautyil\.workers\.dev$/.test(u.hostname) && u.hostname.startsWith('journeys-') && u.searchParams.get('demo') === '1';
+    if (/^\/admin(\/|$)/i.test(np) && !demoAdmin && !(await adminGate(req, env))) {
       return env.ASSETS.fetch(new Request(new URL('/__no_such_page__', u), { method: 'GET' }));
     }
     const h = routes[path];

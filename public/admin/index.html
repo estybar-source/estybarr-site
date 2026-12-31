@@ -103,6 +103,13 @@ if(DEMO){const real=api;const R2=(n)=>Math.round(Math.random()*n);
     groups:{src:{instagram:Math.round(V*.62),google:Math.round(V*.14),direct:Math.round(V*.12),whatsapp:Math.round(V*.08),other:Math.round(V*.04)},dev:{phone:Math.round(V*.86),computer:Math.round(V*.1),tablet:Math.round(V*.04)},ret:{new:Math.round(V*.55),back:Math.round(V*.45)},
      tool:{tick:Math.round(V*.3),step:Math.round(V*.22),cook:Math.round(V*.09),ai:Math.round(V*.05),made:Math.round(V*.04)},nudge:{bar_shown:Math.round(V*.3),bar_click:Math.round(V*.05),fav_shown:Math.round(V*.08),fav_click:Math.round(V*.03),cm_click:Math.round(V*.01),open:Math.round(V*.09),code:Math.round(S*1.4),signup:S}},
     news:{subs:Math.round(S*.7)+25,sent:Math.round(S*2.5),waiting:0},signupFrom:ids.slice(0,4).map((k,i)=>({key:k,n:Math.max(1,Math.round(S/(i+2)))})).concat([{key:'me',n:2}]),signupsDaily:su};}
+  if(u.startsWith('/api/admin/behaviour')){const ids=RECIPES.slice(0,8).map(r=>r.id);const rs=ids.map((k,i)=>({key:k,views:120-i*12,secs:150-i*9,ends:60-i*6,plays:90-i*9,vdone:40-i*4,tools:30-i*3,saves:14-i}));const uq={};rs.forEach((r,i)=>uq[r.key]=Math.round(r.views*.62));
+   return{ok:true,visitors:96,sessions:140,pages:3.4,consent:{yes:96,no:118},signup:{},recipes:rs,uniq:uq,coupons:[],exits:[],fresh:0,back:0,tagged:0};}
+  if(u.startsWith('/api/admin/journeys')){const ids=RECIPES.map(r=>r.id);const id=i=>ids[i%ids.length]||'-';const day=u.split('day=')[1]||'';const t0=new Date(day+'T18:02:00+02:00').getTime()||Date.now();const m=n=>t0+n*60e3;
+   const p1=[[m(0),'src','instagram'],[m(0),'dev','phone'],[m(0),'ret','new'],[m(0),'consent','yes'],[m(1),'recipe',id(3)],[m(1),'video',id(3)],[m(2),'vprog',id(3),75],[m(3),'tool',id(3),1],[m(4),'scroll',id(3),100],[m(5),'time',id(3),214],[m(6),'fav',id(3)],[m(6),'nudge','fav_shown'],[m(7),'nudge','fav_click'],[m(7),'nudge','open'],[m(8),'nudge','signup'],[m(8),'signup_from',id(3)],[m(10),'page','coupons'],[m(11),'cp_copy','ESTI20'],[m(11),'cp_go','ESTI20']];
+   const p2=[[m(30),'src','whatsapp'],[m(30),'dev','phone'],[m(30),'ret','back'],[m(31),'search','-'],[m(32),'recipe',id(8)],[m(33),'tool',id(8),3],[m(40),'ask',id(8)],[m(44),'time',id(8),540],[m(45),'tool',id(8),5]];
+   const an=[[m(52),'recipe',id(12)],[m(51),'cp_view','ESTI20'],[m(49),'video',id(12)],[m(47),'nudge','bar_shown'],[m(41),'recipe',id(1)],[m(38),'share',id(1)],[m(36),'page','home'],[m(35),'recipe',id(20)],[m(33),'tool',id(20),6],[m(29),'like',id(5)],[m(27),'nudge','photo_shown']];
+   return{ok:true,day,people:[{n:1,back:false,acts:p1},{n:2,back:true,acts:p2}],anon:an,totals:[{kind:'visitor',key:'-',n:24},{kind:'consent',key:'yes',n:2},{kind:'consent',key:'no',n:6}]};}
   if(u.startsWith('/api/admin/'))return{ok:true,recipes:[],coupons:[],comments:[],recs:[],connected:false,missing:[]};
   return real(u);};
  api=async(u,d,o)=>{if(d!==undefined&&u.startsWith('/api/admin/')){toast('בתצוגה המקדימה לא שומרים');return{ok:false,error:'demo'};}return fake(u);};}
@@ -285,7 +292,7 @@ async function ailog(days,rid){
 function actText(k,key,val){
  const t=()=>esc(title(key)),pg={home:'דף הבית',recipes:'רשימת המתכונים',coupons:'הקופונים',me:'האזור האישי'};
  const tools=['','סימנה מצרכים ב','סימנה שלב ב','הפעילה מצב בישול ב','פתחה את ה־AI ב','סימנה שהכינה את ','פתחה את קובץ המתכון של '];
- const nud={open:'פתחה את חלון ההתחברות',code:'ביקשה קוד התחברות במייל',signup:'התחברה לאתר',google:'לחצה על התחברות עם Google',fav_shown:'ראתה את ההזמנה להתחבר אחרי לב',fav_click:'לחצה על ההזמנה להתחבר אחרי לב',bar_shown:'ראתה את הפס על מתכונים חדשים',bar_click:'לחצה על הפס על מתכונים חדשים',cm_click:'לחצה על "התחברי לאתר כדי להגיב"'};
+ const nud={open:'פתחה את חלון ההתחברות',code:'ביקשה קוד התחברות במייל',signup:'התחברה לאתר',google:'לחצה על התחברות עם Google',fav_shown:'ראתה את ההזמנה להתחבר אחרי שמירת מתכון',fav_click:'לחצה על ההזמנה להתחבר אחרי שמירת מתכון',bar_shown:'ראתה את הפס "בואי להיות חלק"',bar_click:'לחצה על הפס "בואי להיות חלק"',cm_shown:'ראתה את ההזמנה להתחבר כדי להגיב',photo_shown:'ראתה את ההזמנה להתחבר כדי להעלות תמונה',photo_click:'לחצה על ההזמנה להתחבר כדי להעלות תמונה',cm_click:'לחצה על "התחברי לאתר כדי להגיב"'};
  const src={instagram:'אינסטגרם',google:'גוגל',facebook:'פייסבוק',whatsapp:'וואטסאפ',tiktok:'טיקטוק',pinterest:'פינטרסט',email:'מייל',direct:'כניסה ישירה',other:'אתר אחר'};
  const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
  switch(k){
