@@ -1,7 +1,7 @@
 {
- "_note": "Esty's tips in her order (sent Dec 18). One tip per day from 'start' (Israel time), then repeats. On launch day set start to that date so it starts again from tip 1.",
+ "_note": "Esty's tips in her order. Launch day Dec 31 2026 = tip 1, then one tip per day (Israel time); on Saturday the tip stays Friday's and no tip notification is sent; repeats after the last tip.",
  "approved": true,
- "start": "2026-12-18",
+ "start": "2026-12-31",
  "tips": [
   {
    "n": 1,

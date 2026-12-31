@@ -93,6 +93,8 @@ const ilParts = (d = new Date()) => {
 export async function sendDailyTip(env) {
   const { day, hour } = ilParts();
   if (hour !== 8) return;
+  // her rule: on Shabbat the tip doesn't change and no tip notification goes out
+  if (ilWd() === 'Sat') return;
   await init(env);
   const claim = await env.DB.prepare('INSERT OR IGNORE INTO push_log (day, at) VALUES (?, ?)').bind(day, new Date().toISOString()).run();
   if (!claim.meta || claim.meta.changes !== 1) return;
