@@ -1,18 +1,31 @@
 // אסתי בר מתכונים: התראת "הטיפ היומי".
-// ההתראה נשלחת בלי תוכן, והטקסט קבוע כאן. לחיצה פותחת את האתר עם הטיפ של היום.
+// ההתראה נשלחת בלי תוכן. כאן בודקים מה נשלח (טיפ או מתכון חדש) ומציגים את הטקסט. לחיצה פותחת את הטיפ או את המתכון.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+const TIP = { title: '💡 הטיפ היומי', body: 'לחצי כאן כדי לחשוף את הטיפ היומי!', tag: 'daily-tip', url: '/?tip=1#home' };
+async function what() {
+  try {
+    const sub = await self.registration.pushManager.getSubscription();
+    if (!sub) return TIP;
+    const r = await fetch('/api/push/last', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) });
+    const j = await r.json();
+    if (j && j.kind === 'rec' && j.ref && j.ref.id) {
+      return { title: '🍰 מתכון חדש באתר!', body: `${j.ref.title || 'מתכון חדש'}. לחצי כדי לראות`, tag: 'new-recipe', url: '/r/' + encodeURIComponent(j.ref.id) };
+    }
+  } catch (e) {}
+  return TIP;
+}
 self.addEventListener('push', (e) => {
-  e.waitUntil(self.registration.showNotification('💡 הטיפ היומי', {
-    body: 'לחצי כאן כדי לחשוף את הטיפ היומי!',
+  e.waitUntil(what().then((n) => self.registration.showNotification(n.title, {
+    body: n.body,
     icon: '/icon-192.png',
     badge: '/icon-96.png',
     dir: 'rtl',
     lang: 'he',
-    tag: 'daily-tip',
+    tag: n.tag,
     renotify: true,
-    data: { url: '/?tip=1#home' },
-  }));
+    data: { url: n.url },
+  })));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
@@ -20,11 +33,13 @@ self.addEventListener('notificationclick', (e) => {
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of all) {
-      if (new URL(c.url).origin === self.location.origin && 'navigate' in c) {
-        await c.focus();
-        return c.navigate(url);
+      if (new URL(c.url).origin === self.location.origin) {
+        try { await c.focus(); } catch (x) {}
+        c.postMessage({ type: 'eb:go', url });
+        return;
       }
     }
-    return self.clients.openWindow(url);
+    const w = await self.clients.openWindow(url);
+    if (w) setTimeout(() => { try { w.postMessage({ type: 'eb:go', url }); } catch (x) {} }, 1500);
   })());
 });

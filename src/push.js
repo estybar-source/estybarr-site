@@ -2,6 +2,7 @@
 // ההתראה נשלחת בלי תוכן (הטקסט קבוע ב-public/sw.js), אז אין צורך בהצפנת תוכן, רק בחתימת VAPID.
 // מפתחות ה-VAPID נוצרים בפעם הראשונה ונשמרים בטבלה push_keys ב-D1.
 
+import { getRecipes } from './site.js';
 const J = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: J });
 
@@ -9,11 +10,15 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, p256dh TEXT, auth TEXT, created_at TEXT NOT NULL, last_ok TEXT, fails INTEGER NOT NULL DEFAULT 0, last_test INTEGER)`,
   `CREATE TABLE IF NOT EXISTS push_keys (id INTEGER PRIMARY KEY CHECK (id = 1), pub TEXT NOT NULL, priv TEXT NOT NULL, created_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS push_log (day TEXT PRIMARY KEY, sent INTEGER, gone INTEGER, at TEXT)`,
+  `CREATE TABLE IF NOT EXISTS push_state (k TEXT PRIMARY KEY, v TEXT)`,
 ];
+// עמודות שנוספו אחר כך: לאיזו התראה נרשמו (טיפ / מתכון חדש), ומה נשלח אחרון לכל מכשיר
+const COLS = ['tip INTEGER NOT NULL DEFAULT 1', 'rec INTEGER NOT NULL DEFAULT 0', 'last_kind TEXT', 'last_ref TEXT'];
 let ready = false;
 async function init(env) {
   if (ready) return;
   await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
+  for (const c of COLS) { try { await env.DB.prepare(`ALTER TABLE push_subs ADD COLUMN ${c}`).run(); } catch (e) { /* כבר קיימת */ } }
   ready = true;
 }
 
@@ -63,7 +68,8 @@ async function sendOne(env, endpoint) {
   return r.status;
 }
 
-async function sendTo(env, endpoint) {
+async function sendTo(env, endpoint, kind = 'tip', ref = null) {
+  await env.DB.prepare('UPDATE push_subs SET last_kind = ?, last_ref = ? WHERE endpoint = ?').bind(kind, ref, endpoint).run();
   const st = await sendOne(env, endpoint).catch(() => 0);
   const now = new Date().toISOString();
   if (st === 404 || st === 410) {
@@ -92,7 +98,7 @@ export async function sendDailyTip(env) {
   if (!claim.meta || claim.meta.changes !== 1) return;
   // drop subscriptions that failed again and again
   await env.DB.prepare('DELETE FROM push_subs WHERE fails >= 5').run();
-  const { results } = await env.DB.prepare('SELECT endpoint FROM push_subs').all();
+  const { results } = await env.DB.prepare('SELECT endpoint FROM push_subs WHERE tip = 1').all();
   let sent = 0, gone = 0;
   for (let i = 0; i < results.length; i += 20) {
     const out = await Promise.all(results.slice(i, i + 20).map((r) => sendTo(env, r.endpoint)));
@@ -102,6 +108,35 @@ export async function sendDailyTip(env) {
   await env.DB.prepare('UPDATE push_log SET sent = ?, gone = ? WHERE day = ?').bind(sent, gone, day).run();
 }
 
+const ilWd = () => new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jerusalem', weekday: 'short' }).format(new Date());
+async function stGet(env, k) { const r = await env.DB.prepare('SELECT v FROM push_state WHERE k = ?').bind(k).first(); return r ? JSON.parse(r.v) : null; }
+async function stSet(env, k, v) { await env.DB.prepare('INSERT INTO push_state (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind(k, JSON.stringify(v)).run(); }
+// called every hour by the cron: one notification for each new recipe, to whoever signed up for new recipes.
+// keeps its own list of recipes it already announced, separate from the new-recipe email.
+export async function sendNewRecipePush(env, origin = 'https://estybarr.com') {
+  if (!env.DB) return;
+  await init(env);
+  const list = await getRecipes(env, origin);
+  const ids = list.map((r) => r.id);
+  const known = await stGet(env, 'rec_known');
+  if (!known) { await stSet(env, 'rec_known', ids); return; }
+  const kset = new Set(known);
+  const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  const fresh = list.filter((r) => !kset.has(r.id) && String(r.date || '') >= weekAgo);
+  const old = ids.filter((id) => !kset.has(id) && !fresh.some((r) => r.id === id));
+  if (old.length) { known.push(...old); await stSet(env, 'rec_known', known); }
+  if (!fresh.length) return;
+  // not at night and not over Shabbat, like the email
+  const { hour } = ilParts(); const wd = ilWd();
+  // from 9:00, so it never meets the 8:00 tip in the same run
+  if (hour < 9 || hour >= 21 || (wd === 'Fri' && hour >= 13) || wd === 'Sat') return;
+  const r = fresh[0]; // one per run, the rest go out in the next runs
+  known.push(r.id); await stSet(env, 'rec_known', known);
+  await env.DB.prepare('DELETE FROM push_subs WHERE fails >= 5').run();
+  const { results } = await env.DB.prepare('SELECT endpoint FROM push_subs WHERE rec = 1').all();
+  const ref = JSON.stringify({ id: r.id, title: String(r.title || '').slice(0, 120) });
+  for (let i = 0; i < results.length; i += 20) await Promise.all(results.slice(i, i + 20).map((x) => sendTo(env, x.endpoint, 'rec', ref)));
+}
 export async function handlePush(req, env) {
   const path = new URL(req.url).pathname;
   if (!path.startsWith('/api/push/')) return null;
@@ -116,12 +151,25 @@ export async function handlePush(req, env) {
     await init(env);
     if (path === '/api/push/subscribe') {
       const k = body.keys || {};
-      await env.DB.prepare('INSERT INTO push_subs (endpoint, p256dh, auth, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET fails = 0')
-        .bind(ep, String(k.p256dh || '').slice(0, 200), String(k.auth || '').slice(0, 100), new Date().toISOString()).run();
+      const rec = body.topic === 'rec';
+      await env.DB.prepare(`INSERT INTO push_subs (endpoint, p256dh, auth, created_at, tip, rec) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET fails = 0, ${rec ? 'rec' : 'tip'} = 1`)
+        .bind(ep, String(k.p256dh || '').slice(0, 200), String(k.auth || '').slice(0, 100), new Date().toISOString(), rec ? 0 : 1, rec ? 1 : 0).run();
       return json({ ok: true });
     }
+    if (path === '/api/push/status') {
+      const row = await env.DB.prepare('SELECT tip, rec FROM push_subs WHERE endpoint = ?').bind(ep).first();
+      return json({ ok: true, tip: !!(row && row.tip), rec: !!(row && row.rec) });
+    }
+    if (path === '/api/push/last') {
+      const row = await env.DB.prepare('SELECT last_kind, last_ref FROM push_subs WHERE endpoint = ?').bind(ep).first();
+      let ref = null; try { ref = row && row.last_ref ? JSON.parse(row.last_ref) : null; } catch (e) {}
+      return json({ ok: true, kind: (row && row.last_kind) || 'tip', ref });
+    }
     if (path === '/api/push/unsubscribe') {
-      await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(ep).run();
+      if (body.topic === 'rec' || body.topic === 'tip') {
+        await env.DB.prepare(`UPDATE push_subs SET ${body.topic} = 0 WHERE endpoint = ?`).bind(ep).run();
+        await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ? AND tip = 0 AND rec = 0').bind(ep).run();
+      } else await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(ep).run();
       return json({ ok: true });
     }
     if (path === '/api/push/test') {
