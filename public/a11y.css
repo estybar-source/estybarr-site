@@ -44,7 +44,7 @@ html.ax-hc .chip,html.ax-hc .btn.sec,html.ax-hc .circ,html.ax-hc .srch{border-co
 html.ax-hc img,html.ax-hc video{filter:none}
 
 /* עצירת אנימציות וסרטונים */
-html.ax-still *,html.ax-still *::before,html.ax-still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.ax-still *,html.ax-still *::before,html.ax-still *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 html.ax-still video.hv2{display:none!important}
 
 /* עצירת הסרטון בכרטיס הראשי */
