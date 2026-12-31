@@ -720,7 +720,7 @@ dialog.aid[open]{display:flex}
  mask:url(img/doodles/wave.svg) 0 0/96px 14px repeat-x,linear-gradient(#000 0 0) 0 13px/100% calc(100% - 26px) no-repeat,url(img/doodles/wave-b.svg) 0 100%/96px 14px repeat-x}
 .home .shbt>h2{margin-bottom:2px}
 .home .shbt .shsub{margin:0 0 var(--s-3);font-size:var(--t-sm);color:var(--c-ink-2)}
-.home .shbt .shc{position:absolute;pointer-events:none;top:24px;inset-inline-end:calc(50vw - 50% + 4px);width:40px;height:48px;transform:rotate(-6deg);overflow:visible}
+.home .shbt .shc{position:absolute;pointer-events:none;top:24px;inset-inline-end:calc(var(--gutter) + 2px);width:40px;height:48px;transform:rotate(-6deg);overflow:visible}
 .home .shbt .shc .fl{transform-box:fill-box;transform-origin:50% 100%}
 @media(prefers-reduced-motion:no-preference){.home .shbt .shc .fl{animation:flk 2.6s ease-in-out infinite}.home .shbt .shc .fl2{animation-duration:3.1s;animation-delay:-1.2s}}
 @keyframes flk{0%,100%{transform:scale(1,1) skewX(0)}25%{transform:scale(.96,1.05) skewX(-3deg)}50%{transform:scale(1.03,.96) skewX(2deg)}75%{transform:scale(.98,1.03) skewX(-1deg)}}
