@@ -505,20 +505,21 @@ async function media(p, env, req) {
   });
 }
 
-const TRACK_KINDS = new Set(['urecipe', 'ask', 'visitor', 'page', 'recipe', 'video', 'search', 'fav', 'like', 'share', 'src', 'dev', 'ret', 'tool', 'nudge', 'signup_from', 'scroll', 'time', 'vprog', 'cp_view', 'cp_copy', 'cp_go', 'ev', 'consent']);
+const TRACK_KINDS = new Set(['push', 'urecipe', 'ask', 'visitor', 'page', 'recipe', 'video', 'search', 'fav', 'like', 'share', 'src', 'dev', 'ret', 'tool', 'nudge', 'signup_from', 'scroll', 'time', 'vprog', 'cp_view', 'cp_copy', 'cp_go', 'ev', 'consent']);
 // fixed lists for the anonymous counts, so nothing free-form is stored
 const TRACK_KEYS = {
   src: /^(instagram|google|facebook|whatsapp|tiktok|pinterest|email|direct|other)$/,
   dev: /^(phone|tablet|computer)$/,
   ret: /^(new|back)$/,
   tool: /^(tick|step|cook|ai|made|print)$/,
+  push: /^(tip|rec)_(shown|open)$/,
   nudge: /^(fav_shown|fav_click|bar_shown|bar_click|cm_shown|cm_click|photo_shown|photo_click|open|code|signup|google)$/,
   consent: /^(yes|no)$/,
   ev: /^[a-z0-9_]{1,24}(:[a-z0-9_-]{1,40})?$/,
   cp_view: /^[A-Za-z0-9_-]{2,24}$/, cp_copy: /^[A-Za-z0-9_-]{2,24}$/, cp_go: /^[A-Za-z0-9_-]{2,24}$/,
 };
 // scroll, time and video progress carry a number and belong to a recipe or a page
-const ANON_KINDS = new Set(['page', 'recipe', 'video', 'vprog', 'search', 'fav', 'like', 'share', 'tool', 'ask', 'nudge', 'signup_from', 'cp_copy', 'cp_go', 'ev', 'src', 'dev']);
+const ANON_KINDS = new Set(['push', 'page', 'recipe', 'video', 'vprog', 'search', 'fav', 'like', 'share', 'tool', 'ask', 'nudge', 'signup_from', 'cp_copy', 'cp_go', 'ev', 'src', 'dev']);
 const VAL_KINDS = { scroll: [25, 50, 75, 100], vprog: [25, 50, 75, 100], time: null };
 const VID_RE = /^[a-f0-9]{16,32}$/;
 async function track(req, env, ctx) {
@@ -837,6 +838,10 @@ async function admin(req, env, url, user) {
   const p = url.pathname.slice('/api/admin/'.length);
   const m = req.method;
   if (p === 'stats' && m === 'GET') return stats(env, url);
+  if (p === 'users' && m === 'GET') {
+    const { results } = await env.DB.prepare(`SELECT u.name, u.email, u.created_at, u.last_login, (SELECT COUNT(*) FROM news_subs n WHERE n.user_id = u.id) AS news FROM users u ORDER BY u.created_at DESC LIMIT 1000`).all();
+    return J({ ok: true, users: results }, 200, { 'cache-control': 'private, no-store' });
+  }
   if (p === 'behaviour' && m === 'GET') return behaviour(env, url);
   if (p === 'journeys' && m === 'GET') {
     const day = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('day') || '') ? url.searchParams.get('day') : ilDay();
@@ -916,6 +921,8 @@ async function stats(env, url) {
     q(`SELECT key, SUM(n) AS n FROM hits WHERE day >= ? AND kind = 'signup_from' GROUP BY key ORDER BY n DESC LIMIT 10`, from),
     q(`SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS n FROM users WHERE created_at >= ? GROUP BY day ORDER BY day`, from),
     q(`SELECT (SELECT COUNT(*) FROM news_subs) AS subs, (SELECT COUNT(*) FROM news_queue WHERE status = 'wait') AS waiting, (SELECT COUNT(*) FROM news_queue WHERE status = 'sent' AND sent_at >= ?) AS sent`, from),
+    q(`SELECT COALESCE(SUM(tip),0) AS tip, COALESCE(SUM(rec),0) AS rec, COUNT(*) AS any FROM push_subs`),
+    q(`SELECT key, SUM(n) AS n FROM hits WHERE day >= ? AND kind = 'push' GROUP BY key`, from),
   ]);
   const totals = Object.fromEntries(res[5].results.map((r) => [r.kind, r.n]));
   return J({
@@ -935,6 +942,7 @@ async function stats(env, url) {
     signupFrom: res[10].results,
     signupsDaily: res[11].results,
     news: res[12].results[0],
+    push: { ...(res[13].results[0] || {}), ...Object.fromEntries(res[14].results.map((r) => [r.key, r.n])) },
   });
 }
 
