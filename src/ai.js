@@ -4,8 +4,8 @@
 import { getRecipes as getSiteRecipes, limit as dbLimit, currentUser, sha, ready } from './site.js';
 
 const ALLOWED = ['https://estybarr.com', 'https://www.estybarr.com'];
-const MODEL = 'claude-haiku-5-5'; // Dec 31, her choice: the cheaper model (was claude-opus-5-5)
-const FALLBACK = !MODEL.startsWith('claude-haiku'); // Haiku has no server-side fallback
+const MODEL = 'claude-sonnet-5-6'; // Dec 31, her choice: the middle model (Haiku made a scaling mistake; rollback: claude-opus-5-5)
+const FALLBACK = MODEL.startsWith('claude-opus'); // server-side fallback only on Opus
 const LIMIT_MIN = 6;    // שאלות לדקה לכל כתובת IP
 const LIMIT_HOUR = 10;  // שאלות לשעה לכל מחוברת (לפי החשבון)
 const LIMIT_DAY = 30;   // שאלות ליום לכל מחוברת
