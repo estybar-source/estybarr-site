@@ -77,17 +77,18 @@ h3{font-size:.84em;color:#9E5A3A;margin:.55em 0 .15em;font-weight:800}
 .end svg{width:4.2em;height:.55em;flex:none}
 
 /* פס הצד החום, עם קצה גלי לכיוון התוכן */
-.side{position:relative;grid-column:2;grid-row:1;background:var(--deep);color:var(--cream);padding:30px 4px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+.side{position:relative;grid-column:2;grid-row:1;background:var(--deep);color:var(--cream);padding:28px 4px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px}
 .side .edge{position:absolute;top:0;left:calc(100% - 1px);width:13px;display:block;overflow:visible}
 .side{overflow:visible;z-index:1}
 .side .heart{width:28px;height:auto}
-.side .lbl{font-size:11px;opacity:.8;font-weight:600;line-height:1.3}
+.side .socs{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:12px}
+.side .lbl{font-size:10.5px;opacity:.75;font-weight:600;line-height:1.3;margin-bottom:2px}
 .soc{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:inherit}
-.soc .ic{width:38px;height:38px;border-radius:50%;border:1.2px solid rgba(242,201,174,.55);display:grid;place-items:center}
-.soc svg{width:19px;height:19px;fill:none;stroke:#F2C9AE;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.soc b{font-weight:700;font-size:11.5px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.soc svg{width:20px;height:20px;fill:none;stroke:#F2C9AE;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.soc b{font-weight:600;font-size:10.5px;opacity:.92;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.soc b.he{direction:rtl}
 .soc small{font-size:9.5px;opacity:.7;display:block;margin-top:-3px}
-.side .qr{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:5px;color:inherit;text-decoration:none}
+.side .qr{display:flex;flex-direction:column;align-items:center;gap:5px;color:inherit;text-decoration:none}
 .side .qr svg{width:76px;height:76px;background:#FBF4EF;border-radius:10px;padding:6px;display:block}
 .side .qr small{font-size:9.5px;opacity:.8;line-height:1.25}
 .side .art .f1{fill:rgba(242,201,174,.25)}.side .art .f2{fill:none}.side .art .f3{fill:#F2C9AE}
@@ -132,6 +133,7 @@ const ESTY={
   instagram:'estybarr',
   youtube:'estybar',
   tiktok:'esty.bar',
+  facebook:'אסתי בר',
   site:'estybarr.com'
 };
 const W=540,H=960;
@@ -139,6 +141,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const SV={
   ig:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="#F2C9AE"/></svg>',
   yt:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10.2 9.3v5.4l4.6-2.7z" fill="#F2C9AE"/></svg>',
+  fb:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M13.4 20.5v-7h2.4l.4-2.8h-2.8V9c0-.8.3-1.4 1.4-1.4h1.5V5.2c-.3 0-1.1-.1-2.1-.1-2.1 0-3.5 1.3-3.5 3.6v2H8.4v2.8h2.3v7"/></svg>',
   tt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5v11.2a3.8 3.8 0 1 1-3.8-3.8"/><path d="M14 3.5c.4 2.6 2.3 4.4 5 4.6"/></svg>',
   wa:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 19.8l1.2-4A8 8 0 1 1 8.4 19z"/><path d="M9.2 8.6c.2 2.9 2.6 5.6 5.9 6.3l1.1-1.4-1.9-1-1 .8c-1.1-.5-2-1.4-2.5-2.5l.8-1-1-1.9z"/></svg>'
 };
@@ -178,10 +181,12 @@ const recUrl=r=>'https://'+ESTY.site+'/r/'+encodeURIComponent(r.id);
 const qrSvg=r=>{if(typeof qrcode!=='function')return '';const q=qrcode(0,'Q');q.addData(recUrl(r));q.make();const n=q.getModuleCount();let d='';
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
   return `<a class="qr" href="${esc(recUrl(r))}"><svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-label="קוד QR למתכון באתר"><path d="${d}" fill="#3F2228"/></svg><small>סרקו<br>למתכון באתר</small></a>`;};
-const side=r=>`<aside class="side">${HEART}<div class="lbl">בואו לעקוב<br>אחריי גם כאן</div>
- <a class="soc" href="https://www.instagram.com/${esc(ESTY.instagram)}/"><span class="ic">${SV.ig}</span><b>@${esc(ESTY.instagram)}</b><small>אינסטגרם</small></a>
- <a class="soc" href="https://www.youtube.com/@${esc(ESTY.youtube)}"><span class="ic">${SV.yt}</span><b>@${esc(ESTY.youtube)}</b><small>יוטיוב</small></a>
- <a class="soc" href="https://www.tiktok.com/@${esc(ESTY.tiktok)}"><span class="ic">${SV.tt}</span><b>@${esc(ESTY.tiktok)}</b><small>טיקטוק</small></a>
+const side=r=>`<aside class="side">${HEART}
+ <div class="socs"><div class="lbl">בואו לעקוב<br>אחריי גם כאן</div>
+ <a class="soc" href="https://www.instagram.com/${esc(ESTY.instagram)}/">${SV.ig}<b>@${esc(ESTY.instagram)}</b></a>
+ <a class="soc" href="https://www.youtube.com/@${esc(ESTY.youtube)}">${SV.yt}<b>@${esc(ESTY.youtube)}</b></a>
+ <a class="soc" href="https://www.tiktok.com/@${esc(ESTY.tiktok)}">${SV.tt}<b>@${esc(ESTY.tiktok)}</b></a>
+ <div class="soc">${SV.fb}<b class="he">${esc(ESTY.facebook)}</b></div></div>
  ${qrSvg(r)}<span class="vedge"></span></aside>`;
 const bot=()=>`<footer class="bot"><span class="hedge"></span><a class="wa" href="https://wa.me/972${esc(ESTY.phone.replace(/\D/g,'').replace(/^0/,''))}">${SV.wa}<span>להצטרפות לסטטוסים של אסתי בר</span><b>${esc(ESTY.phone)}</b></a><span class="site">${esc(ESTY.site)}</span></footer>`;
 const outA=r=>Array.isArray(r.outro)?r.outro:(r.outro?[r.outro]:[]);
