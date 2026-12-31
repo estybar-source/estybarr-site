@@ -578,7 +578,7 @@
         const set = $('.set');
         if (set && !$('#ebDel')) set.insertAdjacentHTML('beforeend', '<div class="row"><span>מחיקת החשבון מהאתר</span><button class="mini" type="button" id="ebDel">מחיקה</button></div>');
       } else if (j && S.cfg.signin) {
-        const p = j.querySelector('p'); if (p) p.textContent = 'רוצה שהמתכונים שאהבת יחכו לך בכל מכשיר? התחברי לאתר.'; const jb = j.querySelector('[data-sign]'); if (jb) jb.textContent = 'התחברי לאתר';
+        const p = j.querySelector('p'); if (p) p.textContent = 'התחברי לאתר, והמועדפים והתגובות שלך יישמרו בכל מכשיר.'; const jb = j.querySelector('[data-sign]'); if (jb) jb.textContent = 'התחברי לאתר';
       }
     }
     // comments on a recipe
