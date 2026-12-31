@@ -540,6 +540,7 @@
         if (real && real.url && !cp.querySelector('.cpgo')) {
           const a = document.createElement('a');
           a.className = 'mini cpgo'; a.href = real.url; a.target = '_blank'; a.rel = 'noopener sponsored'; a.textContent = 'לאתר';
+          const br = cp.querySelector('.vbr,.top b'); a.setAttribute('aria-label', 'מעבר לאתר של ' + (br ? br.textContent.trim() : 'החנות') + ' (נפתח בחלון חדש)');
           c.after(a);
         }
       });

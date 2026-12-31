@@ -16,6 +16,6 @@
       out.textContent=s;
     }).catch(function(e){out.textContent='ERR '+e});}
   b.addEventListener('click',run);
-  function go(){document.body.appendChild(box);var sc=document.createElement('script');sc.src='/__axe/axe.min.js';sc.onload=function(){setTimeout(run,+(p.get('d')||3500));};document.head.appendChild(sc);}
+  function go(){document.body.appendChild(box);var sc=document.createElement('script');sc.src='/__axe/axe.min.js';sc.onload=function(){if(p.get('all')){var s2=document.createElement('script');s2.src='/__axe/all.js';s2.onload=function(){setTimeout(function(){window.__axeAll(p.get('all')==='hc'?['hc']:p.get('all')==='def'?['default']:['default','hc'])},4000)};document.head.appendChild(s2);}else setTimeout(run,+(p.get('d')||3500));};document.head.appendChild(sc);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
