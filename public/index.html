@@ -193,10 +193,10 @@ coupons(){const real=COUPONS.filter(c=>!c.demo);return `<div class="pad cpage"><
 me(){const fv=R.filter(r=>favs().includes(r.id));const sn=ls.get('eb_seen',[]).slice().reverse().map(id=>R.find(r=>r.id===id)).filter(Boolean).slice(0,8);
  return `<div class="pad me"><div class="hello"><span class="av">${IC.me.replace('class="ic"','class="ic" style="width:26px;height:26px"')}</span><div><h1>האזור שלי</h1><p>ספר המתכונים האישי שלך</p></div></div>
  <div class="stats"><div><b>${fv.length}</b><span>מועדפים</span></div><div><b>${likes().length}</b><span>לייקים</span></div><div><b>0</b><span>תגובות</span></div></div>
- <div class="join"><p>כאן תהיה כניסה עם מייל, כדי שהמועדפים והתגובות יישמרו בכל מכשיר. בינתיים הם נשמרים בטלפון הזה.</p><button class="btn pri" type="button" data-sign>כניסה עם מייל</button></div>
+ <div class="join"><p>התחברי לאתר, והמועדפים והתגובות שלך יישמרו בכל מכשיר.</p><button class="btn pri" type="button" data-sign>התחברי לאתר</button></div>
  <section class="sec"><h2>המועדפים שלי</h2><div class="grid">${fv.map(card).join('')||`<div class="empty"><span class="eic" aria-hidden="true">${IC.bookmark}</span><b>עוד לא שמרת מתכונים</b><p>מצאת משהו שבא לך להכין? לוחצים על הסימנייה, והמתכון מחכה לך כאן.</p><a class="btn sec" href="#recipes">לכל המתכונים</a></div>`}</div></section>
  ${sn.length?`<section class="sec"><h2>צפית לאחרונה</h2><div class="rail r4">${sn.map(card).join('')}</div></section>`:''}
- <h2>הגדרות</h2><div class="set"><div class="row"><span>מייל כשעולה מתכון חדש</span><button class="sw lt" type="button" role="switch" aria-checked="false" aria-label="מייל כשעולה מתכון חדש" data-sign></button></div><div class="row"><span>מחיקת הנתונים מהטלפון</span><button class="mini" type="button" id="clr">מחיקה</button></div></div></div>`;},
+ <h2>הגדרות</h2><div class="set"><div class="row" hidden><span>מייל כשעולה מתכון חדש</span><button class="sw lt" type="button" role="switch" aria-checked="false" aria-label="מייל כשעולה מתכון חדש" data-sign></button></div><div class="row"><span>מחיקת הנתונים מהטלפון</span><button class="mini" type="button" id="clr">מחיקה</button></div></div></div>`;},
 recipe(r){const tk=ls.get('eb_tick_'+r.id,{i:[],s:[]});const n=r.groups.reduce((a,g)=>a+g.items.length,0);let ix=0;const rel=related(r);
  const long=(r.intro||'').length>120||n+r.steps.length>14;
  const facts=[r.yield?`<li>${IC.users}<span><b>כמות:</b> ${esc(r.yield)}</span></li>`:'',...r.meta.map(m=>`<li>${IC[m[0]]||''}<span><b>${esc(m[1])}</b> ${esc(m[2])}</span></li>`)].join('');
