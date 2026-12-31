@@ -290,18 +290,18 @@ async function ailog(days,rid){
 }
 // one action in plain words, for the visitors' day log
 function actText(k,key,val){
- const t=()=>esc(title(key)),pg={home:'דף הבית',recipes:'רשימת המתכונים',coupons:'הקופונים',me:'האזור האישי'};
+ const t=()=>esc(title(key)),pg={home:'דף הבית',recipes:'רשימת המתכונים',coupons:'דף הקופונים',me:'האזור האישי'},pgl={home:'לדף הבית',recipes:'לרשימת המתכונים',coupons:'לדף הקופונים',me:'לאזור האישי'},pgb={home:'בדף הבית',recipes:'ברשימת המתכונים',coupons:'בדף הקופונים',me:'באזור האישי'};
  const tools=['','סימנה מצרכים ב','סימנה שלב ב','הפעילה מצב בישול ב','פתחה את ה־AI ב','סימנה שהכינה את ','פתחה את קובץ המתכון של '];
  const nud={open:'פתחה את חלון ההתחברות',code:'ביקשה קוד התחברות במייל',signup:'התחברה לאתר',google:'לחצה על התחברות עם Google',fav_shown:'ראתה את ההזמנה להתחבר אחרי שמירת מתכון',fav_click:'לחצה על ההזמנה להתחבר אחרי שמירת מתכון',bar_shown:'ראתה את הפס "בואי להיות חלק"',bar_click:'לחצה על הפס "בואי להיות חלק"',cm_shown:'ראתה את ההזמנה להתחבר כדי להגיב',photo_shown:'ראתה את ההזמנה להתחבר כדי להעלות תמונה',photo_click:'לחצה על ההזמנה להתחבר כדי להעלות תמונה',cm_click:'לחצה על "התחברי לאתר כדי להגיב"'};
  const src={instagram:'אינסטגרם',google:'גוגל',facebook:'פייסבוק',whatsapp:'וואטסאפ',tiktok:'טיקטוק',pinterest:'פינטרסט',email:'מייל',direct:'כניסה ישירה',other:'אתר אחר'};
  const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
  switch(k){
-  case 'page':return 'נכנסה ל'+(pg[key]||esc(key));
+  case 'page':return 'נכנסה '+(pgl[key]||'ל'+esc(key));
   case 'recipe':return 'פתחה את '+t();
   case 'video':return 'הפעילה את הסרטון של '+t();
   case 'vprog':return `צפתה ב־${val}% מהסרטון של ${t()}`;
   case 'scroll':return `גללה ${val}% מ${pg[key]||t()}`;
-  case 'time':return `שהתה ${mmss(val||0)} ב${pg[key]||t()}`;
+  case 'time':return `שהתה ${mmss(val||0)} ${pgb[key]||'ב'+t()}`;
   case 'search':return 'חיפשה משהו בחיפוש';
   case 'fav':return 'שמרה למועדפים את '+t();
   case 'like':return 'עשתה לייק ל'+t();
