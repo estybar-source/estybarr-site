@@ -865,3 +865,6 @@ dialog.aid[open]{display:flex}
 /* קו מתחת ל"לעוזר החכם" כדי שיהיה ברור שזה לחיץ, ובלי מסגרת שחורה סביב המצרכים אחרי לחיצה ברקע */
 .aiq-ing .aiu{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
 #ingr:focus,#ingr:focus-visible{outline:none}
+/* מחוברת לאתר: וי קטן על אייקון האזור האישי */
+.circ[href="#me"]{position:relative}
+.circ[href="#me"].on::after{content:"";position:absolute;bottom:-2px;inset-inline-start:-2px;width:17px;height:17px;border-radius:50%;background:#5E9B6C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/11px no-repeat;border:2px solid var(--c-deep,#3E2326);box-sizing:border-box}

@@ -261,8 +261,15 @@
   }, true);
 
   function first(n) { return String(n || '').trim().split(/\s+/)[0] || ''; }
+  function meMark() {
+    const a = document.querySelector('.circ[href="#me"]');
+    if (!a) return;
+    a.classList.toggle('on', !!S.me);
+    a.setAttribute('aria-label', S.me ? 'האזור האישי, את מחוברת' : 'האזור האישי');
+  }
   function setMe(u) {
     S.me = u || null;
+    meMark();
     if (S.me) { ls.set('eb_fav', S.me.favs); ls.set('eb_like', S.me.likes); if (S.me.made) ls.set('eb_made', S.me.made); hideBar(); }
   }
 
@@ -273,7 +280,7 @@
     if (t.closest('#ebOut')) {
       e.stopImmediatePropagation();
       if (!DEMO) await post('/api/auth/logout');
-      S.me = null;
+      S.me = null; meMark();
       toast('יצאת מהחשבון. המועדפים נשארים גם בטלפון הזה.');
       route();
       return;
