@@ -371,6 +371,11 @@ $('#ai').addEventListener('click',e=>{if(e.target.id==='ai')aiClose();});
 $('#aiQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiSend();}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.target.close();});
 $('#backB').addEventListener('click',()=>{if(navDepth>0)history.back();else{navReset=true;location.replace('#home');}});
+/* החלקה שמאלה = חזרה (כמו החץ). לא מתחיל בתוך שורות שנגללות הצידה, בתוך חלון פתוח או בקצה המסך */
+(()=>{let sx=null,sy=0,st=0;const hs=el=>{for(;el&&el!==document.body;el=el.parentElement){if(el.matches('input,textarea,select,video,[role=slider],.ckvid'))return true;const cs=getComputedStyle(el);if(/(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+2)return true;}return false;};
+addEventListener('touchstart',e=>{sx=null;if(e.touches.length!==1||$('#backB').classList.contains('hide')||document.querySelector('dialog[open]'))return;const t=e.touches[0];if(t.clientX<22||t.clientX>innerWidth-22||hs(e.target))return;sx=t.clientX;sy=t.clientY;st=Date.now();},{passive:true});
+addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(dx<-70&&Math.abs(dx)>2*Math.abs(dy)&&Date.now()-st<700)$('#backB').click();},{passive:true});
+addEventListener('touchcancel',()=>{sx=null;},{passive:true});})();
 const vtOk=()=>!!document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rmOk=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rId=()=>(location.hash.match(/^#r-(.+)$/)||[])[1]||null;
