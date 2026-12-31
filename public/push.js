@@ -10,7 +10,8 @@
 
   const mock = (title, body) => `<div class="nmock" aria-hidden="true"><img src="/icon-96.png" alt=""><div><div class="nmh"><b>${title}</b><span>עכשיו</span></div><div class="nmb">${body}</div><div class="nms">אסתי בר מתכונים</div></div></div>`;
   const newest = () => { try { const R = window.EB && window.EB.R; return R && R[0] && R[0].title ? R[0].title : 'מיני טארטלטים במילוי קרמל מלוח'; } catch (e) { return 'מתכון חדש'; } };
-  const IOS_STEPS = `<p><b>באייפון צריך קודם להוסיף את האתר למסך הבית:</b></p>
+  const IOS_STEPS = `<p class="pimp"><b>חשוב: ההתראה עובדת רק מהאייקון שבמסך הבית, לא מספארי.</b></p>
+<p>עוד לא? ככה מוסיפים:</p>
 <ol class="psteps"><li>לוחצים בספארי על כפתור השיתוף <span aria-hidden="true">⬆️</span></li><li>בוחרים "הוספה למסך הבית"</li><li>פותחים את האתר מהאייקון החדש, ולוחצים כאן שוב</li></ol>`;
   // הטקסטים של שני סוגי ההתראות
   const T = {
@@ -20,6 +21,8 @@
       ios: 'כל בוקר ב־8:00 תקפוץ לך התראה כזאת, ובלחיצה עליה נפתח הטיפ של היום:',
       intro: 'כל בוקר ב־8:00 תקפוץ לך התראה כזאת, ולחיצה עליה פותחת את הטיפ של היום:',
       ask: 'כדי לא לפספס אף טיפ, לחצי כאן ונשלח לך אותו כל בוקר ב־8:00.',
+      done: 'כבר הוספת את האתר למסך הבית והפעלת שם התראה? אז הכל מוכן, והטיפ יגיע אלייך כל בוקר ב־8:00.',
+      mark: 'את מקבלת את הטיפ היומי כל בוקר',
       on: '✓ את רשומה! כל בוקר ב־8:00 תקפוץ לך התראה, ולחיצה עליה תביא אותך ישר לטיפ של היום.',
       go: 'לטיפ של היום',
       sure: 'בטוחה? בלי ההתראה קל לפספס טיפים.',
@@ -31,6 +34,8 @@
       ios: 'בכל פעם שעולה מתכון חדש תקפוץ לך התראה כזאת, ובלחיצה עליה נפתח המתכון:',
       intro: 'בכל פעם שעולה מתכון חדש תקפוץ לך התראה כזאת, ולחיצה עליה פותחת את המתכון:',
       ask: 'רוצה לדעת ראשונה על כל מתכון חדש? לחצי כאן ונשלח לך התראה.',
+      done: 'כבר הוספת את האתר למסך הבית והפעלת שם התראה? אז הכל מוכן, ותקבלי התראה על כל מתכון חדש.',
+      mark: 'את מקבלת התראה על כל מתכון חדש',
       on: '✓ את רשומה! בכל פעם שעולה מתכון חדש תקפוץ לך התראה, ולחיצה עליה תפתח את המתכון.',
       go: '',
       sure: 'בטוחה? בלי ההתראה קל לפספס מתכונים חדשים.',
@@ -84,6 +89,7 @@
       await post('/api/push/subscribe', { ...s.toJSON(), topic });
       localStorage.setItem(T[topic].ls, '1');
       document.dispatchEvent(new CustomEvent('eb:push'));
+      markLines();
       show(topic);
     } catch (e) {
       msg('משהו לא עבד. נסי שוב עוד רגע.');
@@ -99,6 +105,7 @@
         if (st && !st.tip && !st.rec) await s.unsubscribe();
       }
       localStorage.removeItem(T[topic].ls);
+      markLines();
       open(`<p>${T[topic].off}</p><p class="pmsg"></p>`);
     } catch (e) { msg('משהו לא עבד. נסי שוב עוד רגע.'); }
   }
@@ -106,7 +113,7 @@
   async function show(which) {
     topic = which === 'rec' ? 'rec' : 'tip';
     const t = T[topic];
-    if (isIOS && !standalone) { open(`<p>${t.ios}</p>${t.mock()}${IOS_STEPS}`); return; }
+    if (isIOS && !standalone) { open(`<p>${t.ios}</p>${t.mock()}<p>${t.done}</p>${IOS_STEPS}`); return; }
     if (!supported) { open('<p>הדפדפן הזה לא יודע לקבל התראות. אפשר לנסות מכרום או מספארי בגרסה עדכנית.</p>'); return; }
     const s = await currentSub().catch(() => null);
     if (s && Notification.permission === 'granted' && await isOn(s)) {
@@ -132,6 +139,25 @@
     else if (e.target.closest('[data-pu]')) unsubscribe();
     else if (e.target.closest('[data-pg]')) { dlg.close(); doneAt = 0; goTip(); }
   });
+
+  // מי שכבר רשומה: השורות של "הפעילי התראה" מראות שהיא כבר מקבלת
+  function markLines() {
+    const granted = supported && Notification.permission === 'granted';
+    document.querySelectorAll('#pushBtn,[data-push]').forEach((b) => {
+      const k = b.dataset.push === 'rec' ? 'rec' : 'tip';
+      const on = granted && localStorage.getItem(T[k].ls) === '1';
+      if (on && b.dataset.on !== '1') {
+        if (!b.dataset.orig) b.dataset.orig = b.innerHTML;
+        b.dataset.on = '1';
+        b.innerHTML = `<span aria-hidden="true">✓</span> ${T[k].mark}`;
+      } else if (!on && b.dataset.on === '1') {
+        b.dataset.on = ''; b.innerHTML = b.dataset.orig || b.innerHTML;
+      }
+    });
+  }
+  let mq = 0;
+  new MutationObserver(() => { if (!mq) mq = requestAnimationFrame(() => { mq = 0; markLines(); }); }).observe(document.body, { childList: true, subtree: true });
+  markLines();
 
   // מי שהגיעה מלחיצה על ההתראה: מגיעים ישר לטיפ היומי ופותחים אותו
   let going = false, doneAt = 0;
