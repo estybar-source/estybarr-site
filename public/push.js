@@ -10,9 +10,9 @@
 
   const mock = (title, body) => `<div class="nmock" aria-hidden="true"><img src="/icon-96.png" alt=""><div><div class="nmh"><b>${title}</b><span>עכשיו</span></div><div class="nmb">${body}</div><div class="nms">אסתי בר מתכונים</div></div></div>`;
   const newest = () => { try { const R = window.EB && window.EB.R; return R && R[0] && R[0].title ? R[0].title : 'מיני טארטלטים במילוי קרמל מלוח'; } catch (e) { return 'מתכון חדש'; } };
-  const IOS_STEPS = `<p class="pimp"><b>חשוב: ההתראה עובדת רק מהאייקון שבמסך הבית. פתחי את האתר משם ולחצי שוב על 'הפעילי התראה'.</b></p>
-<p>עוד לא? ככה מוסיפים:</p>
-<ol class="psteps"><li>לוחצים בספארי על כפתור השיתוף <span aria-hidden="true">⬆️</span></li><li>בוחרים "הוספה למסך הבית"</li><li>פותחים את האתר מהאייקון החדש, ולוחצים כאן שוב</li></ol>`;
+  const IOS_STEPS = `<p>עוד לא? ככה מוסיפים:</p>
+<ol class="psteps"><li>לוחצים בספארי על כפתור השיתוף <span aria-hidden="true">⬆️</span></li><li>בוחרים "הוספה למסך הבית"</li><li>פותחים את האתר <b>מהאייקון החדש</b>, ולוחצים כאן שוב</li></ol>
+<p class="pimp"><b>חשוב: ההתראה עובדת רק מהאייקון שבמסך הבית. פתחי את האתר משם ולחצי שוב על 'הפעילי התראה'.</b></p>`;
   // הטקסטים של שני סוגי ההתראות
   const T = {
     tip: {
