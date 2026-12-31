@@ -443,7 +443,7 @@
     mark('bar'); hit('nudge', 'bar_shown');
     const b = document.createElement('div');
     b.id = 'ebBar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'הזמנה להתחבר לאתר');
-    b.innerHTML = `<p><b>בואי להיות חלק מהקהילה</b><svg class="ebHrt" viewBox="228 216 144 114" width="30" height="24" aria-hidden="true"><path fill="#C47A57" d="M300.0 327.2C300.0 327.2 246.0 293.6 235.2 262.4C228.0 240.2 241.8 218.0 265.2 218.0C279.6 218.0 291.0 226.4 300.0 239.0C309.0 226.4 320.4 218.0 334.8 218.0C358.2 218.0 372.0 240.2 364.8 262.4C354.0 293.6 300.0 327.2 300.0 327.2Z"/></svg><span>ספר מתכונים משלך, שמחכה לך בכל מכשיר. אפשר גם לשאול שאלות, להעלות תמונות ולהתייעץ.</span></p><button type="button" class="btn pri" id="ebBarGo">התחברי לאתר</button><button type="button" class="ebx" id="ebBarX" aria-label="סגירה">×</button>`;
+    b.innerHTML = `<p><b>בואי להיות חלק <svg class="ebHrt" viewBox="228 216 144 114" width="26" height="21" role="img" aria-label="לב"><path fill="#C47A57" d="M300.0 327.2C300.0 327.2 246.0 293.6 235.2 262.4C228.0 240.2 241.8 218.0 265.2 218.0C279.6 218.0 291.0 226.4 300.0 239.0C309.0 226.4 320.4 218.0 334.8 218.0C358.2 218.0 372.0 240.2 364.8 262.4C354.0 293.6 300.0 327.2 300.0 327.2Z"/></svg></b><span>ספר מתכונים משלך, שמחכה לך בכל מכשיר. אפשר גם לשאול שאלות, להעלות תמונות ולהתייעץ.</span></p><button type="button" class="btn pri" id="ebBarGo">התחברי לאתר</button><button type="button" class="ebx" id="ebBarX" aria-label="סגירה">×</button>`;
     document.body.appendChild(b);
     requestAnimationFrame(() => b.classList.add('on'));
   }
@@ -585,7 +585,7 @@
 #ebCk,#ebBar,#ebFav{position:fixed;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;background:#fff;border:1.5px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(59,36,24,.18);padding:12px 14px;display:flex;gap:10px;align-items:center;transform:translateY(20px);opacity:0;transition:transform .35s ease,opacity .35s ease;max-width:560px;margin:auto}
 #ebCk.on,#ebBar.on,#ebFav.on{transform:none;opacity:1}
 #ebCk{flex-direction:column;align-items:stretch}#ebCk p{margin:0;font-size:14px;line-height:1.5}#ebCk p a{color:var(--deep)}#ebCk .row{display:flex;gap:8px;margin-top:10px}#ebCk .btn{flex:1 1 0;padding:10px;min-height:44px;line-height:1.2;margin:0;box-shadow:none;border:1.5px solid transparent;font-weight:600}#ebCk .btn.pri{border-color:var(--acc);font-weight:800}#ebCk .btn.sec{border-color:var(--line)}
-#ebBar p,#ebFav p{margin:0;flex:1;font-size:14px;line-height:1.4}#ebBar p{text-align:center}#ebBar .ebHrt{display:block;margin:6px auto 4px}#ebBar p span{display:block;font-size:14px}#ebBar p b,#ebFav p b{display:block;font-size:15px;color:var(--deep)}
+#ebBar p,#ebFav p{margin:0;flex:1;font-size:14px;line-height:1.4}#ebBar p{text-align:center}#ebBar .ebHrt{display:inline-block;vertical-align:-4px;margin-inline-start:2px}#ebBar p b{margin-bottom:4px}#ebBar p span{display:block;font-size:14px}#ebBar p b,#ebFav p b{display:block;font-size:15px;color:var(--deep)}
 #ebBar{flex-direction:column;align-items:stretch;padding:14px 16px 12px}#ebBar p{padding-inline-end:26px}#ebBar .btn{width:100%;padding:10px 16px}
 .ebx{all:unset;cursor:pointer;font-size:22px;line-height:1;padding:4px 6px;opacity:.6;position:absolute;top:8px;inset-inline-end:8px}
 #ebFav{flex-direction:column;align-items:stretch}#ebFav .row{display:flex;gap:8px}#ebFav .btn{flex:1;padding:10px}
