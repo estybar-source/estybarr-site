@@ -862,3 +862,6 @@ dialog.aid[open]{display:flex}
 .seg .chip{border-radius:8px!important}
 .tab{border-radius:12px}
 .k,.home .shbt .shtag{border-radius:6px}
+/* קו מתחת ל"לעוזר החכם" כדי שיהיה ברור שזה לחיץ, ובלי מסגרת שחורה סביב המצרכים אחרי לחיצה ברקע */
+.aiq-ing .aiu{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+#ingr:focus,#ingr:focus-visible{outline:none}

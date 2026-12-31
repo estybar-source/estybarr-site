@@ -12,7 +12,7 @@
 <title>אסתי בר מתכונים</title>
 <meta name="claude:search" content="A Hebrew recipes website, phone first, built from a cook's own Instagram reels. Readers browse a photo grid of recipes, search, filter by category and by dairy, meat or pareve, and open a recipe page with tick-off ingredients and steps, a cooking mode that keeps the screen on, saving to favorites. Also a coupons tab and a personal area, in apricot and cocoa colors.">
 <link rel="preload" href="fonts/heebo-he.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=35">
+<link rel="stylesheet" href="app.css?v=36">
 <script>if(/[?&]hdr=0\b/.test(location.search))document.documentElement.classList.add("hdr0");</script>
 <script>if(!/[?&]sig=0\b/.test(location.search)){var l=document.createElement("link");l.rel="stylesheet";l.href="sig.css?v=2";document.head.appendChild(l);}</script>
 <link rel="stylesheet" href="cook.css?v=3">
@@ -214,7 +214,7 @@ recipe(r){const tk=ls.get('eb_tick_'+r.id,{i:[],s:[]});const n=r.groups.reduce((
  <div class="cookbar"><div class="cook"><div><strong>המסך נשאר דולק</strong><p>כדי שלא ייכבה בזמן שמבשלים</p></div><button class="sw" type="button" role="switch" aria-checked="${!!lock}" aria-label="המסך נשאר דולק" id="cook"></button></div></div>
  ${r.groups.length?`<div class="sech"><h2>מצרכים</h2><small id="cnt"></small></div>`:''}
  ${r.groups.map(g=>`${r.groups.length>1?`<h3 class="g">${esc(g.name.replace('מצרכים ',''))}</h3>`:''}<ul class="ing">${g.items.map(it=>{const j=ix++;return `<li><label><input type="checkbox" data-i="${j}" ${tk.i.includes(j)?'checked':''}><span class="box" aria-hidden="true"></span><span class="it">${esc(it)}</span></label></li>`;}).join('')}</ul>`).join('')}
- <button type="button" class="lk aiq aiq-ing" data-ai="ask" hidden>${IC.spark}יש לך שאלה על המצרכים? לעוזר החכם</button>
+ <button type="button" class="lk aiq aiq-ing" data-ai="ask" hidden>${IC.spark}יש לך שאלה על המצרכים? <span class="aiu">לעוזר החכם</span></button>
  </aside><section class="rp-steps">
  ${r.steps.length?`<div class="sech"><h2>אופן ההכנה</h2></div><p class="hint">אפשר ללחוץ על שלב שסיימת כדי לסמן אותו.</p>`:''}
  <ol class="steps">${(()=>{let n=0;return r.steps.map((s,j)=>typeof s==='object'?(n=0,`<li class="sh"><h3 class="g">${esc(s.h)}</h3></li>`):`<li><button type="button" class="step" data-s="${j}" aria-pressed="${tk.s.includes(j)}"><span class="num">${++n}</span><span>${esc(s)}</span></button></li>`).join('');})()}</ol>
