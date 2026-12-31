@@ -10,7 +10,7 @@
 
   const mock = (title, body) => `<div class="nmock" aria-hidden="true"><img src="/icon-96.png" alt=""><div><div class="nmh"><b>${title}</b><span>עכשיו</span></div><div class="nmb">${body}</div><div class="nms">אסתי בר מתכונים</div></div></div>`;
   const newest = () => { try { const R = window.EB && window.EB.R; return R && R[0] && R[0].title ? R[0].title : 'מיני טארטלטים במילוי קרמל מלוח'; } catch (e) { return 'מתכון חדש'; } };
-  const IOS_STEPS = `<p class="pimp"><b>חשוב: ההתראה עובדת רק מהאייקון שבמסך הבית, לא מספארי.</b></p>
+  const IOS_STEPS = `<p class="pimp"><b>חשוב: ההתראה עובדת רק מהאייקון שבמסך הבית. פתחי את האתר משם ולחצי שוב על 'הפעילי התראה'.</b></p>
 <p>עוד לא? ככה מוסיפים:</p>
 <ol class="psteps"><li>לוחצים בספארי על כפתור השיתוף <span aria-hidden="true">⬆️</span></li><li>בוחרים "הוספה למסך הבית"</li><li>פותחים את האתר מהאייקון החדש, ולוחצים כאן שוב</li></ol>`;
   // הטקסטים של שני סוגי ההתראות
@@ -23,6 +23,7 @@
       ask: 'כדי לא לפספס אף טיפ, לחצי כאן ונשלח לך אותו כל בוקר ב־8:00.',
       done: 'כבר הוספת את האתר למסך הבית והפעלת שם התראה? אז הכל מוכן, והטיפ יגיע אלייך כל בוקר ב־8:00.',
       mark: 'את מקבלת את הטיפ היומי כל בוקר',
+      offer: 'רוצה לקבל גם את הטיפ היומי כל בוקר?',
       on: '✓ את רשומה! כל בוקר ב־8:00 תקפוץ לך התראה, ולחיצה עליה תביא אותך ישר לטיפ של היום.',
       go: 'לטיפ של היום',
       sure: 'בטוחה? בלי ההתראה קל לפספס טיפים.',
@@ -36,6 +37,7 @@
       ask: 'רוצה לדעת ראשונה על כל מתכון חדש? לחצי כאן ונשלח לך התראה.',
       done: 'כבר הוספת את האתר למסך הבית והפעלת שם התראה? אז הכל מוכן, ותקבלי התראה על כל מתכון חדש.',
       mark: 'את מקבלת התראה על כל מתכון חדש',
+      offer: 'רוצה לדעת ראשונה גם על כל מתכון חדש?',
       on: '✓ את רשומה! בכל פעם שעולה מתכון חדש תקפוץ לך התראה, ולחיצה עליה תפתח את המתכון.',
       go: '',
       sure: 'בטוחה? בלי ההתראה קל לפספס מתכונים חדשים.',
@@ -71,9 +73,12 @@
     if (!r.ok || !j.ok) throw new Error(j.error || 'failed');
     return j;
   }
-  async function isOn(s) {
-    try { const j = await post('/api/push/status', { endpoint: s.endpoint }); localStorage.setItem(T[topic].ls, j[topic] ? '1' : ''); return !!j[topic]; }
-    catch (e) { return localStorage.getItem(T[topic].ls) === '1'; }
+  async function status(s) {
+    try {
+      const j = await post('/api/push/status', { endpoint: s.endpoint });
+      for (const k of ['tip', 'rec']) localStorage.setItem(T[k].ls, j[k] ? '1' : '');
+      return { tip: !!j.tip, rec: !!j.rec };
+    } catch (e) { return { tip: localStorage.getItem(T.tip.ls) === '1', rec: localStorage.getItem(T.rec.ls) === '1' }; }
   }
 
   async function subscribe() {
@@ -116,8 +121,11 @@
     if (isIOS && !standalone) { open(`<p>${t.ios}</p>${t.mock()}<p>${t.done}</p>${IOS_STEPS}`); return; }
     if (!supported) { open('<p>הדפדפן הזה לא יודע לקבל התראות. אפשר לנסות מכרום או מספארי בגרסה עדכנית.</p>'); return; }
     const s = await currentSub().catch(() => null);
-    if (s && Notification.permission === 'granted' && await isOn(s)) {
-      open(`<p class="pok">${t.on}</p>${t.go ? `<div class="pbtns"><button type="button" class="btn pri" data-pg>${t.go}</button></div>` : ''}<button type="button" class="pstop" data-pq>הפסקת ההתראות</button><p class="pmsg" role="status"></p>`);
+    const st = s && Notification.permission === 'granted' ? await status(s) : null;
+    if (st && st[topic]) {
+      const other = topic === 'tip' ? 'rec' : 'tip';
+      const offer = st[other] ? '' : `<button type="button" class="tpush tpush2 pother" data-po="${other}">${T[other].offer} <u>הפעילי התראה</u></button>`;
+      open(`<p class="pok">${t.on}</p>${t.go ? `<div class="pbtns"><button type="button" class="btn pri" data-pg>${t.go}</button></div>` : ''}${offer}<button type="button" class="pstop" data-pq>הפסקת ההתראות</button><p class="pmsg" role="status"></p>`);
       return;
     }
     if (Notification.permission === 'denied') {
@@ -131,12 +139,13 @@
   }
 
   document.addEventListener('click', (e) => {
-    const pb = e.target.closest('#pushBtn,[data-push]');
+    const pb = !(dlg && dlg.contains(e.target)) && e.target.closest('#pushBtn,[data-push]');
     if (pb) { e.preventDefault(); show(pb.dataset.push); return; }
     if (!dlg || !dlg.contains(e.target)) return;
     if (e.target.closest('[data-ps]')) subscribe();
     else if (e.target.closest('[data-pq]')) sure();
     else if (e.target.closest('[data-pu]')) unsubscribe();
+    else if (e.target.closest('[data-po]')) { topic = e.target.closest('[data-po]').dataset.po === 'rec' ? 'rec' : 'tip'; subscribe(); }
     else if (e.target.closest('[data-pg]')) { dlg.close(); doneAt = 0; goTip(); }
   });
 
