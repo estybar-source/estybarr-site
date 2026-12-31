@@ -101,6 +101,11 @@ h3{font-size:.84em;color:#9E5A3A;margin:.55em 0 .15em;font-weight:800}
 .wa span{font-size:14px;font-weight:600}
 .wa b{font-size:16.5px;font-weight:800;color:#F2C9AE;direction:ltr;unicode-bidi:isolate;letter-spacing:.02em}
 .bot .site{font-size:11.5px;opacity:.75;letter-spacing:.05em;direction:ltr;white-space:nowrap}
+.wrap .sheet+.sheet{margin-top:18px}
+.k.part{background:#3F2228;color:#FDF3EC}
+.cont{margin-top:.8em;text-align:left;font-size:.86em;font-weight:800;color:#C47A57}
+.h1s{font-size:1.3em;margin:-.3em 0 .8em}
+h2 .cnt{font-size:.7em;font-weight:600;color:#7A6460}
 .msg{padding:120px 30px;text-align:center;font-size:17px;color:var(--deep)}
 
 @media screen and (max-width:575px){.sheet{zoom:var(--z,1)}}
@@ -108,7 +113,8 @@ h3{font-size:.84em;color:#9E5A3A;margin:.55em 0 .15em;font-weight:800}
   html,body{background:#fff}
   .bar,.how{display:none!important}
   .wrap{padding:0}
-  .sheet{box-shadow:none;zoom:1!important;margin:0}
+  .sheet{box-shadow:none;zoom:1!important;margin:0!important;break-after:page;page-break-after:always}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
 }
 </style>
 </head>
@@ -117,7 +123,7 @@ h3{font-size:.84em;color:#9E5A3A;margin:.55em 0 .15em;font-weight:800}
  <button type="button" id="img"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8.5 8.5"/></svg><span>שמירה כתמונה</span></button>
  <button type="button" id="pr" class="alt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v6.5H7z"/></svg><span>הדפסה או PDF</span></button></div>
 <p class="how" id="how">"שמירה כתמונה" שומרת את המתכון בגודל סטורי. "הדפסה או PDF": במחשב ובאנדרואיד בוחרים "שמירה כ־PDF", ובאייפון לוחצים על כפתור השיתוף ובוחרים "שמירה בקבצים".</p>
-<div class="wrap"><article class="sheet" id="sheet"><p class="msg">טוען את המתכון…</p></article></div>
+<div class="wrap" id="pages"><article class="sheet"><p class="msg">טוען את המתכון…</p></article></div>
 <script src="print-assets/qrcode.js"></script>
 <script>
 // הפרטים של אסתי. משנים כאן אם משהו מתעדכן.
@@ -195,76 +201,124 @@ function ingCols(r,two){
   const B=rows.slice(cut);if(B.length&&!B[0].h&&multi){let k=cut-1;while(k>=0&&!rows[k].h)k--;if(k>=0)B.unshift({h:rows[k].h});}
   return `<div class="col">${html(rows.slice(0,cut))}</div><div class="col">${html(B)}</div>`;
 }
-function render(r){
+// חלקי הדף: ראש (לוגו, תמונה, כותרת) ובלוקים שאפשר לפצל בין שני חלקים
+function parts(r){
   const items=r.groups.reduce((a,g)=>a+g.items.length,0);
-  let n=0;
-  const steps=r.steps.map(s=>typeof s==='object'?(n=0,`<li class="sh"><h3>${esc(s.h)}</h3></li>`):`<li><span class="n">${++n}</span><p>${esc(s)}</p></li>`).join('');
   const tip=outA(r)[0]||'';
   const facts=[r.yield?`<div><b>כמות:</b> ${esc(r.yield)}</div>`:'',...(r.meta||[]).map(m=>`<div><b>${esc(m[2])}:</b> ${esc(m[1])}</div>`)].join('');
-  return `<div class="main">
-  <header class="top"><img src="print-assets/logo.svg" alt="אסתי בר"><div class="tg">${r.kosher?`<span class="k k-${esc(r.kosher)}">${esc(r.kosher)}</span>`:''}${r.cat?`<span class="k">${catIc(r.cat)}${esc(r.cat)}</span>`:''}</div></header>
+  const head=`<header class="top"><img src="print-assets/logo.svg" alt="אסתי בר"><div class="tg"><span class="k part" hidden></span>${r.kosher?`<span class="k k-${esc(r.kosher)}">${esc(r.kosher)}</span>`:''}${r.cat?`<span class="k">${catIc(r.cat)}${esc(r.cat)}</span>`:''}</div></header>
   <section class="hero${r.img?'':' noimg'}">${r.img?`<div class="cover"><img src="${esc(r.img)}" alt=""${r.imgPos?` style="object-position:${esc(r.imgPos)}"`:''}>${coverWave}</div>`:''}
-   <div><h1>${esc(r.title)}</h1>${SQ}${r.sponsor?`<p class="spons">${esc(r.sponsor)}</p>`:''}${facts?`<div class="facts">${facts}</div>`:''}</div></section>
-  ${items?`<section class="ingw${items>8?' two':''}"><h2>${DOOD.bowl}מצרכים</h2><div class="cols">${ingCols(r,items>8)}</div></section>`:''}
-  ${r.steps.length?`<h2>${DOOD.whisk}אופן ההכנה</h2><ol class="steps">${steps}</ol>`:''}
-  ${tip?`<div class="tip"><b>${DOOD.spoon}מאסתי, באהבה</b><p>${esc(tip.replace(/^הטיפ שלי:\s*/,''))}</p></div>`:''}
-  <div class="end"><b>בתיאבון!</b> עוד מתכונים מחכים לכם באתר ${esc(ESTY.site)}</div>
-  </div>${side(r)}${bot()}`;
+   <div><h1>${esc(r.title)}</h1>${SQ}${r.sponsor?`<p class="spons">${esc(r.sponsor)}</p>`:''}${facts?`<div class="facts">${facts}</div>`:''}</div></section>`;
+  const blocks=[];
+  if(items)blocks.push({t:'ing',h:`<section class="ingw${items>8?' two':''}"><h2>${DOOD.bowl}מצרכים</h2><div class="cols">${ingCols(r,items>8)}</div></section>`});
+  let n=0;
+  r.steps.forEach(st=>blocks.push(typeof st==='object'?(n=0,{t:'sh',h:`<li class="sh"><h3>${esc(st.h)}</h3></li>`}):{t:'step',h:`<li><span class="n">${++n}</span><p>${esc(st)}</p></li>`}));
+  if(tip)blocks.push({t:'tip',h:`<div class="tip"><b>${DOOD.spoon}מאסתי, באהבה</b><p>${esc(tip.replace(/^הטיפ שלי:\s*/,''))}</p></div>`});
+  blocks.push({t:'end',h:`<div class="end"><b>בתיאבון!</b> עוד מתכונים מחכים לכם באתר ${esc(ESTY.site)}</div>`});
+  return {head,blocks};
 }
-// מקטינים את הכתב עד שהכול נכנס לעמוד אחד בגודל סטורי. מתכון ארוך מאוד יוצא קצת יותר ארוך.
-function fitSheet(sh){
-  let k=1;sh.style.setProperty('--k',k);
-  while(sh.scrollHeight>H&&k>0.8){k=+(k-0.02).toFixed(2);sh.style.setProperty('--k',k);}
-  // מתכון קצר: מגדילים מעט את הכתב כדי למלא את העמוד
+const frag=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild;};
+function newSheet(wrap,r){const a=document.createElement('article');a.className='sheet';a.innerHTML=`<div class="main"></div>${side(r)}${bot()}`;wrap.appendChild(a);return a;}
+const stepsH2=cont=>`<h2>${DOOD.whisk}אופן ההכנה${cont?' <small class="cnt">(המשך)</small>':''}</h2>`;
+// מסדרים את המתכון בדף אחד, ואם צריך מפצלים לכמה חלקים בגודל סטורי
+function layout(wrap,r,k,split){
+  wrap.innerHTML='';const {head,blocks}=parts(r);const sheets=[];
+  let sh=newSheet(wrap,r),main=sh.querySelector('.main'),ol=null;sh.style.setProperty('--k',k);sheets.push(sh);
+  main.insertAdjacentHTML('beforeend',head);
+  const contNote=()=>frag(`<div class="cont">ממשיך בחלק הבא ←</div>`);
+  let cont=split?main.appendChild(contNote()):null;
+  const add=bl=>{
+    if(bl.t==='sh'||bl.t==='step'){if(!ol){main.insertBefore(frag(stepsH2(sheets.length>1&&sheets.some((x,i)=>i<sheets.length-1&&x.querySelector('.steps')))),cont);ol=main.insertBefore(frag('<ol class="steps"></ol>'),cont);}const li=frag(bl.h);ol.appendChild(li);return [li];}
+    ol=null;return [main.insertBefore(frag(bl.h),cont)];};
+  const over=()=>sh.scrollHeight>H+1;
+  for(let i=0;i<blocks.length;i++){
+    const els=add(blocks[i]);
+    if(!split||!over())continue;
+    // לא נכנס: מעבירים לחלק חדש (כותרת משנה עוברת יחד עם השלב שאחריה)
+    els.forEach(e=>e.remove());
+    if(blocks[i].t==='end')continue;
+    let carry=[];const last=ol&&ol.lastElementChild;
+    if(blocks[i].t==='step'&&last&&last.classList.contains('sh')){carry=[last.outerHTML];last.remove();}
+    if(ol&&!ol.children.length){ol.previousElementSibling.remove();ol.remove();}
+    const pageHasContent=main.querySelector('.ingw,.steps li,.tip');
+    if(!pageHasContent){add(blocks[i]);continue;}
+    sh=newSheet(wrap,r);main=sh.querySelector('.main');sh.style.setProperty('--k',k);sheets.push(sh);ol=null;
+    main.insertAdjacentHTML('beforeend',`<header class="top"><img src="print-assets/logo.svg" alt="אסתי בר"><div class="tg"><span class="k part"></span></div></header><h1 class="h1s">${esc(r.title)}</h1>`);
+    cont=main.appendChild(contNote());
+    if(carry.length){add({t:'sh',h:carry[0]});}
+    add(blocks[i]);
+  }
+  return sheets;
+}
+function finish(sheets){
+  const N=sheets.length;
+  sheets.forEach((sh,i)=>{
+    const c=sh.querySelector('.cont');if(c&&i===N-1)c.remove();
+    const p=sh.querySelector('.part');if(p){if(N>1){p.hidden=false;p.textContent=`חלק ${i+1} מתוך ${N}`;}else p.remove();}
+    const h=Math.max(H,sh.scrollHeight);sh.style.minHeight=h+'px';
+    const sd=sh.querySelector('.side'),bt=sh.querySelector('.bot');
+    sd.querySelector('.vedge').outerHTML=waveV(sd.offsetHeight,'#3F2228');sd.querySelector('.edge').style.height=sd.offsetHeight+'px';
+    bt.querySelector('.hedge').outerHTML=waveH(W,'#3F2228');
+  });
+  const h=Math.max(...sheets.map(s=>s.offsetHeight));
+  document.getElementById('pg').textContent=`@page{size:${W}px ${Math.ceil(h)+2}px;margin:0}`;
+}
+// מתכון רגיל: דף אחד, הכתב מתכווץ מעט אם צריך. מתכון ארוך: שני חלקים (או יותר) בכתב נוח לקריאה.
+const KMIN=0.88,KSPLIT=0.96;
+function build(wrap,r){
+  let k=1,sheets=layout(wrap,r,k,false),sh=sheets[0];
+  while(sh.scrollHeight>H+1&&k>KMIN){k=+(k-0.02).toFixed(2);sh.style.setProperty('--k',k);}
+  if(sh.scrollHeight>H+1){
+    // מתכון ארוך: מחפשים כתב נוח שבו המתכון נכנס בשני חלקים
+    let ks=KSPLIT;sheets=layout(wrap,r,ks,true);
+    while(sheets.length>2&&ks>0.78){ks=+(ks-0.02).toFixed(2);sheets=layout(wrap,r,ks,true);}
+    finish(sheets);return sheets;}
   const used=()=>{const e=sh.querySelector('.end');return e.offsetTop+e.offsetHeight+14+sh.querySelector('.bot').offsetHeight;};
   while(k>=1&&k<1.3&&used()<H-12){k=+(k+0.02).toFixed(2);sh.style.setProperty('--k',k);if(used()>H){k=+(k-0.02).toFixed(2);sh.style.setProperty('--k',k);break;}}
-  const h=Math.max(H,sh.scrollHeight);
-  sh.style.minHeight=h+'px';
-  document.getElementById('pg').textContent=`@page{size:${W}px ${h}px;margin:0}`;
-  const sd=sh.querySelector('.side'),bt=sh.querySelector('.bot');
-  sd.querySelector('.vedge').outerHTML=waveV(sd.offsetHeight,'#3F2228');sd.querySelector('.edge').style.height=sd.offsetHeight+'px';
-  bt.querySelector('.hedge').outerHTML=waveH(W,'#3F2228');
+  finish(sheets);return sheets;
 }
-const fitView=()=>{const w=document.documentElement.clientWidth-16;document.getElementById('sheet').style.setProperty('--z',Math.min(1,w/W));};
+const fitView=()=>{const w=document.documentElement.clientWidth-16;document.documentElement.style.setProperty('--z',Math.min(1,w/W));};
+let SHEETS=[];
 (async()=>{
   const q=new URLSearchParams(location.search), id=q.get('r')||'';
-  const sh=document.getElementById('sheet');
+  const wrap=document.getElementById('pages');
   document.getElementById('back').href='/#r-'+encodeURIComponent(id);
   fitView();addEventListener('resize',fitView);
   try{
     const R=await (await fetch('recipes.json',{cache:'no-cache'})).json();
     const r=R.find(x=>x.id===id);
-    if(!r){sh.innerHTML='<p class="msg">לא מצאתי את המתכון הזה. אפשר לחזור לאתר ולבחור מתכון.</p>';return;}
+    if(!r){wrap.innerHTML='<article class="sheet"><p class="msg">לא מצאתי את המתכון הזה. אפשר לחזור לאתר ולבחור מתכון.</p></article>';return;}
     R0=r;document.title=r.title+' - אסתי בר';
-    sh.innerHTML=render(r);
+    wrap.innerHTML=`<article class="sheet"><div class="main">${parts(r).head}</div></article>`;
     await document.fonts.ready;
-    await Promise.all([...sh.querySelectorAll('img')].map(i=>i.complete?0:new Promise(ok=>{i.onload=i.onerror=ok;})));
-    fitSheet(sh);
-    document.body.dataset.ready='1';
-    // מכינים את התמונה מראש, כדי שבאייפון חלון השיתוף ייפתח מיד בלחיצה
-    setTimeout(()=>{PRE=makeBlob();PRE.catch(()=>{PRE=null;});},600);
-  }catch(e){sh.innerHTML='<p class="msg">משהו השתבש בטעינה. אפשר לנסות לרענן את הדף.</p>';}
+    await Promise.all([...wrap.querySelectorAll('img')].map(i=>i.complete?0:new Promise(ok=>{i.onload=i.onerror=ok;})));
+    SHEETS=build(wrap,r);
+    await Promise.all([...wrap.querySelectorAll('img')].map(i=>i.complete?0:new Promise(ok=>{i.onload=i.onerror=ok;})));
+    document.body.dataset.ready='1';document.body.dataset.parts=SHEETS.length;
+    // מכינים את התמונות מראש, כדי שבאייפון חלון השיתוף ייפתח מיד בלחיצה
+    setTimeout(()=>{PRE=makeBlobs();PRE.catch(()=>{PRE=null;});},600);
+  }catch(e){wrap.innerHTML='<article class="sheet"><p class="msg">משהו השתבש בטעינה. אפשר לנסות לרענן את הדף.</p></article>';}
 })();
 document.getElementById('pr').addEventListener('click',()=>window.print());
-// שמירה כתמונה PNG ברוחב 1080 (סטורי)
+// שמירה כתמונה: PNG ברוחב 2160 לכל חלק
 const loadLib=()=>window.modernScreenshot?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='print-assets/modern-screenshot.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});
 let PRE=null;
-const makeBlob=async()=>{const sh=document.getElementById('sheet');await loadLib();const z=sh.style.zoom;sh.style.zoom='1';try{return await modernScreenshot.domToBlob(sh,{scale:2160/W,type:'image/png',backgroundColor:'#ffffff'});}finally{sh.style.zoom=z;}};
-window.storyBlob=()=>PRE||(PRE=makeBlob());
+const makeBlobs=async()=>{await loadLib();const out=[];for(const sh of SHEETS){const z=sh.style.zoom;sh.style.zoom='1';try{out.push(await modernScreenshot.domToBlob(sh,{scale:2160/W,type:'image/png',backgroundColor:'#ffffff'}));}finally{sh.style.zoom=z;}}return out;};
+window.storyBlobs=()=>PRE||(PRE=makeBlobs());
 document.getElementById('img').addEventListener('click',async e=>{
-  const b=e.currentTarget, lb=b.querySelector('span'), sh=document.getElementById('sheet');
+  const b=e.currentTarget, lb=b.querySelector('span');
   if(!R0||b.disabled)return;
   const t=lb.textContent;b.disabled=true;lb.textContent='מכינה את התמונה…';
   try{
-    const blob=await window.storyBlob();
-    const name=(R0.title||'מתכון').replace(/[\\/:*?"<>|]/g,'')+' - אסתי בר.png';
-    const file=new File([blob],name,{type:'image/png'});
-    if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file]});}catch(_){}
+    const blobs=await window.storyBlobs(),N=blobs.length;
+    const base=(R0.title||'מתכון').replace(/[\\/:*?"<>|]/g,'')+' - אסתי בר';
+    const files=blobs.map((bl,i)=>new File([bl],base+(N>1?` - חלק ${i+1} מתוך ${N}`:'')+'.png',{type:'image/png'}));
+    if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files})){
+      try{await navigator.share({files});}catch(_){}
     }else{
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+      for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);await new Promise(ok=>setTimeout(ok,700));}
     }
-  }catch(err){alert('לא הצלחתי ליצור את התמונה. אפשר לנסות שוב, או להשתמש ב"הדפסה או PDF".');}
+  }catch(err){PRE=null;alert('לא הצלחתי ליצור את התמונה. אפשר לנסות שוב, או להשתמש ב"הדפסה או PDF".');}
   finally{b.disabled=false;lb.textContent=t;}
 });
 </script>
