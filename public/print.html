@@ -101,6 +101,19 @@ h3{font-size:.84em;color:var(--acc);margin:.5em 0 .2em;font-weight:800}
   .sheet{box-shadow:none;zoom:1!important;margin:0}
 }
 </style>
+<!-- נגישות: ההעדפות מהאתר חלות גם כאן (ניגודיות גבוהה, עצירת תנועה); העיצוב הרגיל לא משתנה -->
+<link rel="stylesheet" href="a11y.css?v=6">
+<script>try{var ax=JSON.parse(localStorage.getItem("eb_ax")||"{}"),dc=document.documentElement.classList;if(ax.hc)dc.add("ax-hc");if(ax.still)dc.add("ax-still");if(ax.links)dc.add("ax-links");if(ax.t||ax.hc||ax.still||ax.links)dc.add("ax-on");}catch(e){}</script>
+<style id="axp">
+:root{--nav:0px;--c-surface:#FFFAF6;--c-deep:#3F2228;--c-line-2:#DDBFAE;--c-ink:#2C1A17;--c-ink-2:#6E5A5C;--c-on-dark:#FDF3EC;--c-gold:#F2C9AE;--c-sunk:#F4E6DC;--c-line:#EDDBD0;--f-body:EBHeebo,Heebo,Arial,sans-serif;--t-sm:14px;--sh-1:0 6px 16px -10px rgba(63,34,40,.25)}
+html.ax-hc{--acc:#7A4329;--deep:#22110F;--ink:#140B09;--line:#7A6460}
+#axd{border:0;border-radius:16px;padding:20px;width:min(480px,92vw);background:var(--c-surface);color:var(--c-ink);font-family:var(--f-body)}
+#axd::backdrop{background:rgba(48,36,34,.45)}
+#axd h3{margin:0 0 4px;font-size:20px}#axd p{margin:0 0 10px;font-size:14px;color:var(--c-ink-2)}
+#axd .circ{width:38px;height:38px;border-radius:999px;background:var(--c-sunk);border:1px solid var(--c-line);display:grid;place-items:center;cursor:pointer;padding:0}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media print{.axfab{display:none!important}}
+</style>
 </head>
 <body>
 <div class="bar"><a class="back" id="back" href="/">→ חזרה</a><span class="sp"></span>
@@ -203,6 +216,7 @@ document.getElementById('img').addEventListener('click',async e=>{
   finally{b.disabled=false;lb.textContent=t;}
 });
 </script>
+<script src="a11y.js?v=4"></script>
 <script>if(/[?&]axe=1\b/.test(location.search)){var s=document.createElement("script");s.src="/__axe/run.js";document.head.appendChild(s);}</script><!--AXE-PREVIEW-ONLY-->
 </body>
 </html>
