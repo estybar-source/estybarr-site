@@ -84,6 +84,7 @@
     if (e.target.closest('.step')) tool('step');
     else if (e.target.closest('#cook')) tool('cook');
     else if (e.target.closest('[data-ai]')) tool('ai');
+    else if (e.target.closest('a[href^="print.html"]')) tool('print');
   }, true);
   addEventListener('hashchange', () => used.clear());
   let lastView = '';
@@ -142,6 +143,8 @@
     const t = e.target.closest('[data-ev]'); if (t) hit('ev', String(t.dataset.ev).toLowerCase().slice(0, 64));
   }, true);
 
+  // each question sent to the AI is counted (the question itself is not sent here)
+  window.addEventListener('submit', (e) => { if (e.target.id === 'aiF') { const h = location.hash.slice(1); hit('ask', h.startsWith('r-') ? h.slice(2) : '-'); } }, true);
   // ---------- server sync of likes and favorites ----------
   const curId = () => { const h = location.hash.slice(1); return h.startsWith('r-') ? h.slice(2) : ''; };
   document.addEventListener('click', (e) => {
@@ -433,7 +436,13 @@
   const DAY = 864e5;
   const quiet = (k, days) => Date.now() - (ls.get('eb_n_' + k, 0) || 0) < days * DAY;
   const mark = (k) => ls.set('eb_n_' + k, Date.now());
+  // different girls per recipe: once a day per phone, with no id
+  function dayOnce(id) {
+    try { const d = new Date().toISOString().slice(0, 10); let o = JSON.parse(localStorage.getItem('eb_rd') || '{}'); if (o.d !== d) o = { d, ids: [] };
+      if (!o.ids.includes(id)) { o.ids.push(id); localStorage.setItem('eb_rd', JSON.stringify(o)); hit('urecipe', id); } } catch (e) {}
+  }
   function seenRecipe(id) {
+    dayOnce(id);
     const l = ls.get('eb_seen', []);
     if (!l.includes(id)) { l.push(id); ls.set('eb_seen', l.slice(-30)); }
     if (l.length >= 2 && !S.me && S.cfg.signin && !quiet('bar', 7)) setTimeout(showBar, 2500);
@@ -485,14 +494,14 @@
     if (!((S.me && S.me.adminUrl) || (S.cfg && S.cfg.views))) return;
     if ((!VW.v || Date.now() - VW.at > 60e3) && !VW.busy) {
       VW.busy = true;
-      try { const r = await fetch('/api/views', { credentials: 'same-origin', cache: 'no-store' }).then((x) => x.ok ? x.json() : null); if (r && r.ok) { VW.v = r.views; VW.at = Date.now(); } } catch (e) {}
+      try { const r = await fetch('/api/views', { credentials: 'same-origin', cache: 'no-store' }).then((x) => x.ok ? x.json() : null); if (r && r.ok) { VW.v = r.views; VW.u = r.uniq || {}; VW.at = Date.now(); } } catch (e) {}
       VW.busy = false;
     }
     if (!VW.v) return;
     const h = location.hash.slice(1);
     if (h.startsWith('r-')) {
       const t = document.querySelector('main h1, h1'); const id = h.slice(2);
-      if (t && !t.parentNode.querySelector('.ebv')) t.insertAdjacentHTML('afterend', `<p class="ebv">${fmtV(VW.v[id])}</p>`);
+      if (t && !t.parentNode.querySelector('.ebv')) t.insertAdjacentHTML('afterend', `<p class="ebv">${fmtV(VW.v[id])}${VW.u && VW.u[id] ? ` · ${VW.u[id].toLocaleString('he-IL')} ${VW.u[id] === 1 ? 'גולשת' : 'בנות שונות'}` : ''}</p>`);
     }
     $$('a.card[href^="#r-"]').forEach((a) => { if (a.querySelector('.ebv')) return; const id = a.getAttribute('href').slice(3); const b = a.querySelector('b'); if (b) b.insertAdjacentHTML('afterend', `<small class="ebv">${fmtV(VW.v[id])}</small>`); });
   }

@@ -75,6 +75,7 @@ label.f{display:block;margin:10px 0 4px;font-weight:700;font-size:14px;color:var
  <button type="button" data-tab="recipes">מתכונים</button>
  <button type="button" data-tab="coupons">קופונים</button>
  <button type="button" data-tab="beh">התנהגות</button>
+ <button type="button" data-tab="journ">יומן גולשות</button>
  <button type="button" data-tab="ailog">שאלות ל־AI</button>
  <button type="button" data-tab="aff">שותפים והמלצות</button>
  <button type="button" data-tab="comments">תגובות <span id="pc"></span></button>
@@ -138,7 +139,7 @@ async function start(){
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){location.hash=b.dataset.tab;}};
 addEventListener('hashchange',()=>{if(ME&&ME.admin)go(location.hash.slice(1).split(':')[0]||'stats');});
 function go(t){TAB=t;$$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===t)));scrollTo(0,0);
- ({stats,beh,ailog,recipes,coupons,aff,comments,settings,edit}[t]||stats)();}
+ ({stats,beh,journ,ailog,recipes,coupons,aff,comments,settings,edit}[t]||stats)();}
 
 // ---------- overview ----------
 async function stats(days){
@@ -280,6 +281,57 @@ async function ailog(days,rid){
  main.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>ailog(days,x.dataset.r));
  const al=$('#arAll');if(al)al.onclick=()=>ailog(days,'');
 }
+// one action in plain words, for the visitors' day log
+function actText(k,key,val){
+ const t=()=>esc(title(key)),pg={home:'דף הבית',recipes:'רשימת המתכונים',coupons:'הקופונים',me:'האזור האישי'};
+ const tools=['','סימנה מצרכים ב','סימנה שלב ב','הפעילה מצב בישול ב','פתחה את ה־AI ב','סימנה שהכינה את ','פתחה את קובץ המתכון של '];
+ const nud={open:'פתחה את חלון ההתחברות',code:'ביקשה קוד התחברות במייל',signup:'התחברה לאתר',google:'לחצה על התחברות עם Google',fav_shown:'ראתה את ההזמנה להתחבר אחרי לב',fav_click:'לחצה על ההזמנה להתחבר אחרי לב',bar_shown:'ראתה את הפס על מתכונים חדשים',bar_click:'לחצה על הפס על מתכונים חדשים',cm_click:'לחצה על "התחברי לאתר כדי להגיב"'};
+ const src={instagram:'אינסטגרם',google:'גוגל',facebook:'פייסבוק',whatsapp:'וואטסאפ',tiktok:'טיקטוק',pinterest:'פינטרסט',email:'מייל',direct:'כניסה ישירה',other:'אתר אחר'};
+ const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+ switch(k){
+  case 'page':return 'נכנסה ל'+(pg[key]||esc(key));
+  case 'recipe':return 'פתחה את '+t();
+  case 'video':return 'הפעילה את הסרטון של '+t();
+  case 'vprog':return `צפתה ב־${val}% מהסרטון של ${t()}`;
+  case 'scroll':return `גללה ${val}% מ${pg[key]||t()}`;
+  case 'time':return `שהתה ${mmss(val||0)} ב${pg[key]||t()}`;
+  case 'search':return 'חיפשה משהו בחיפוש';
+  case 'fav':return 'שמרה למועדפים את '+t();
+  case 'like':return 'עשתה לייק ל'+t();
+  case 'share':return 'שיתפה את '+t();
+  case 'tool':return (tools[val]||'השתמשה בכלי ב')+(key==='-'?'מתכון':t());
+  case 'ask':return 'שאלה את ה־AI'+(key==='-'?'':' על '+t());
+  case 'nudge':return nud[key]||esc(key);
+  case 'signup_from':return 'נרשמה מתוך '+(pg[key]||t());
+  case 'cp_view':return `ראתה את הקופון <span dir="ltr">${esc(key)}</span>`;
+  case 'cp_copy':return `<b>העתיקה את הקופון <span dir="ltr">${esc(key)}</span></b>`;
+  case 'cp_go':return `<b>עברה לחנות של הקופון <span dir="ltr">${esc(key)}</span></b>`;
+  case 'ev':return 'לחצה על <span dir="ltr">'+esc(key)+'</span>';
+  case 'src':return 'הגיעה מ'+(src[key]||esc(key));
+  case 'dev':return 'גלשה מ'+({phone:'טלפון',tablet:'טאבלט',computer:'מחשב'}[key]||esc(key));
+  case 'consent':return key==='yes'?'אישרה עוגיות':'לא אישרה עוגיות';
+  case 'ret':return key==='back'?'כבר ביקרה באתר בעבר':'ביקור ראשון באתר';
+  default:return esc(k+' '+key);
+ }
+}
+async function journ(day){
+ const today=new Date(Date.now()+2*3600e3).toISOString().slice(0,10);
+ day=day||today;
+ main.innerHTML='<p class="empty">טוען את היומן…</p>';
+ const b=await api('/api/admin/journeys?day='+day);if(!b.ok){main.innerHTML='<p>לא הצלחתי לטעון את היומן.</p>';return;}
+ const hm=ts=>new Date(ts).toLocaleTimeString('he-IL',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit'});
+ const T={};(b.totals||[]).forEach(x=>T[x.kind+':'+x.key]=x.n);
+ const line=a=>`<li><span class="n">${hm(a[0])}</span><span class="t">${actText(a[1],a[2],a[3])}</span></li>`;
+ const people=(b.people||[]).map(p=>{const first=p.acts.find(a=>a[1]==='src');const dev=p.acts.find(a=>a[1]==='dev');
+  return `<details class="card" style="margin-top:8px"><summary><b>גולשת ${p.n}</b> · ${p.back?'חזרה שוב':'חדשה'}${first?' · '+actText('src',first[2]):''}${dev?' · '+actText('dev',dev[2]):''} · ${p.acts.length} פעולות · ${hm(p.acts[0][0])}–${hm(p.acts[p.acts.length-1][0])}</summary><ol class="list">${p.acts.filter(a=>a[1]!=='src'&&a[1]!=='dev').map(line).join('')}</ol></details>`;}).join('');
+ const anon=(b.anon||[]).map(line).join('');
+ main.innerHTML=`<div class="row" style="justify-content:space-between"><h2>יומן גולשות</h2><input type="date" id="jd" value="${day}" max="${today}" style="width:auto"></div>
+ <div class="kpis"><div class="kpi"><b>${(T['visitor:-']||0).toLocaleString('he-IL')}</b><span>בנות שונות נכנסו</span></div><div class="kpi"><b>${(b.people||[]).length}</b><span>אישרו עוגיות</span></div><div class="kpi"><b>${(b.anon||[]).length}</b><span>פעולות בלי עוגיות</span></div></div>
+ <p class="hint">"בנות שונות" נספרות פעם אחת ביום לכל טלפון או מחשב. הכניסות שלך לא נספרות כאן. הכול נשמר 90 יום, בלי שם, מייל או כתובת.</p>
+ <h2>גולשות שאישרו עוגיות</h2><p class="hint">כל גולשת מופיעה כרצף אחד של פעולות. המספר שלה תקף רק ליום הזה.</p>${people||'<div class="card"><p class="empty">ביום הזה אין גולשות שאישרו עוגיות.</p></div>'}
+ <h2>פעולות של גולשות שלא אישרו עוגיות</h2><p class="hint">כל פעולה נשמרת לחוד, בלי שום קשר לגולשת או לפעולות אחרות שלה. החדשות למעלה.</p><div class="card">${anon?`<ol class="list">${anon}</ol>`:'<p class="empty">עוד אין פעולות ביום הזה.</p>'}</div>`;
+ $('#jd').onchange=e=>journ(e.target.value);
+}
 async function beh(days){
  days=days||+(localStorage.getItem('adm_bdays')||30);
  main.innerHTML='<p class="empty">טוען נתונים…</p>';
@@ -291,7 +343,7 @@ async function beh(days){
  main.innerHTML=`<div class="row" style="justify-content:space-between"><h2>מה גולשות עושות באתר</h2><select id="bdays" style="width:auto">${[7,30,90].map(d=>`<option value="${d}" ${d===days?'selected':''}>${d} ימים</option>`).join('')}</select></div>
  <p class="hint">כאן מופיעות רק גולשות שאישרו עוגיות: ${fmt(C.yes)} אישרו ו־${fmt(C.no)} לא אישרו בתקופה.</p>
  <div class="kpis"><div class="kpi"><b>${fmt(b.visitors)}</b><span>גולשות</span></div><div class="kpi"><b>${fmt(b.sessions)}</b><span>ביקורים</span></div><div class="kpi"><b>${b.pages||'–'}</b><span>דפים בכל ביקור</span></div><div class="kpi"><b>${fmt(b.fresh)}</b><span>חדשות</span></div><div class="kpi"><b>${fmt(b.back)}</b><span>חזרו שוב</span></div></div>
- <h2>מתכון־מתכון</h2><div class="card" style="overflow-x:auto">${(b.recipes||[]).length?`<table class="tb"><tr><th>מתכון</th><th>צפיות</th><th>זמן ממוצע</th><th>גללו עד הסוף</th><th>צפו בכל הסרטון</th><th>שימוש בכלים</th><th>שמירות</th></tr>${b.recipes.map(r=>`<tr><td>${esc(title(r.key))}</td><td>${fmt(r.views)}</td><td>${mmss(r.secs)}</td><td>${pc(r.views,r.ends)}</td><td>${pc(r.plays,r.vdone)}</td><td>${fmt(r.tools)}</td><td>${fmt(r.saves)}</td></tr>`).join('')}</table>`:'<p class="empty">עוד אין נתונים.</p>'}</div>
+ <h2>מתכון־מתכון</h2><div class="card" style="overflow-x:auto">${(b.recipes||[]).length?`<table class="tb"><tr><th>מתכון</th><th>צפיות</th><th>בנות שונות</th><th>זמן ממוצע</th><th>גללו עד הסוף</th><th>צפו בכל הסרטון</th><th>שימוש בכלים</th><th>שמירות</th></tr>${b.recipes.map(r=>`<tr><td>${esc(title(r.key))}</td><td>${fmt(r.views)}</td><td>${fmt((b.uniq||{})[r.key])}</td><td>${mmss(r.secs)}</td><td>${pc(r.views,r.ends)}</td><td>${pc(r.plays,r.vdone)}</td><td>${fmt(r.tools)}</td><td>${fmt(r.saves)}</td></tr>`).join('')}</table>`:'<p class="empty">עוד אין נתונים.</p>'}</div>
  <h2>קופונים: ראו, העתיקו, עברו לחנות</h2><div class="card">${(b.coupons||[]).length?`<ol class="list">${b.coupons.map(c=>`<li><span class="n" dir="ltr">${esc(c.key)}</span><span class="t">${fmt(c.seen)} ראו · ${fmt(c.copied)} העתיקו (${pc(c.seen,c.copied)}) · ${fmt(c.went)} עברו לחנות (${pc(c.seen,c.went)})</span></li>`).join('')}</ol>`:'<p class="empty">עוד אין נתונים.</p>'}</div>
  <h2>הדרך להרשמה</h2><div class="card"><ol class="list"><li><span class="n">${fmt(N.open)}</span><span class="t">פתחו את חלון ההתחברות</span></li><li><span class="n">${fmt(N.code)}</span><span class="t">ביקשו קוד · ${pc(N.open,N.code)}</span></li><li><span class="n">${fmt(N.signup)}</span><span class="t">התחברו · ${pc(N.code,N.signup)} מאלה שביקשו קוד</span></li></ol></div>
  <h2>הדף האחרון לפני שעזבו</h2><div class="card">${(b.exits||[]).length?`<ol class="list">${b.exits.map(x=>`<li><span class="n">${fmt(x.n)}</span><span class="t">${esc(nm(x.key))}</span></li>`).join('')}</ol>`:'<p class="empty">עוד אין נתונים.</p>'}</div>
