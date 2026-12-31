@@ -110,13 +110,23 @@
     else if (e.target.closest('[data-pt]')) test();
   });
 
-  // מי שהגיעה מלחיצה על ההתראה: פותחים לה את הטיפ
-  if (/[?&]tip=1\b/.test(location.search)) {
+  // מי שהגיעה מלחיצה על ההתראה: מגיעים ישר לטיפ היומי ופותחים אותו
+  let going = false, doneAt = 0;
+  function goTip() {
+    if (going || Date.now() - doneAt < 6000) return; going = true;
+    const onHome = location.pathname === '/' && (!location.hash || location.hash === '#home');
+    if (!onHome) { location.href = '/?tip=1#home'; return; }
     let n = 0;
     const t = setInterval(() => {
       const b = document.getElementById('tipBtn');
-      if (b) { clearInterval(t); b.click(); history.replaceState(history.state, '', location.pathname + location.search.replace(/[?&]tip=1\b/, '').replace(/^&/, '?') + location.hash); }
-      else if (++n > 60) clearInterval(t);
+      if (b) {
+        clearInterval(t);
+        b.scrollIntoView({ block: 'center' });
+        setTimeout(() => { if (!document.querySelector('dialog[open]')) b.click(); doneAt = Date.now(); going = false; }, 450);
+        if (/[?&]tip=1\b/.test(location.search)) history.replaceState(history.state, '', location.pathname + location.search.replace(/[?&]tip=1\b/, '').replace(/^&/, '?') + location.hash);
+      } else if (++n > 150) { clearInterval(t); going = false; }
     }, 150);
   }
+  if (/[?&]tip=1\b/.test(location.search)) goTip();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.type === 'eb:tip') goTip(); });
 })();

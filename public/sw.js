@@ -20,11 +20,13 @@ self.addEventListener('notificationclick', (e) => {
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of all) {
-      if (new URL(c.url).origin === self.location.origin && 'navigate' in c) {
-        await c.focus();
-        return c.navigate(url);
+      if (new URL(c.url).origin === self.location.origin) {
+        try { await c.focus(); } catch (x) {}
+        c.postMessage({ type: 'eb:tip' });
+        return;
       }
     }
-    return self.clients.openWindow(url);
+    const w = await self.clients.openWindow(url);
+    if (w) setTimeout(() => { try { w.postMessage({ type: 'eb:tip' }); } catch (x) {} }, 1500);
   })());
 });
