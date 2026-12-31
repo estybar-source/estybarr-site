@@ -1,12 +1,13 @@
-/* ---------- נגישות: קישור דילוג, תפריט התאמות, ניגודיות, עצירת תנועה ---------- */
+/* ---------- נגישות: העיצוב הרגיל לא משתנה. כל שינוי נראה פועל רק כשמפעילים התאמה (html.ax-on) ---------- */
 .skip{position:fixed;top:8px;inset-inline-start:8px;z-index:10000;transform:translateY(-200%);background:var(--c-deep);color:var(--c-on-dark);padding:10px 16px;border-radius:10px;font:700 15px/1.2 var(--f-body);text-decoration:none}
 .skip:focus{transform:none;outline:3px solid var(--c-gold);outline-offset:2px}
 #view:focus,#view h1[tabindex="-1"]:focus{outline:none}
 .cmpic:focus-within{outline:2px solid var(--c-deep);outline-offset:2px}
-dialog input:focus{box-shadow:0 0 0 3px rgba(63,34,40,.28)}
+html.ax-on dialog input:focus{box-shadow:0 0 0 3px rgba(63,34,40,.28)}
 .shx{position:absolute;top:14px;inset-inline-end:14px;width:38px;height:38px;font-size:22px;line-height:1;color:var(--c-ink-2)}
-#sheet{position:fixed}
-#sheet h3{padding-inline-end:48px}
+#shX{display:none}
+html.ax-on #shX{display:grid}
+html.ax-on #sheet h3{padding-inline-end:48px}
 
 footer .axf{margin-top:6px;display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
 footer .axf a,footer .axf .lk{color:var(--c-ink-2);font:500 var(--t-sm)/1.4 var(--f-body);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:4px 2px;cursor:pointer}
@@ -45,6 +46,9 @@ html.ax-links #view a.card,html.ax-links #view .feat,html.ax-links #view .col{ou
 html.ax-hc{--c-bg:#FFFFFF;--c-surface:#FFFFFF;--c-sunk:#F3ECE8;--tag:#EADBD2;--c-ink:#140B09;--c-ink-2:#2C1A17;--c-ink-3:#3A2724;--c-brand-ink:#6A361E;--c-brand:#8F5234;--c-line:#7A6460;--c-line-2:#5C4844;--c-dark:#22110F;--c-deep:#22110F}
 html.ax-hc .chip,html.ax-hc .btn.sec,html.ax-hc .circ,html.ax-hc .srch{border-color:#5C4844}
 html.ax-hc img,html.ax-hc video{filter:none}
+html.ax-hc .ph{color:#6A361E}
+html.ax-hc .nmh span,html.ax-hc .nms{color:#4A4A4E}
+html.ax-hc .btn.pri:hover{background:#5A2D18}
 
 /* עצירת אנימציות וסרטונים */
 html.ax-still *,html.ax-still *::before,html.ax-still *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
@@ -55,6 +59,6 @@ html.ax-still video.hv2{display:none!important}
 .hvp{position:absolute;z-index:3;top:12px;inset-inline-end:12px;width:40px;height:40px;border-radius:10px;border:0;background:rgba(44,26,23,.62);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
 .hvp svg{width:18px;height:18px}
 .hvp:focus-visible{outline:3px solid #fff;outline-offset:2px}
-html.ax-still .hvp{display:none}
+html.ax-still .hvp,html:not(.ax-on) .hvp{display:none!important}
 /* כשחלון העוגיות פתוח, הכפתור הצף מוסתר כדי לא להסתיר את הכפתורים שלו */
 body:has(#ebCkY) .axfab{display:none}

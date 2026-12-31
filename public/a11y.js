@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const KEY = 'eb_ax';
-  const FAB = true; // כפתור צף. אם אסתי תבחר רק קישור בתחתית, להעביר ל־false
+  const FAB = false; // כפתור צף. אסתי (31.12): לא לגעת בעיצוב; כרגע רק קישור בתחתית הדף
   const de = document.documentElement;
   const get = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const set = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} };
@@ -12,6 +12,7 @@
     de.classList.toggle('ax-hc', !!p.hc);
     de.classList.toggle('ax-still', !!p.still);
     de.classList.toggle('ax-links', !!p.links);
+    de.classList.toggle('ax-on', !!(p.t || p.hc || p.still || p.links));
     if (p.still) document.querySelectorAll('video.hv2').forEach((v) => { try { v.pause(); } catch (e) {} });
   };
   apply(get());
