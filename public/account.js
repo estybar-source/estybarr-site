@@ -187,7 +187,7 @@
         ? `<p>רוצה לחזור אל המתכונים שאהבת שוב ושוב? התחברי לאתר תוך 3 שניות.</p>
            ${S.cfg.google ? `<button type="button" class="btn sec gbtn" id="sfG"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>התחברי לאתר עם Google</button><p class="sfor">או עם קוד במייל</p>` : ''}
            <form id="sf"><input type="email" required placeholder="name@example.com" aria-label="כתובת מייל" autocomplete="email" value="${esc(S.email)}"><label class="sfnews"><input type="checkbox" id="sfNews" ${S.news ? 'checked' : ''}><span>אשמח לקבל מייל כשעולה מתכון חדש</span></label><button class="btn pri" type="submit">שליחת קוד</button></form>`
-        : `<p>שלחנו קוד ל־<b dir="ltr">${esc(S.email)}</b>. כדאי לבדוק גם בקידומי מכירות ובספאם.</p>${DEMO ? '<p class="sfmsg">תצוגה מקדימה: לא נשלח מייל. אפשר לכתוב 123456.</p>' : ''}
+        : `<p>שלחתי קוד ל־<b dir="ltr">${esc(S.email)}</b>. כדאי לבדוק גם בקידומי מכירות ובספאם.</p>${DEMO ? '<p class="sfmsg">תצוגה מקדימה: לא נשלח מייל. אפשר לכתוב 123456.</p>' : ''}
            <form id="sf"><input inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="123456" aria-label="הקוד מהמייל" dir="ltr"><button class="btn pri" type="submit">כניסה</button></form>
            <p><button type="button" class="lk" id="sfBack">למייל אחר או לקוד חדש</button></p>`}
       ${msg ? `<p class="sfmsg" role="alert">${esc(msg)}</p>` : ''}
@@ -199,7 +199,7 @@
     bad_email: 'כתובת המייל לא נראית תקינה.',
     signin_off: 'הכניסה עם מייל עוד לא פעילה. בינתיים הכול נשמר בטלפון הזה.',
     slow_down: 'יותר מדי ניסיונות. כדאי לנסות שוב בעוד כמה דקות.',
-    send_failed: 'לא הצלחנו לשלוח את המייל. כדאי לנסות שוב.',
+    send_failed: 'לא הצלחתי לשלוח את המייל. כדאי לנסות שוב.',
     bad_code: 'הקוד לא נכון. כדאי לבדוק ולנסות שוב.',
     code_expired: 'הקוד כבר לא בתוקף. אפשר לבקש קוד חדש.',
   };
@@ -290,7 +290,7 @@
       if (s.classList.contains('sw')) {
         const on = s.getAttribute('aria-checked') !== 'true';
         const r = DEMO ? { ok: true } : await post('/api/me/news', { on });
-        if (r.ok) { S.me.news = on; s.setAttribute('aria-checked', String(on)); toast(on ? 'מעולה! נשלח לך מייל כשיעלה מתכון חדש' : 'לא נשלח יותר מייל על מתכונים חדשים'); }
+        if (r.ok) { S.me.news = on; s.setAttribute('aria-checked', String(on)); toast(on ? 'מעולה! אשלח לך מייל כשיעלה מתכון חדש' : 'לא אשלח לך יותר מייל על מתכונים חדשים'); }
         else toast('לא הצלחתי לשמור. כדאי לנסות שוב.');
         return;
       }
@@ -355,7 +355,7 @@
     const t = $('#cmT'), n = $('#cmN'), id = curId(), btn = e.target.querySelector('button[type=submit]');
     // nothing written and no photo: nothing to send, so no sign-in either
     if (!t || (t.value.trim().length < 2 && !CM.photo)) { if (t) t.focus(); return; }
-    if (!S.me) { openSheet(); return; }
+    if (!S.me) { nudge('cm'); return; }
     // no name written: ask once whether to post without a name
     if (n && !n.value.trim() && !CM.anon) {
       if (!$('#cmAnon')) e.target.querySelector('.cmrow').insertAdjacentHTML('afterend', '<div id="cmAnon" role="group" aria-label="לפרסם בלי שם?"><span>לפרסם בלי שם?</span><button type="button" class="mini" id="cmAnonY">לפרסם כאנונימית</button><button type="button" class="mini ghost" id="cmAnonN">להוסיף שם</button></div>');
@@ -384,6 +384,7 @@
     if (e.target.id === 'cmAnonY') { CM.anon = true; const a = $('#cmAnon'); if (a) a.remove(); const f = $('#cmp'); if (f) f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); return; }
     if (e.target.id === 'cmAnonN') { const a = $('#cmAnon'); if (a) a.remove(); const n = $('#cmN'); if (n) n.focus(); return; }
     if (e.target.id === 'cmX' && S.cfg.comments) { CM.photo = null; return; } // the main script clears the preview
+    if (e.target.closest('.cmpic') && !S.me && S.cfg.comments) { e.preventDefault(); e.stopImmediatePropagation(); nudge('photo'); return; }
     const b = e.target.closest('[data-rp]');
     if (!b) return;
     e.stopImmediatePropagation();
@@ -448,22 +449,30 @@
     requestAnimationFrame(() => b.classList.add('on'));
   }
   function hideBar() { const b = $('#ebBar'); if (b) b.remove(); }
+  // her wording (Dec 31): one look for every action that needs sign-in
+  const NUDGE = {
+    fav: 'כדי שהמתכון יחכה לך בספר המתכונים שלך, בכל מכשיר.',
+    cm: 'כדי לשאול שאלה או לספר איך יצא לך. אשמח לשמוע!',
+    photo: 'הכנת? תעלי תמונה, ואולי תראי אותה בסטורי ובסטטוס שלי!',
+  };
   function nudge(kind) {
-    if (kind !== 'fav' || S.me || quiet('fav', 3) || (sheet.open)) return;
+    if (!NUDGE[kind] || S.me || (sheet.open) || $('#ebFav')) return;
+    if (kind === 'fav' && quiet('fav', 3)) return;
     const ck = $('#ebCk'); if (ck) ck.remove();
-    mark('fav'); hit('nudge', 'fav_shown');
-    hideBar();
+    if (kind === 'fav') mark('fav');
+    hit('nudge', kind + '_shown'); hideBar();
     const d = document.createElement('div');
-    d.id = 'ebFav'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'התחברות לאתר');
-    d.innerHTML = `<p><b>כדי להוסיף מתכונים לאזור האישי ולמצוא אותם בקלות, התחברי לאתר</b></p><div class="row"><button type="button" class="btn pri" id="ebFavGo">התחברי לאתר</button><button type="button" class="btn sec" id="ebFavX">לא עכשיו</button></div>`;
+    d.id = 'ebFav'; d.dataset.k = kind; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'התחברות לאתר');
+    d.innerHTML = `<p><b>בואי להיות חלק <svg class="ebHrt" viewBox="228 216 144 114" width="26" height="21" role="img" aria-label="לב"><path fill="#C47A57" d="M300.0 327.2C300.0 327.2 246.0 293.6 235.2 262.4C228.0 240.2 241.8 218.0 265.2 218.0C279.6 218.0 291.0 226.4 300.0 239.0C309.0 226.4 320.4 218.0 334.8 218.0C358.2 218.0 372.0 240.2 364.8 262.4C354.0 293.6 300.0 327.2 300.0 327.2Z"/></svg></b><span>${NUDGE[kind]}</span></p><div class="row"><button type="button" class="btn pri" id="ebFavGo">התחברי לאתר</button><button type="button" class="btn sec" id="ebFavX">לא עכשיו</button></div>`;
     document.body.appendChild(d);
     requestAnimationFrame(() => d.classList.add('on'));
   }
+
   document.addEventListener('click', (e) => {
     const t = e.target;
     if (t.closest('#ebBarGo')) { hit('nudge', 'bar_click'); openSheet(); return; }
     if (t.closest('#ebBarX')) { hideBar(); return; }
-    if (t.closest('#ebFavGo')) { hit('nudge', 'fav_click'); $('#ebFav').remove(); openSheet(); return; }
+    if (t.closest('#ebFavGo')) { hit('nudge', (($('#ebFav') || {}).dataset || {}).k + '_click'); $('#ebFav').remove(); openSheet(); return; }
     if (t.closest('#ebFavX')) { $('#ebFav').remove(); return; }
     if (t.closest('#ebAsk')) { hit('nudge', 'cm_click'); openSheet(); return; }
     const m = t.closest('#ebMade');
@@ -559,7 +568,7 @@
     if (id && box && S.cfg.comments && S.cfg.signin) {
       const soon = box.querySelector('.soonc');
       if (soon) soon.textContent = S.me ? 'התגובה תופיע אחרי שאסתי תאשר אותה.' : 'כדי לפרסם, התחברי לאתר.';
-      if (!S.me && !$('#ebAsk')) { const f = $('#cmp'); if (f) f.insertAdjacentHTML('afterbegin', '<button type="button" class="btn pri" id="ebAsk">התחברי לאתר כדי להגיב. נשמח לשמוע איך יצא לך</button>'); }
+      if (!S.me && !$('#ebAsk')) { const f = $('#cmp'); if (f) f.insertAdjacentHTML('afterbegin', '<button type="button" class="btn pri" id="ebAsk">התחברי לאתר כדי להגיב. אשמח לשמוע איך יצא לך</button>'); }
       if (CM.parent && !$('#cmTo')) setParent(null);
       const row = box.querySelector('.cmrow');
       if (row && S.me && !$('#cmN')) row.insertAdjacentHTML('afterbegin', `<input id="cmN" maxlength="40" placeholder="השם שלך" aria-label="השם שיופיע ליד התגובה" value="${esc(S.me.name || '')}">`);
@@ -585,7 +594,7 @@
 #ebCk,#ebBar,#ebFav{position:fixed;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;background:#fff;border:1.5px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(59,36,24,.18);padding:12px 14px;display:flex;gap:10px;align-items:center;transform:translateY(20px);opacity:0;transition:transform .35s ease,opacity .35s ease;max-width:560px;margin:auto}
 #ebCk.on,#ebBar.on,#ebFav.on{transform:none;opacity:1}
 #ebCk{flex-direction:column;align-items:stretch}#ebCk p{margin:0;font-size:14px;line-height:1.5}#ebCk p a{color:var(--deep)}#ebCk .row{display:flex;gap:8px;margin-top:10px}#ebCk .btn{flex:1 1 0;padding:10px;min-height:44px;line-height:1.2;margin:0;box-shadow:none;border:1.5px solid transparent;font-weight:600}#ebCk .btn.pri{border-color:var(--acc);font-weight:800}#ebCk .btn.sec{border-color:var(--line)}
-#ebBar p,#ebFav p{margin:0;flex:1;font-size:14px;line-height:1.4}#ebBar p{text-align:center}#ebBar .ebHrt{display:inline-block;vertical-align:-4px;margin-inline-start:2px}#ebBar p b{margin-bottom:4px}#ebBar p span{display:block;font-size:14px}#ebBar p b,#ebFav p b{display:block;font-size:15px;color:var(--deep)}
+#ebBar p,#ebFav p{margin:0;flex:1;font-size:14px;line-height:1.4}#ebBar p,#ebFav p{text-align:center}.ebHrt{display:inline-block;vertical-align:-4px;margin-inline-start:2px}#ebBar p b,#ebFav p b{margin-bottom:4px}#ebBar p span,#ebFav p span{display:block;font-size:14px}#ebFav .row{margin-top:10px}#ebBar p b,#ebFav p b{display:block;font-size:15px;color:var(--deep)}
 #ebBar{flex-direction:column;align-items:stretch;padding:14px 16px 12px}#ebBar p{padding-inline-end:26px}#ebBar .btn{width:100%;padding:10px 16px}
 .ebx{all:unset;cursor:pointer;font-size:22px;line-height:1;padding:4px 6px;opacity:.6;position:absolute;top:8px;inset-inline-end:8px}
 #ebFav{flex-direction:column;align-items:stretch}#ebFav .row{display:flex;gap:8px}#ebFav .btn{flex:1;padding:10px}
