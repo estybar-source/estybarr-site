@@ -512,7 +512,7 @@ const TRACK_KEYS = {
   dev: /^(phone|tablet|computer)$/,
   ret: /^(new|back)$/,
   tool: /^(tick|step|cook|ai|made|print)$/,
-  nudge: /^(fav_shown|fav_click|bar_shown|bar_click|cm_click|open|code|signup|google)$/,
+  nudge: /^(fav_shown|fav_click|bar_shown|bar_click|cm_shown|cm_click|photo_shown|photo_click|open|code|signup|google)$/,
   consent: /^(yes|no)$/,
   ev: /^[a-z0-9_]{1,24}(:[a-z0-9_-]{1,40})?$/,
   cp_view: /^[A-Za-z0-9_-]{2,24}$/, cp_copy: /^[A-Za-z0-9_-]{2,24}$/, cp_go: /^[A-Za-z0-9_-]{2,24}$/,
