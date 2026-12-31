@@ -33,6 +33,9 @@ footer p{margin:0}
 /* גודל טקסט */
 html.ax-t1 #view,html.ax-t1 .ckstep{zoom:1.15}
 html.ax-t2 #view,html.ax-t2 .ckstep{zoom:1.3}
+html.ax-t1 #view{width:calc(100% / 1.15)}
+html.ax-t2 #view{width:calc(100% / 1.3)}
+html.ax-t1,html.ax-t2,html.ax-t1 body,html.ax-t2 body{overflow-x:clip}
 
 /* הדגשת קישורים */
 html.ax-links #view a,html.ax-links dialog a,html.ax-links footer a{text-decoration:underline!important;text-underline-offset:3px;text-decoration-thickness:2px}
