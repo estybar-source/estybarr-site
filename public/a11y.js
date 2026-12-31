@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const KEY = 'eb_ax';
-  const FAB = false; // כפתור צף. אסתי (31.12): לא לגעת בעיצוב; כרגע רק קישור בתחתית הדף
+  const FAB = true; // כפתור נגישות צף (בקשת אסתי 31.12). העיצוב הרגיל לא משתנה
   const de = document.documentElement;
   const get = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const set = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} };
@@ -38,7 +38,7 @@
       if (!b) return;
       const p = get(); const k = b.dataset.ax;
       if (k === 'close') { dlg.close(); return; }
-      if (k === 'reset') { set({}); apply({}); draw(); say('ההתאמות אופסו'); return; }
+      if (k === 'reset') { set({}); apply({}); draw(); say('האתר חזר לעיצוב הרגיל'); return; }
       if (k === 't') p.t = +b.dataset.v || 0; else p[k] = !p[k];
       set(p); apply(p); draw();
     });
@@ -54,7 +54,7 @@
       <div class="axg">
         <div class="axrow" role="group" aria-labelledby="axTL"><span class="axl" id="axTL">גודל הטקסט</span><div class="axseg">${tb(0, 'רגיל')}${tb(1, 'גדול')}${tb(2, 'גדול מאוד')}</div></div>
         ${tg('hc', 'ניגודיות גבוהה')}${tg('still', 'עצירת תנועה וסרטונים')}
-        ${tg('links', 'הדגשת קישורים')}<button type="button" class="axb" data-ax="reset">איפוס ההתאמות</button>
+        ${tg('links', 'הדגשת קישורים')}<button type="button" class="axb" data-ax="reset">חזרה לעיצוב הרגיל</button>
       </div>
       <div class="axfoot"><a href="/accessibility.html">להצהרת הנגישות</a></div>
       <p class="vh" role="status" id="axS"></p>`;
