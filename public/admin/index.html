@@ -93,6 +93,7 @@ if(DEMO){const real=api;const R2=(n)=>Math.round(Math.random()*n);
  const fake=async(u)=>{
   if(u==='/api/me')return{ok:true,user:{email:'demo@estybarr.com',admin:true}};
   if(u==='/api/admin/recipes'){const j=await fetch('/recipes.json').then(r=>r.json()).catch(()=>[]);return{ok:true,recipes:(Array.isArray(j)?j:j.recipes||[])};}
+  if(u.startsWith('/api/admin/live'))return{ok:true,now:7,signed:2};
   if(u.startsWith('/api/admin/stats')){const days=+(u.split('days=')[1]||30);const ids=RECIPES.slice(0,12).map(r=>r.id);const daily=[];
    for(let i=days-1;i>=0;i--){const d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date(Date.now()-i*864e5));const v=40+R2(90);daily.push({day:d,kind:'visitor',n:v},{day:d,kind:'recipe',n:v*2+R2(40)});}
    const sum=k=>daily.filter(x=>x.kind===k).reduce((a,x)=>a+x.n,0);const V=sum('visitor');
@@ -150,10 +151,13 @@ function go(t){TAB=t;$$('#tabs button').forEach(b=>b.setAttribute('aria-pressed'
  ({stats,beh,journ,ailog,recipes,coupons,aff,comments,settings,edit}[t]||stats)();}
 
 // ---------- overview ----------
+let LT=null;
+async function liveTick(){const el=$('#liveN');if(!el)return;const r=await api('/api/admin/live').catch(()=>null);if(!r||!r.ok||!$('#liveN'))return;$('#liveN').textContent=(r.now||0).toLocaleString('he-IL');$('#liveS').textContent=r.now?`מתוכן ${(r.signed||0).toLocaleString('he-IL')} מחוברות לאתר · מתעדכן כל 30 שניות`:'מתעדכן כל 30 שניות';}
 async function stats(days){
  days=days||+(localStorage.getItem('adm_days')||30);
  main.innerHTML='<p class="empty">טוען נתונים…</p>';
  const s=await api('/api/admin/stats?days='+days);if(!s.ok){main.innerHTML='<p>לא הצלחתי לטעון נתונים.</p>';return;}
+ clearInterval(LT);setTimeout(liveTick,0);LT=setInterval(()=>{if(!$('#liveN')){clearInterval(LT);return;}if(!document.hidden)liveTick();},30000);
  $('#pc').textContent=s.pendingComments?`(${s.pendingComments})`:'';
  const byDay={};s.daily.forEach(d=>{(byDay[d.day]=byDay[d.day]||{})[d.kind]=d.n;});
  const dayList=[];for(let i=days-1;i>=0;i--){const d=new Date(Date.now()-i*864e5);dayList.push(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(d));}
@@ -161,8 +165,8 @@ async function stats(days){
  const T=s.totals||{};const fmt=n=>(n||0).toLocaleString('he-IL');
  const li=(arr,lab)=>arr.length?`<ol class="list">${arr.map(x=>`<li><span class="n">${fmt(x.n)}</span><span class="t">${esc(lab(x.key))}</span></li>`).join('')}</ol>`:'<p class="empty">עוד אין נתונים.</p>';
  main.innerHTML=`${DEMO?'<div class="demo">תצוגה מקדימה עם מספרים לדוגמה. באתר האמיתי יופיעו כאן הנתונים שלך.</div>':''}<div class="row" style="justify-content:space-between"><h2>מה קורה באתר</h2><select id="days" style="width:auto">${[7,30,90,365].map(d=>`<option value="${d}" ${d===days?'selected':''}>${d===365?'שנה':d+' ימים'}</option>`).join('')}</select></div>
- <div class="kpis"><div class="kpi"><b>${fmt(T.visitor)}</b><span>ביקורים (גולשת אחת ביום)</span></div><div class="kpi"><b>${fmt(T.recipe)}</b><span>צפיות במתכונים</span></div><div class="kpi"><b>${fmt(T.video)}</b><span>הפעלות סרטון</span></div><div class="kpi"><b>${fmt((T.fav||0))}</b><span>שמירות למועדפים</span></div><div class="kpi"><b>${fmt(T.like)}</b><span>לייקים</span></div><div class="kpi"><b>${fmt(s.newUsers)}</b><span>נרשמו בתקופה (${fmt(s.users)} בסך הכול)</span></div></div>
- <div class="card" style="margin-top:12px"><b>ביקורים בכל יום</b><div class="bars">${vis.map((v,i)=>`<div style="height:${Math.round(v/max*100)}%" data-t="${dayList[i].slice(5)}: ${v}"></div>`).join('')}</div><div class="axis"><span>${dayList[0].slice(5)}</span><span>היום</span></div></div>
+ <div class="card" style="margin-bottom:12px;display:flex;align-items:center;gap:12px"><b id="liveN" style="font-size:2rem;line-height:1">…</b><div><b>עכשיו באתר</b><div class="hint" id="liveS">בנות שעשו משהו באתר בחמש הדקות האחרונות, בלי הכניסות שלך</div></div></div><div class="kpis"><div class="kpi"><b>${fmt(T.visitor)}</b><span>ביקורים (גולשת אחת ביום)</span></div><div class="kpi"><b>${fmt(T.recipe)}</b><span>צפיות במתכונים</span></div><div class="kpi"><b>${fmt(T.video)}</b><span>הפעלות סרטון</span></div><div class="kpi"><b>${fmt((T.fav||0))}</b><span>שמירות למועדפים</span></div><div class="kpi"><b>${fmt(T.like)}</b><span>לייקים</span></div><div class="kpi"><b>${fmt(s.newUsers)}</b><span>נרשמו בתקופה (${fmt(s.users)} בסך הכול)</span></div></div>
+ <div class="card" style="margin-top:12px"><b>ביקורים בכל יום</b><div class="bars">${vis.map((v,i)=>`<div style="height:${Math.round(v/max*100)}%" data-t="${dayList[i].slice(5)}: ${v}"></div>`).join('')}</div><div class="axis"><span>${dayList[0].slice(5)}</span><span>היום</span></div><details style="margin-top:10px"><summary>כמה גולשות נכנסו בכל יום</summary><ol class="list">${dayList.slice().reverse().map((d,i)=>`<li><span class="n">${fmt(vis[vis.length-1-i])}</span><span class="t">${i===0?'היום':i===1?'אתמול':d.slice(8)+'.'+d.slice(5,7)}</span></li>`).join('')}</ol></details></div>
  ${(()=>{const G=s.groups||{};const hb=(o,lab,raw)=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1]);if(!e.length)return'<p class="empty">עוד אין נתונים.</p>';const t=e.reduce((a,x)=>a+x[1],0)||1,m=Math.max(...e.map(x=>x[1]));return`<div class="hb">${e.map(([k,n])=>`<span>${esc(lab[k]||k)}</span><i style="width:${Math.round(n/m*100)}%"></i><span class="n">${raw?fmt(n):Math.round(n/t*100)+'%'}</span>`).join('')}</div>`;};
   const SRC={instagram:'אינסטגרם',google:'גוגל וחיפוש',direct:'קישור ישיר',whatsapp:'וואטסאפ',facebook:'פייסבוק',tiktok:'טיקטוק',pinterest:'פינטרסט',email:'מייל',other:'אתרים אחרים'};
   const DEV={phone:'טלפון',computer:'מחשב',tablet:'טאבלט'},RET={new:'חדשות',back:'חוזרות'};

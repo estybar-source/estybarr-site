@@ -79,6 +79,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS acts (ts INTEGER NOT NULL, day TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, val INTEGER)`,
   `CREATE INDEX IF NOT EXISTS acts_day ON acts(day, ts)`,
   `CREATE TABLE IF NOT EXISTS events (ts INTEGER NOT NULL, day TEXT NOT NULL, vid TEXT NOT NULL, sid TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, val INTEGER)`,
+  // who is on the site right now: a random number per open page, last time seen, signed in or not; deleted after an hour
+  `CREATE TABLE IF NOT EXISTS live (id TEXT PRIMARY KEY, ts INTEGER NOT NULL, si INTEGER NOT NULL DEFAULT 0)`,
   `CREATE INDEX IF NOT EXISTS events_day ON events (day, kind)`,
   `CREATE INDEX IF NOT EXISTS events_vid ON events (vid, ts)`,
   `CREATE TABLE IF NOT EXISTS news_subs (user_id INTEGER PRIMARY KEY, created_at TEXT NOT NULL)`,
@@ -541,6 +543,9 @@ async function track(req, env, ctx) {
   }
   const anon = [];
   const ok = [];
+  if (items.length && /^[a-f0-9]{16}$/.test((b && b.l) || '')) {
+    ok.push(env.DB.prepare('INSERT INTO live (id, ts, si) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET ts = excluded.ts, si = excluded.si').bind(b.l, Date.now(), getCookie(req, COOKIE) ? 1 : 0).run());
+  }
   for (const it of items) {
     if (!Array.isArray(it) || !TRACK_KINDS.has(it[0])) continue;
     let key = clean(it[1], 60);
@@ -838,6 +843,10 @@ async function admin(req, env, url, user) {
   const p = url.pathname.slice('/api/admin/'.length);
   const m = req.method;
   if (p === 'stats' && m === 'GET') return stats(env, url);
+  if (p === 'live' && m === 'GET') {
+    const r = await env.DB.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(si), 0) AS si FROM live WHERE ts > ?').bind(Date.now() - 5 * 60e3).first();
+    return json({ ok: true, now: (r && r.n) || 0, signed: (r && r.si) || 0 }, 200, { 'cache-control': 'private, no-store' });
+  }
   if (p === 'users' && m === 'GET') {
     const { results } = await env.DB.prepare(`SELECT u.name, u.email, u.created_at, u.last_login, (SELECT COUNT(*) FROM news_subs n WHERE n.user_id = u.id) AS news FROM users u ORDER BY u.created_at DESC LIMIT 1000`).all();
     return J({ ok: true, users: results }, 200, { 'cache-control': 'private, no-store' });
@@ -1491,6 +1500,7 @@ async function behaviour(env, url) {
 export async function cleanEvents(env) {
   if (!env.DB) return;
   await ready(env);
+  await env.DB.prepare('DELETE FROM live WHERE ts < ?').bind(Date.now() - 3600e3).run();
   if (new Date().getUTCHours() !== 1) return; // once a day
   await env.DB.prepare('DELETE FROM events WHERE day < ?').bind(daysAgo(90)).run();
   await env.DB.prepare('DELETE FROM acts WHERE day < ?').bind(daysAgo(90)).run();

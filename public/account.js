@@ -42,11 +42,13 @@
   // ---------- anonymous counts ----------
   const q = [];
   let qt = null;
+  // for the "on the site now" count: a random number that lives only while the page is open, never saved
+  const LIVE = Array.from(crypto.getRandomValues(new Uint8Array(8)), (x) => x.toString(16).padStart(2, '0')).join('');
   const send = () => {
     qt = null;
     if (!q.length) return;
     const vid = visitorId();
-    const b = JSON.stringify({ e: q.splice(0, 10), ...(vid ? { v: vid, s: sessionId() } : {}) });
+    const b = JSON.stringify({ e: q.splice(0, 10), l: LIVE, ...(vid ? { v: vid, s: sessionId() } : {}) });
     try {
       if (!(navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([b], { type: 'application/json' }))))
         fetch('/api/track', { method: 'POST', body: b, headers: { 'content-type': 'application/json' }, keepalive: true });
