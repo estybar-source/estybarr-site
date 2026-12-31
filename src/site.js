@@ -845,7 +845,7 @@ async function admin(req, env, url, user) {
   if (p === 'stats' && m === 'GET') return stats(env, url);
   if (p === 'live' && m === 'GET') {
     const r = await env.DB.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(si), 0) AS si FROM live WHERE ts > ?').bind(Date.now() - 5 * 60e3).first();
-    return json({ ok: true, now: (r && r.n) || 0, signed: (r && r.si) || 0 }, 200, { 'cache-control': 'private, no-store' });
+    return J({ ok: true, now: (r && r.n) || 0, signed: (r && r.si) || 0 }, 200, { 'cache-control': 'private, no-store' });
   }
   if (p === 'users' && m === 'GET') {
     const { results } = await env.DB.prepare(`SELECT u.name, u.email, u.created_at, u.last_login, (SELECT COUNT(*) FROM news_subs n WHERE n.user_id = u.id) AS news FROM users u ORDER BY u.created_at DESC LIMIT 1000`).all();
