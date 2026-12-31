@@ -4,7 +4,8 @@
 import { getRecipes as getSiteRecipes, limit as dbLimit, currentUser, sha, ready } from './site.js';
 
 const ALLOWED = ['https://estybarr.com', 'https://www.estybarr.com'];
-const MODEL = 'claude-opus-5-5';
+const MODEL = 'claude-haiku-5-5'; // Dec 31, her choice: the cheaper model (was claude-opus-5-5)
+const FALLBACK = !MODEL.startsWith('claude-haiku'); // Haiku has no server-side fallback
 const LIMIT_MIN = 6;    // שאלות לדקה לכל כתובת IP
 const LIMIT_HOUR = 10;  // שאלות לשעה לכל מחוברת (לפי החשבון)
 const LIMIT_DAY = 30;   // שאלות ליום לכל מחוברת
@@ -114,13 +115,13 @@ export async function handleAi(req, env) {
       'content-type': 'application/json',
       'x-api-key': env.ANTHROPIC_API_KEY,
       'anthropic-version': '2026-10-21',
-      'anthropic-beta': 'server-side-fallback-2026-07-01',
+      ...(FALLBACK ? { 'anthropic-beta': 'server-side-fallback-2026-07-01' } : {}),
     },
     body: JSON.stringify({
       model: MODEL,
       max_tokens: mode === 'ask' ? 1200 : 2000,
       output_config: { effort: 'low' },
-      fallbacks: 'default',
+      ...(FALLBACK ? { fallbacks: 'default' } : {}),
       cache_control: { type: 'ephemeral' },
       system: RULES(mode, r.kosher) + recTxt(r),
       messages: clean,
