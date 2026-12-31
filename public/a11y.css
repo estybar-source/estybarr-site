@@ -53,3 +53,5 @@ html.ax-still video.hv2{display:none!important}
 .hvp svg{width:18px;height:18px}
 .hvp:focus-visible{outline:3px solid #fff;outline-offset:2px}
 html.ax-still .hvp{display:none}
+/* כשחלון העוגיות פתוח, הכפתור הצף מוסתר כדי לא להסתיר את הכפתורים שלו */
+body:has(#ebCkY) .axfab{display:none}
