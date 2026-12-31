@@ -2,7 +2,7 @@
 // כל נתיב שמופיע ב־routes מטופל כאן, וכל השאר מוגש מהתיקייה public.
 import { handleAi } from './ai.js';
 import { handleSite, notifyPending, newsRun, cleanEvents, adminGate } from './site.js';
-import { handlePush, sendDailyTip } from './push.js';
+import { handlePush, sendDailyTip, sendNewRecipePush } from './push.js';
 import { handleSeo } from './seo.js';
 
 const routes = {
@@ -52,5 +52,6 @@ export default {
     ctx.waitUntil(cleanEvents(env).catch((e) => console.log('clean failed', e && e.message)));
     // 08:00 Israel time: the daily tip notification
     ctx.waitUntil(sendDailyTip(env).catch((e) => console.log('push failed', e && e.message)));
+    ctx.waitUntil(sendNewRecipePush(env).catch((e) => console.log('rec push failed', e && e.message)));
   },
 };
