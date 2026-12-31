@@ -272,8 +272,8 @@ function build(wrap,r){
     // מתכון ארוך: מחפשים כתב נוח שבו המתכון נכנס בשני חלקים
     let ks=KSPLIT;sheets=layout(wrap,r,ks,true);
     while(sheets.length>2&&ks>0.82){ks=+(ks-0.02).toFixed(2);sheets=layout(wrap,r,ks,true);}
-    // אף פעם לא יותר משני חלקים: אם עדיין ארוך, החלק השני פשוט קצת יותר ארוך
-    if(sheets.length>2)sheets=layout(wrap,r,ks,true,2);
+    // רק כשבאמת אין ברירה (מתכון שלא נכנס בשני חלקים בכתב קריא): שלושה חלקים, בכתב נוח
+    if(sheets.length>2){ks=KSPLIT;sheets=layout(wrap,r,ks,true);while(sheets.length>3&&ks>0.86){ks=+(ks-0.02).toFixed(2);sheets=layout(wrap,r,ks,true);}if(sheets.length>3)sheets=layout(wrap,r,ks,true,3);}
     finish(sheets);return sheets;}
   const used=()=>{const e=sh.querySelector('.end');return e.offsetTop+e.offsetHeight+14+sh.querySelector('.bot').offsetHeight;};
   while(k>=1&&k<1.3&&used()<H-12){k=+(k+0.02).toFixed(2);sh.style.setProperty('--k',k);if(used()>H){k=+(k-0.02).toFixed(2);sh.style.setProperty('--k',k);break;}}
