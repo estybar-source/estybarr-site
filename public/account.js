@@ -424,7 +424,7 @@
     if (e.target.closest('#ebCkR')) { VIDC = null; try { localStorage.removeItem('eb_consent'); } catch (er) {} document.cookie = 'eb_vid=; Max-Age=0; Path=/; Secure'; const r = $('#ebCkR'); if (r) r.closest('.row').remove(); showConsent(); return; }
     const y = e.target.closest('#ebCkY'), n = e.target.closest('#ebCkN');
     if (!y && !n) return;
-    CK.set(y ? 'yes' : 'no'); hit('consent', y ? 'yes' : 'no');
+    CK.set(y ? 'yes' : 'no'); mark('ck'); hit('consent', y ? 'yes' : 'no');
     if (y) { visitorId(); loadClarity(); }
     const b = $('#ebCk'); if (b) b.remove();
   });
@@ -439,7 +439,7 @@
     if (l.length >= 2 && !S.me && S.cfg.signin && !quiet('bar', 7)) setTimeout(showBar, 2500);
   }
   function showBar() {
-    if (S.me || $('#ebBar') || $('#ebCk') || (sheet.open)) return;
+    if (S.me || $('#ebBar') || $('#ebCk') || !CK.get() || quiet('ck', 1 / 1440) || (sheet.open)) return;
     mark('bar'); hit('nudge', 'bar_shown');
     const b = document.createElement('div');
     b.id = 'ebBar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'הזמנה להתחבר לאתר');
