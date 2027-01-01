@@ -4,6 +4,7 @@ import { handleAi } from './ai.js';
 import { handleSite, notifyPending, newsRun, cleanEvents, adminGate } from './site.js';
 import { handlePush, sendDailyTip, sendNewRecipePush } from './push.js';
 import { handleSeo } from './seo.js';
+import { oldSiteRedirect } from './oldsites.js';
 
 const routes = {
   '/api/ai': handleAi,
@@ -11,6 +12,9 @@ const routes = {
 
 export default {
   async fetch(req, env, ctx) {
+    // the old blog esty-blog.com: every address goes to the matching recipe here (src/oldsites.js)
+    const old = oldSiteRedirect(req);
+    if (old) return old;
     const u = new URL(req.url);
     // one address for the site: http and www go to https://estybarr.com, so the sign-in
     // cookie (which only travels over https) is kept and works on every visit
