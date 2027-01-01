@@ -73,7 +73,7 @@ export async function handleSeo(req, env) {
     `<meta name="twitter:card" content="${img ? 'summary_large_image' : 'summary'}">`,
     `<script type="application/ld+json">${ld(recipeLd(r, url, u.origin))}</script>`,
   ].filter(Boolean).join('\n');
-  html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`).replace('</head>', head + '\n</head>');
+  html = html.replace(/<link rel="canonical"[^>]*>\n?/, '').replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`).replace('</head>', head + '\n</head>');
   const h = new Headers(page.headers);
   h.set('content-type', 'text/html; charset=utf-8');
   h.delete('content-length');
